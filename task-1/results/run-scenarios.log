@@ -1,0 +1,74 @@
+1. Обычный день 2026-12-01: 3 % недоставленных — ветка без инцидентов, письмо об успехе
+  файл deliveries_2026-12-01.csv выложен, событие отправлено
+  OK: пайплайн завершён успешно
+  запуск asset_triggered__2026-12-02T16:00:24.385026+00:00_FCHAaXw0: success, 2026-12-02T16:00:25.020245Z → 2026-12-02T16:00:43.116800Z
+    resolve_source: success, попыток 1, 3 с
+    load_delivery_statuses: success, попыток 1, 3 с
+    build_customer_report: success, попыток 1, 4 с
+    check_delivery_failures: success, попыток 1, 0 с
+    register_delivery_incidents: skipped, попыток 0, 0 с
+    no_incidents: success, попыток 1, 0 с
+    export_report: success, попыток 1, 2 с
+  метрики: {"failed":30066,"orders":1000000,"customers":99992,"failed_share":0.0301,"statuses_without_order":0}
+  OK: ветка no_incidents выбрана
+  OK: ветка инцидентов пропущена
+  выгрузка: {"path":"/opt/airflow/data/reports/customer_report_2026-12-01.csv","bytes":3223655}
+  OK: пришло одно письмо
+  OK: тема письма
+
+2. Проблемный день 2026-12-02: 9 % недоставленных — ветка инцидентов, письмо об успехе
+  файл deliveries_2026-12-02.csv выложен, событие отправлено
+  OK: пайплайн завершён успешно
+  запуск asset_triggered__2026-12-02T16:00:48.215801+00:00_s5KG9MUk: success, 2026-12-02T16:00:49.199786Z → 2026-12-02T16:01:04.661745Z
+    resolve_source: success, попыток 1, 0 с
+    load_delivery_statuses: success, попыток 1, 3 с
+    build_customer_report: success, попыток 1, 4 с
+    check_delivery_failures: success, попыток 1, 0 с
+    no_incidents: skipped, попыток 0, 0 с
+    register_delivery_incidents: success, попыток 1, 0 с
+    export_report: success, попыток 1, 2 с
+  метрики: {"failed":90488,"orders":1000000,"customers":99992,"failed_share":0.0905,"statuses_without_order":0}
+  OK: ветка инцидентов выбрана
+  OK: ветка no_incidents пропущена
+  клиентов в инцидентах: 22968
+  OK: пришло одно письмо
+  OK: тема письма
+
+3. База-источник недоступна во время загрузки — повторы с растущей паузой, затем успех
+  marketing-db остановлена
+  файл deliveries_2026-12-01.csv выложен, событие отправлено
+  OK: загрузка упала и ждёт повтора
+  marketing-db запущена снова
+  OK: пайплайн завершён успешно после повтора
+  запуск asset_triggered__2026-12-02T16:01:09.415453+00:00_awwcR6U0: success, 2026-12-02T16:01:10.420436Z → 2026-12-02T16:02:13.983195Z
+    resolve_source: success, попыток 1, 0 с
+    load_delivery_statuses: success, попыток 2, 6 с
+    build_customer_report: success, попыток 1, 2 с
+    check_delivery_failures: success, попыток 1, 0 с
+    register_delivery_incidents: skipped, попыток 0, 0 с
+    no_incidents: success, попыток 1, 0 с
+    export_report: success, попыток 1, 2 с
+  OK: загрузка прошла со второй попытки
+  OK: пришло одно письмо
+  OK: тема письма
+
+4. Битый файл 2026-12-03 (неизвестный статус) — шаг падает сразу без повторов, письмо о сбое
+  файл deliveries_2026-12-03.csv выложен, событие отправлено
+  OK: пайплайн завершён с ошибкой
+  запуск asset_triggered__2026-12-02T16:02:15.999841+00:00_GlnoL1eE: failed, 2026-12-02T16:02:16.102354Z → 2026-12-02T16:02:21.116390Z
+    resolve_source: success, попыток 1, 0 с
+    load_delivery_statuses: failed, попыток 1, 0 с
+    build_customer_report: upstream_failed, попыток 0, 0 с
+    check_delivery_failures: upstream_failed, попыток 0, 0 с
+    no_incidents: upstream_failed, попыток 0, 0 с
+    register_delivery_incidents: upstream_failed, попыток 0, 0 с
+    export_report: upstream_failed, попыток 0, 0 с
+  OK: без повторов: ошибка данных
+  OK: пришло одно письмо
+  OK: тема письма
+
+Письма в Mailpit (http://localhost:8025):
+    письмо: [Airflow] marketing_customer_report: СБОЙ на шаге load_delivery_statuses
+    письмо: [Airflow] marketing_customer_report: отчёт за 2026-12-01 готов
+    письмо: [Airflow] marketing_customer_report: отчёт за 2026-12-02 готов
+    письмо: [Airflow] marketing_customer_report: отчёт за 2026-12-01 готов

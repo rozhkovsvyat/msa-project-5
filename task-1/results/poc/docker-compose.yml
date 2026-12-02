@@ -1,0 +1,136 @@
+# POC задания 1: Apache Airflow 3.4 (LocalExecutor) + PostgreSQL-источник + почтовый ящик Mailpit.
+# Основа — официальный docker-compose Airflow 3.4.0
+# (https://airflow.apache.org/docs/apache-airflow/3.4.0/docker-compose.yaml), Celery и Redis убраны:
+# для POC хватает LocalExecutor (задачи — процессы планировщика). Только для локального запуска.
+name: msa5-task1
+
+x-airflow-common: &airflow-common
+  image: apache/airflow:3.4.0
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://airflow:airflow@airflow-db/airflow
+    AIRFLOW__CORE__FERNET_KEY: ''
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    # DAG запускается по событию (Asset), поэтому снятие с паузы само ничего не запускает.
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'false'
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://airflow-apiserver:8080/execution/'
+    AIRFLOW__API__BASE_URL: 'http://localhost:8080'
+    AIRFLOW__API_AUTH__JWT_SECRET: msa5-task1-local-jwt-secret
+    AIRFLOW__API_AUTH__JWT_ISSUER: airflow
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
+    # Подключения задаются переменными окружения (в облаке — секрет-хранилище).
+    AIRFLOW_CONN_MARKETING_DB: 'postgresql://marketing:local-only-pass@marketing-db:5432/marketing?connect_timeout=5'
+    AIRFLOW_CONN_SMTP_DEFAULT: '{"conn_type": "smtp", "host": "mailpit", "port": 1025, "extra": {"disable_ssl": true, "disable_tls": true, "from_email": "airflow@marketing.local"}}'
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./logs:/opt/airflow/logs
+    - ./data:/opt/airflow/data
+  user: "50000:0"
+  depends_on: &airflow-common-depends-on
+    airflow-db:
+      condition: service_healthy
+    marketing-db:
+      condition: service_healthy
+
+services:
+  airflow-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 10
+
+  marketing-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: marketing
+      POSTGRES_PASSWORD: local-only-pass
+      POSTGRES_DB: marketing
+    volumes:
+      - marketing-db:/var/lib/postgresql/data
+      - ./marketing-db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # По TCP: во время заливки начальных данных postgres слушает только сокет,
+      # так что готовность наступает после окончания 02-seed.sql.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "marketing", "-d", "marketing"]
+      interval: 5s
+      retries: 30
+      start_period: 120s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+
+  airflow-init:
+    <<: *airflow-common
+    command: version
+    environment:
+      <<: *airflow-common-env
+      _AIRFLOW_DB_MIGRATE: 'true'
+      _AIRFLOW_WWW_USER_CREATE: 'true'
+      _AIRFLOW_WWW_USER_USERNAME: airflow
+      _AIRFLOW_WWW_USER_PASSWORD: airflow
+
+  airflow-apiserver:
+    <<: *airflow-common
+    command: api-server
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-dag-processor:
+    <<: *airflow-common
+    command: dag-processor
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  # Выкладка файлов статусов доставок в data/outbox (имитация службы доставки). Запуск:
+  #   docker compose run --rm delivery-files
+  delivery-files:
+    image: apache/airflow:3.4.0
+    profiles: ["tools"]
+    entrypoint: ["python", "/opt/scripts/generate_deliveries.py", "/opt/airflow/data/outbox"]
+    user: "50000:0"
+    volumes:
+      - ./scripts:/opt/scripts:ro
+      - ./data:/opt/airflow/data
+
+volumes:
+  airflow-db:
+  marketing-db:
