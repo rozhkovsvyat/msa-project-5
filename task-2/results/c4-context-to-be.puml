@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_TOP_DOWN()
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+title Прайс-листы для B2B-клиентов — C1, контекст (To Be)
+
+Person(manager, "Менеджер B2B", "Ведёт каталог и цены клиентов")
+Person(b2b, "B2B-клиент", "Оптовый покупатель")
+Person(oncall, "Дежурный инженер")
+
+System(shop, "Онлайн-магазин", "Микросервисы в Kubernetes.\nКаждое утро в 6:00 формирует\nпрайс-листы B2B-клиентов")
+System_Ext(storage, "Объектное хранилище облака", "GCS или S3:\nфайлы прайс-листов")
+
+Rel(manager, shop, "Ведёт товары и цены клиентов", "HTTPS")
+Rel(shop, storage, "Кладёт CSV/XLSX-прайс-листы в 6:00", "API хранилища")
+Rel(b2b, storage, "Скачивает свой прайс-лист по ссылке", "HTTPS")
+Rel(shop, oncall, "Оповещает, если прайс-листы не готовы", "Alertmanager")
+
+SHOW_LEGEND()
+@enduml

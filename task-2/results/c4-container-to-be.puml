@@ -1,0 +1,33 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+skinparam nodesep 50
+skinparam ranksep 70
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+title Прайс-листы для B2B-клиентов — C2, контейнеры (To Be)
+
+Person(manager, "Менеджер B2B")
+Person(b2b, "B2B-клиент")
+Person(oncall, "Дежурный инженер")
+System_Ext(storage, "Объектное хранилище облака", "GCS или S3:\nprice-lists/<дата>/<клиент>.csv|xlsx\nи _SUCCESS")
+
+System_Boundary(shop, "Онлайн-магазин (Kubernetes)") {
+  Container(catalog, "Сервисы каталога и цен", "Микросервисы, уже есть", "Ведут товары, категории,\nклиентов и их цены")
+  ContainerDb(db, "БД прайс-листов", "PostgreSQL, уже есть", "products, categories,\nclients, client_prices")
+  Container(gen, "Генератор прайс-листов", "Kubernetes CronJob, Python", "Новый. В 6:00 по Москве:\nзапрос на клиента → файл\nCSV или XLSX → _SUCCESS")
+  Container(mon, "Мониторинг и логи кластера", "kube-state-metrics, Prometheus,\nAlertmanager, сборщик логов", "Уже есть. Статус CronJob и Job,\nлоги пода, оповещения")
+}
+
+Rel(manager, catalog, "Ведёт товары и цены клиентов", "HTTPS")
+Rel(catalog, db, "Пишет товары и цены", "SQL")
+Rel(gen, db, "Читает каталог и цены клиента, только чтение", "SQL")
+Rel(gen, storage, "Кладёт файлы за дату", "API хранилища")
+Rel(b2b, storage, "Скачивает свой прайс-лист по ссылке", "HTTPS")
+Rel(mon, gen, "Статус запусков, логи", "Kubernetes API")
+Rel(mon, oncall, "Оповещает: Job упала или к 6:30 нет успешного запуска", "Alertmanager")
+
+SHOW_LEGEND()
+@enduml
