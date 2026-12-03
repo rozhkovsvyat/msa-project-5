@@ -1,0 +1,86 @@
+
+=== 1. Ручной запуск задачи из CronJob ===
+job.batch/manual-run created
+OK   Job manual-run: Complete
+{"ts": "2026-12-03T10:42:57+03:00", "event": "export_started", "table": "shipments", "column": "updated_at", "window_start": "2026-12-01T20:00:00+03:00", "window_end": "2026-12-02T20:00:00+03:00", "target": "/exports/shipments/dt=2026-12-02/shipments.csv", "pod": "manual-run-2fz67"}
+{"ts": "2026-12-03T10:42:58+03:00", "event": "export_finished", "table": "shipments", "column": "updated_at", "window_start": "2026-12-01T20:00:00+03:00", "window_end": "2026-12-02T20:00:00+03:00", "rows": 119470, "bytes": 16144875, "sha256": "109ed8f3011e73661a05f25fd4b51ee7a96041da4ede259eda4a1a3ea9bd5855", "exported_at": "2026-12-03T10:42:58+03:00", "duration_s": 0.37, "max_rss_mb": 41.0}
+  окно [2026-12-01T20:00:00+03:00; 2026-12-02T20:00:00+03:00), файл /exports/shipments/dt=2026-12-02/shipments.csv
+OK   выгружено 119470 строк, в БД за окно 119470
+OK   в CSV 119471 строк = заголовок + 119470
+OK   _SUCCESS: rows=119470
+
+=== 2. Запуск по расписанию (временное расписание по Москве), повтор того же окна ===
+  расписание временно: '44 10 * * *' (Europe/Moscow), сейчас 10:43:04 МСК
+OK   CronJob создал shipments-export-29938064 (владелец CronJob/shipments-export, плановое время 2026-12-03T10:44:00+03:00)
+OK   Job shipments-export-29938064: Complete
+{"ts": "2026-12-03T10:44:01+03:00", "event": "export_started", "table": "shipments", "column": "updated_at", "window_start": "2026-12-01T20:00:00+03:00", "window_end": "2026-12-02T20:00:00+03:00", "target": "/exports/shipments/dt=2026-12-02/shipments.csv", "pod": "shipments-export-29938064-5rrrd"}
+{"ts": "2026-12-03T10:44:01+03:00", "event": "export_finished", "table": "shipments", "column": "updated_at", "window_start": "2026-12-01T20:00:00+03:00", "window_end": "2026-12-02T20:00:00+03:00", "rows": 119470, "bytes": 16144875, "sha256": "109ed8f3011e73661a05f25fd4b51ee7a96041da4ede259eda4a1a3ea9bd5855", "exported_at": "2026-12-03T10:44:01+03:00", "duration_s": 0.36, "max_rss_mb": 40.9}
+  окно [2026-12-01T20:00:00+03:00; 2026-12-02T20:00:00+03:00), файл /exports/shipments/dt=2026-12-02/shipments.csv
+OK   выгружено 119470 строк, в БД за окно 119470
+OK   в CSV 119471 строк = заголовок + 119470
+OK   _SUCCESS: rows=119470
+OK   то же окно, тот же файл: sha256 совпадает с ручным запуском
+  последний запуск по расписанию: 2026-12-03T07:44:00Z
+  расписание возвращено: '0 20 * * *' (Europe/Moscow)
+
+=== 3. БД недоступна в момент запуска: повтор новым подом ===
+statefulset.apps/analytics-db scaled
+  БД остановлена в 10:44:09 МСК
+job.batch/retry-run created
+OK   попытка 1 упала: OperationalError: connection failed: connection to server at "10.104.97.249", port 5432 failed: Connection refused
+statefulset.apps/analytics-db scaled
+  БД снова готова в 10:44:14 МСК
+OK   Job retry-run: Complete
+POD               STATUS      STARTED
+retry-run-vxn6h   Failed      2026-12-03T07:44:09Z
+retry-run-dbptg   Succeeded   2026-12-03T07:44:20Z
+  попыток: упало 1, успешно 1
+  окно [2026-12-01T20:00:00+03:00; 2026-12-02T20:00:00+03:00), файл /exports/shipments/dt=2026-12-02/shipments.csv
+OK   выгружено 119470 строк, в БД за окно 119470
+OK   в CSV 119471 строк = заголовок + 119470
+OK   _SUCCESS: rows=119470
+
+=== 4. Догрузка пропущенных суток: окно до 2026-12-01 20:00 ===
+job.batch/backfill-2026-12-01 created
+OK   Job backfill-2026-12-01: Complete
+{"ts": "2026-12-03T10:44:28+03:00", "event": "export_started", "table": "shipments", "column": "updated_at", "window_start": "2026-11-30T20:00:00+03:00", "window_end": "2026-12-01T20:00:00+03:00", "target": "/exports/shipments/dt=2026-12-01/shipments.csv", "pod": "backfill-2026-12-01-ftzgd"}
+{"ts": "2026-12-03T10:44:28+03:00", "event": "export_finished", "table": "shipments", "column": "updated_at", "window_start": "2026-11-30T20:00:00+03:00", "window_end": "2026-12-01T20:00:00+03:00", "rows": 84337, "bytes": 11396695, "sha256": "d8fdb2fecd4408d769a9f168f97e780618ec53efa0aab63c111b999d80cf77f6", "exported_at": "2026-12-03T10:44:28+03:00", "duration_s": 0.24, "max_rss_mb": 41.0}
+  окно [2026-11-30T20:00:00+03:00; 2026-12-01T20:00:00+03:00), файл /exports/shipments/dt=2026-12-01/shipments.csv
+OK   выгружено 84337 строк, в БД за окно 84337
+OK   в CSV 84338 строк = заголовок + 84337
+OK   _SUCCESS: rows=84337
+
+=== Итог в кластере ===
+NAME               SCHEDULE     TIMEZONE        SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+shipments-export   0 20 * * *   Europe/Moscow   False     0        33s             2m38s
+
+NAME                        STATUS     COMPLETIONS   DURATION   AGE
+backfill-2026-12-01         Complete   1/1           4s         7s
+retry-run                   Complete   1/1           15s        25s
+shipments-export-29938064   Complete   1/1           4s         34s
+
+NAME                              READY   STATUS      RESTARTS   AGE
+backfill-2026-12-01-ftzgd         0/1     Completed   0          7s
+retry-run-dbptg                   0/1     Completed   0          14s
+retry-run-vxn6h                   0/1     Error       0          25s
+shipments-export-29938064-5rrrd   0/1     Completed   0          34s
+
+-rw-r--r--    1 10001    10001          308 Dec  3 07:44 shipments/dt=2026-12-01/_SUCCESS
+-rw-r--r--    1 10001    10001     11396695 Dec  3 07:44 shipments/dt=2026-12-01/shipments.csv
+-rw-r--r--    1 10001    10001          309 Dec  3 07:44 shipments/dt=2026-12-02/_SUCCESS
+-rw-r--r--    1 10001    10001     16144875 Dec  3 07:44 shipments/dt=2026-12-02/shipments.csv
+
+{
+  "table": "shipments",
+  "column": "updated_at",
+  "window_start": "2026-12-01T20:00:00+03:00",
+  "window_end": "2026-12-02T20:00:00+03:00",
+  "rows": 119470,
+  "bytes": 16144875,
+  "sha256": "109ed8f3011e73661a05f25fd4b51ee7a96041da4ede259eda4a1a3ea9bd5855",
+  "exported_at": "2026-12-03T10:44:21+03:00"
+}
+id,client_id,driver_id,vehicle_id,origin_city,destination_city,weight_kg,price_rub,status,created_at,updated_at
+98312,16666,119,118,Москва,Ярославль,3598.33,148698.73,delivered,2026-11-30 12:05:43.067105+00,2026-12-01 17:00:00.377417+00
+202517,8209,1152,1032,Ярославль,Тула,16060.82,144322.64,created,2026-12-01 14:18:29.765964+00,2026-12-01 17:00:02.364355+00
+335907,9766,797,374,Казань,Москва,19050.56,69816.83,assigned,2026-12-01 15:43:15.605425+00,2026-12-01 17:00:02.600028+00
