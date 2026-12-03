@@ -181,11 +181,18 @@ groups:
           summary: "Генерация прайс-листов {{ $labels.job_name }} упала после всех попыток"
 
       - alert: PriceListExportLate
-        # Запуск в 6:00 создан, но к 6:30 успешно не завершился.
+        # Запуск в 6:00 создан (пусть и с опозданием), но к 6:30 успешно не завершился.
+        # Считаем от времени по расписанию, а не через for: опоздавший запуск не сдвигает тревогу.
         expr: |
-          kube_cronjob_status_last_schedule_time{namespace="pricing", cronjob="price-list-export"}
-          > kube_cronjob_status_last_successful_time{namespace="pricing", cronjob="price-list-export"}
-        for: 30m
+          (
+            kube_cronjob_status_last_schedule_time{namespace="pricing", cronjob="price-list-export"}
+            > kube_cronjob_status_last_successful_time{namespace="pricing", cronjob="price-list-export"}
+          )
+          and
+          (
+            time() - kube_cronjob_status_last_schedule_time{namespace="pricing", cronjob="price-list-export"}
+            > 30 * 60
+          )
         labels: {severity: page}
         annotations:
           summary: "Прайс-листы не готовы через 30 минут после запуска по расписанию"
@@ -213,7 +220,7 @@ groups:
 - `PriceListExportLate` и `PriceListExportNotStarted` вместе дают тревогу в 6:30, если прайс-листов нет: первое — когда запуск был, но не завершился успешно, второе — когда контроллер CronJob его не создал. Оба считают от времени по расписанию, поэтому ручной перевыпуск накануне их не сдвигает.
 - `PriceListExportNeverSucceeded` — первый день после установки, когда метрики успешного запуска ещё нет.
 
-Правила проверены `promtool check rules` и `promtool test rules`: пять сценариев в [alerts.test.yml](checks/alerts.test.yml), включая «запуск прошёл в 6:01 — тревоги нет». Срабатывание на живом кластере проверяет шаг 7.
+Правила проверены `promtool check rules` и `promtool test rules`: шесть сценариев в [alerts.test.yml](checks/alerts.test.yml), включая «запуск прошёл в 6:01 — тревоги нет» и «контроллер создал запуск в 6:20, он завис — тревога всё равно в 6:30». Срабатывание на живом кластере проверяет шаг 7.
 
 Ещё:
 - Grafana: время последнего успеха, длительность запусков, упавшие Job.
