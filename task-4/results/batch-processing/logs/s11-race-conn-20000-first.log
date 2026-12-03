@@ -1,47 +1,51 @@
-2026-12-03T10:24:06.137Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-03T10:24:06.142Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-03T10:24:09.836Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-03T10:24:10.652Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1e469dfd
-2026-12-03T10:24:10.654Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-03T10:24:12.948Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 8.383 seconds (process running for 9.923)
-2026-12-03T10:24:12.955Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-2026-12-03T10:24:13.162Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/race-conn-20000.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:1dda9d2ee037eda4d8f38ad1dff42f3cf38b7191df667b74ee3e10954de40003, type=class java.lang.String, identifying=true}'}]
-2026-12-03T10:24:13.244Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/race-conn-20000.csv, запуск 68, экземпляр задания 65
-2026-12-03T10:24:13.267Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [step1]
-2026-12-03T10:24:20.842Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.ProxyConnection   : HikariPool-1 - Connection org.postgresql.jdbc.PgConnection@1e469dfd marked as broken because of SQLSTATE(57P01), ErrorCode(0)
+2026-12-03T15:28:50.159Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
+2026-12-03T15:28:50.168Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T15:28:54.857Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-03T15:28:55.874Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@38bb9d7a
+2026-12-03T15:28:55.877Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-03T15:28:58.664Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 11.007 seconds (process running for 13.137)
+2026-12-03T15:28:58.671Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+2026-12-03T15:28:58.964Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/race-conn-20000.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:1dda9d2ee037eda4d8f38ad1dff42f3cf38b7191df667b74ee3e10954de40003, type=class java.lang.String, identifying=true}'}]
+2026-12-03T15:28:59.067Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/race-conn-20000.csv, запуск 73, экземпляр задания 70
+2026-12-03T15:28:59.096Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [step1]
+2026-12-03T15:29:08.187Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.ProxyConnection   : HikariPool-1 - Connection org.postgresql.jdbc.PgConnection@38bb9d7a marked as broken because of SQLSTATE(57P01), ErrorCode(0)
 
-java.sql.BatchUpdateException: Batch entry 79 INSERT INTO products (productId, productSku, productName, productAmount, productData)
-VALUES (('407580'::int8), ('907580'::int8), ('item_407580'), ('489'::int8), ('Loyality_on'))
-ON CONFLICT (productId) DO UPDATE SET
-    productSku = EXCLUDED.productSku,
-    productName = EXCLUDED.productName,
-    productAmount = EXCLUDED.productAmount,
-    productData = EXCLUDED.productData was aborted: FATAL: terminating connection due to administrator command  Call getNextException to see other errors in the batch.
-	at org.postgresql.jdbc.BatchResultHandler.handleError(BatchResultHandler.java:165) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2422) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2154) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.core.v3.QueryExecutorImpl.flushIfDeadlockRisk(QueryExecutorImpl.java:1502) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.core.v3.QueryExecutorImpl.sendQuery(QueryExecutorImpl.java:1527) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:566) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.jdbc.PgStatement.internalExecuteBatch(PgStatement.java:886) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.jdbc.PgStatement.executeBatch(PgStatement.java:910) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.jdbc.PgPreparedStatement.executeBatch(PgPreparedStatement.java:1778) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at com.zaxxer.hikari.pool.ProxyStatement.executeBatch(ProxyStatement.java:128) ~[HikariCP-6.3.0.jar!/:na]
-	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeBatch(HikariProxyPreparedStatement.java) ~[HikariCP-6.3.0.jar!/:na]
-	at org.springframework.jdbc.core.JdbcTemplate.lambda$getPreparedStatementCallback$7(JdbcTemplate.java:1617) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
+org.postgresql.util.PSQLException: FATAL: terminating connection due to administrator command
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2734) ~[postgresql-42.7.7.jar!/:42.7.7]
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2421) ~[postgresql-42.7.7.jar!/:42.7.7]
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:372) ~[postgresql-42.7.7.jar!/:42.7.7]
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:518) ~[postgresql-42.7.7.jar!/:42.7.7]
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:435) ~[postgresql-42.7.7.jar!/:42.7.7]
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:196) ~[postgresql-42.7.7.jar!/:42.7.7]
+	at org.postgresql.jdbc.PgPreparedStatement.executeQuery(PgPreparedStatement.java:139) ~[postgresql-42.7.7.jar!/:42.7.7]
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeQuery(ProxyPreparedStatement.java:52) ~[HikariCP-6.3.0.jar!/:na]
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeQuery(HikariProxyPreparedStatement.java) ~[HikariCP-6.3.0.jar!/:na]
+	at org.springframework.jdbc.core.JdbcTemplate$1.doInPreparedStatement(JdbcTemplate.java:732) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:658) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
-	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:701) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
-	at org.springframework.jdbc.core.JdbcTemplate.batchUpdate(JdbcTemplate.java:1049) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
-	at org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate.batchUpdate(NamedParameterJdbcTemplate.java:377) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
-	at org.springframework.batch.item.database.JdbcBatchItemWriter.write(JdbcBatchItemWriter.java:182) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
-	at org.springframework.batch.core.step.item.SimpleChunkProcessor.writeItems(SimpleChunkProcessor.java:203) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at org.springframework.batch.core.step.item.SimpleChunkProcessor.doWrite(SimpleChunkProcessor.java:170) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at org.springframework.batch.core.step.item.FaultTolerantChunkProcessor.lambda$write$2(FaultTolerantChunkProcessor.java:331) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:723) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
+	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:754) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
+	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:767) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
+	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:825) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
+	at com.example.batchprocessing.JdbcLoyalityLookup.findBySku(JdbcLoyalityLookup.java:23) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ProductItemProcessor.process(ProductItemProcessor.java:44) ~[!/:0.0.1-SNAPSHOT]
+	at jdk.internal.reflect.GeneratedMethodAccessor8.invoke(Unknown Source) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.support.DelegatingIntroductionInterceptor.doProceed(DelegatingIntroductionInterceptor.java:137) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.support.DelegatingIntroductionInterceptor.invoke(DelegatingIntroductionInterceptor.java:124) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:728) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at com.example.batchprocessing.ProductItemProcessor$$SpringCGLIB$$0.process(<generated>) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.batch.core.step.item.SimpleChunkProcessor.doProcess(SimpleChunkProcessor.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.FaultTolerantChunkProcessor.lambda$transform$0(FaultTolerantChunkProcessor.java:228) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.retry.support.RetryTemplate.doExecute(RetryTemplate.java:357) ~[spring-retry-2.0.12.jar!/:na]
 	at org.springframework.retry.support.RetryTemplate.execute(RetryTemplate.java:276) ~[spring-retry-2.0.12.jar!/:na]
 	at org.springframework.batch.core.step.item.BatchRetryTemplate.execute(BatchRetryTemplate.java:216) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at org.springframework.batch.core.step.item.FaultTolerantChunkProcessor.write(FaultTolerantChunkProcessor.java:414) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at org.springframework.batch.core.step.item.SimpleChunkProcessor.process(SimpleChunkProcessor.java:227) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.FaultTolerantChunkProcessor.transform(FaultTolerantChunkProcessor.java:291) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.SimpleChunkProcessor.process(SimpleChunkProcessor.java:220) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.batch.core.step.item.ChunkOrientedTasklet.execute(ChunkOrientedTasklet.java:75) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:383) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:307) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
@@ -60,8 +64,8 @@ ON CONFLICT (productId) DO UPDATE SET
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:110) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:93) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:123) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:102) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -90,45 +94,40 @@ ON CONFLICT (productId) DO UPDATE SET
 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:102) ~[app.jar:0.0.1-SNAPSHOT]
 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[app.jar:0.0.1-SNAPSHOT]
 	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[app.jar:0.0.1-SNAPSHOT]
-Caused by: org.postgresql.util.PSQLException: FATAL: terminating connection due to administrator command
-	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2734) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2421) ~[postgresql-42.7.7.jar!/:42.7.7]
-	... 71 common frames omitted
 
-2026-12-03T10:24:20.866Z ERROR 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : Rolling back with transaction in unknown state
-2026-12-03T10:24:20.867Z ERROR 1 --- [           main] o.s.t.support.TransactionTemplate        : Application exception overridden by rollback exception
+2026-12-03T15:29:08.246Z ERROR 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : Rolling back with transaction in unknown state
+2026-12-03T15:29:08.247Z ERROR 1 --- [           main] o.s.t.support.TransactionTemplate        : Application exception overridden by rollback exception
 
-org.springframework.dao.DataAccessResourceFailureException: PreparedStatementCallback; SQL [INSERT INTO products (productId, productSku, productName, productAmount, productData)
-VALUES (?, ?, ?, ?, ?)
-ON CONFLICT (productId) DO UPDATE SET
-    productSku = EXCLUDED.productSku,
-    productName = EXCLUDED.productName,
-    productAmount = EXCLUDED.productAmount,
-    productData = EXCLUDED.productData]; Batch entry 79 INSERT INTO products (productId, productSku, productName, productAmount, productData)
-VALUES (('407580'::int8), ('907580'::int8), ('item_407580'), ('489'::int8), ('Loyality_on'))
-ON CONFLICT (productId) DO UPDATE SET
-    productSku = EXCLUDED.productSku,
-    productName = EXCLUDED.productName,
-    productAmount = EXCLUDED.productAmount,
-    productData = EXCLUDED.productData was aborted: FATAL: terminating connection due to administrator command  Call getNextException to see other errors in the batch.
+org.springframework.dao.DataAccessResourceFailureException: PreparedStatementCallback; SQL [SELECT productSku, loyalityData FROM loyality_data WHERE productSku = ?]; FATAL: terminating connection due to administrator command
 	at org.springframework.jdbc.support.SQLStateSQLExceptionTranslator.doTranslate(SQLStateSQLExceptionTranslator.java:121) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:107) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
-	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	at org.springframework.jdbc.core.JdbcTemplate.translateException(JdbcTemplate.java:1556) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:677) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
-	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:701) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
-	at org.springframework.jdbc.core.JdbcTemplate.batchUpdate(JdbcTemplate.java:1049) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
-	at org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate.batchUpdate(NamedParameterJdbcTemplate.java:377) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
-	at org.springframework.batch.item.database.JdbcBatchItemWriter.write(JdbcBatchItemWriter.java:182) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
-	at org.springframework.batch.core.step.item.SimpleChunkProcessor.writeItems(SimpleChunkProcessor.java:203) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at org.springframework.batch.core.step.item.SimpleChunkProcessor.doWrite(SimpleChunkProcessor.java:170) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at org.springframework.batch.core.step.item.FaultTolerantChunkProcessor.lambda$write$2(FaultTolerantChunkProcessor.java:331) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:723) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
+	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:754) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
+	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:767) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
+	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:825) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
+	at com.example.batchprocessing.JdbcLoyalityLookup.findBySku(JdbcLoyalityLookup.java:23) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ProductItemProcessor.process(ProductItemProcessor.java:44) ~[!/:0.0.1-SNAPSHOT]
+	at jdk.internal.reflect.GeneratedMethodAccessor8.invoke(Unknown Source) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.support.DelegatingIntroductionInterceptor.doProceed(DelegatingIntroductionInterceptor.java:137) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.support.DelegatingIntroductionInterceptor.invoke(DelegatingIntroductionInterceptor.java:124) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:728) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at com.example.batchprocessing.ProductItemProcessor$$SpringCGLIB$$0.process(<generated>) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.batch.core.step.item.SimpleChunkProcessor.doProcess(SimpleChunkProcessor.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.FaultTolerantChunkProcessor.lambda$transform$0(FaultTolerantChunkProcessor.java:228) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.retry.support.RetryTemplate.doExecute(RetryTemplate.java:357) ~[spring-retry-2.0.12.jar!/:na]
 	at org.springframework.retry.support.RetryTemplate.execute(RetryTemplate.java:276) ~[spring-retry-2.0.12.jar!/:na]
 	at org.springframework.batch.core.step.item.BatchRetryTemplate.execute(BatchRetryTemplate.java:216) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at org.springframework.batch.core.step.item.FaultTolerantChunkProcessor.write(FaultTolerantChunkProcessor.java:414) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at org.springframework.batch.core.step.item.SimpleChunkProcessor.process(SimpleChunkProcessor.java:227) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.FaultTolerantChunkProcessor.transform(FaultTolerantChunkProcessor.java:291) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.SimpleChunkProcessor.process(SimpleChunkProcessor.java:220) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.batch.core.step.item.ChunkOrientedTasklet.execute(ChunkOrientedTasklet.java:75) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:383) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:307) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
@@ -147,8 +146,8 @@ ON CONFLICT (productId) DO UPDATE SET
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:110) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:93) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:123) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:102) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -177,33 +176,21 @@ ON CONFLICT (productId) DO UPDATE SET
 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:102) ~[app.jar:0.0.1-SNAPSHOT]
 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[app.jar:0.0.1-SNAPSHOT]
 	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[app.jar:0.0.1-SNAPSHOT]
-Caused by: java.sql.BatchUpdateException: Batch entry 79 INSERT INTO products (productId, productSku, productName, productAmount, productData)
-VALUES (('407580'::int8), ('907580'::int8), ('item_407580'), ('489'::int8), ('Loyality_on'))
-ON CONFLICT (productId) DO UPDATE SET
-    productSku = EXCLUDED.productSku,
-    productName = EXCLUDED.productName,
-    productAmount = EXCLUDED.productAmount,
-    productData = EXCLUDED.productData was aborted: FATAL: terminating connection due to administrator command  Call getNextException to see other errors in the batch.
-	at org.postgresql.jdbc.BatchResultHandler.handleError(BatchResultHandler.java:165) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2422) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2154) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.core.v3.QueryExecutorImpl.flushIfDeadlockRisk(QueryExecutorImpl.java:1502) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.core.v3.QueryExecutorImpl.sendQuery(QueryExecutorImpl.java:1527) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:566) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.jdbc.PgStatement.internalExecuteBatch(PgStatement.java:886) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.jdbc.PgStatement.executeBatch(PgStatement.java:910) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at org.postgresql.jdbc.PgPreparedStatement.executeBatch(PgPreparedStatement.java:1778) ~[postgresql-42.7.7.jar!/:42.7.7]
-	at com.zaxxer.hikari.pool.ProxyStatement.executeBatch(ProxyStatement.java:128) ~[HikariCP-6.3.0.jar!/:na]
-	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeBatch(HikariProxyPreparedStatement.java) ~[HikariCP-6.3.0.jar!/:na]
-	at org.springframework.jdbc.core.JdbcTemplate.lambda$getPreparedStatementCallback$7(JdbcTemplate.java:1617) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
-	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:658) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
-	... 60 common frames omitted
 Caused by: org.postgresql.util.PSQLException: FATAL: terminating connection due to administrator command
 	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2734) ~[postgresql-42.7.7.jar!/:42.7.7]
 	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2421) ~[postgresql-42.7.7.jar!/:42.7.7]
-	... 71 common frames omitted
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:372) ~[postgresql-42.7.7.jar!/:42.7.7]
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:518) ~[postgresql-42.7.7.jar!/:42.7.7]
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:435) ~[postgresql-42.7.7.jar!/:42.7.7]
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:196) ~[postgresql-42.7.7.jar!/:42.7.7]
+	at org.postgresql.jdbc.PgPreparedStatement.executeQuery(PgPreparedStatement.java:139) ~[postgresql-42.7.7.jar!/:42.7.7]
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeQuery(ProxyPreparedStatement.java:52) ~[HikariCP-6.3.0.jar!/:na]
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeQuery(HikariProxyPreparedStatement.java) ~[HikariCP-6.3.0.jar!/:na]
+	at org.springframework.jdbc.core.JdbcTemplate$1.doInPreparedStatement(JdbcTemplate.java:732) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:658) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
+	... 72 common frames omitted
 
-2026-12-03T10:24:20.936Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error executing step step1 in job importProductJob
+2026-12-03T15:29:08.253Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error executing step step1 in job importProductJob
 
 org.springframework.transaction.TransactionSystemException: JDBC rollback failed
 	at org.springframework.jdbc.datasource.DataSourceTransactionManager.translateException(DataSourceTransactionManager.java:439) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
@@ -227,8 +214,8 @@ org.springframework.transaction.TransactionSystemException: JDBC rollback failed
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:110) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:93) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:123) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:102) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -265,14 +252,14 @@ Caused by: java.sql.SQLException: Connection is closed
 	at org.springframework.jdbc.datasource.DataSourceTransactionManager.doRollback(DataSourceTransactionManager.java:352) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	... 48 common frames omitted
 
-2026-12-03T10:24:20.940Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [step1] executed in 7s670ms
-2026-12-03T10:24:20.941Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 8000
-2026-12-03T10:24:20.943Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@65eb3597 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
-2026-12-03T10:24:20.944Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@3c7279a5 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
-2026-12-03T10:24:20.945Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@2bebd114 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
-2026-12-03T10:24:21.034Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка UNKNOWN: файл file:/data/generated/race-conn-20000.csv, запуск 68, прочитано 8000, записано 7500, отклонено 0, коммитов 15, откатов 1, 7801 мс
-2026-12-03T10:24:21.036Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: TransactionSystemException: JDBC rollback failed ← SQLException: Connection is closed
-2026-12-03T10:24:21.053Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/race-conn-20000.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:1dda9d2ee037eda4d8f38ad1dff42f3cf38b7191df667b74ee3e10954de40003, type=class java.lang.String, identifying=true}'}] and the following status: [UNKNOWN] in 7s801ms
-2026-12-03T10:24:21.055Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/race-conn-20000.csv (версия sha256:1dda9d2ee037): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
-2026-12-03T10:24:21.063Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-03T10:24:21.127Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-03T15:29:08.256Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [step1] executed in 9s157ms
+2026-12-03T15:29:08.256Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 8722
+2026-12-03T15:29:08.257Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@26e0d39c (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-03T15:29:08.258Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@65eb3597 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-03T15:29:08.259Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@3c7279a5 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-03T15:29:08.345Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка UNKNOWN: файл file:/data/generated/race-conn-20000.csv, запуск 73, прочитано 9000, записано 8500, отклонённых строк версии файла 0, коммитов 17, откатов 1, 9296 мс
+2026-12-03T15:29:08.347Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: TransactionSystemException: JDBC rollback failed ← SQLException: Connection is closed
+2026-12-03T15:29:08.363Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/race-conn-20000.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:1dda9d2ee037eda4d8f38ad1dff42f3cf38b7191df667b74ee3e10954de40003, type=class java.lang.String, identifying=true}'}] and the following status: [UNKNOWN] in 9s296ms
+2026-12-03T15:29:08.364Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/race-conn-20000.csv (версия sha256:1dda9d2ee037): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
+2026-12-03T15:29:08.379Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-03T15:29:08.489Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

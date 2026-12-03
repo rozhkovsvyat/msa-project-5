@@ -3,14 +3,16 @@
 # RUNS кругов (по умолчанию 3), в каждом круге все размеры чанка по очереди: если нагрузка на ПК меняется,
 # она задевает все размеры поровну. В итоговой таблице медиана и разброс по кругам.
 # Перед каждым прогоном строки файла удаляются из products, поэтому каждый прогон вставляет новые строки.
-# Перед каждым прогоном скрипт ждёт до 2 мин, пока другие контейнеры Docker на хосте займут меньше двух ядер,
-# и пишет их загрузку до и после прогона.
+# Перед каждым прогоном скрипт ждёт, пока другие контейнеры Docker на хосте займут меньше двух ядер
+# (за весь замер не дольше QUIET_BUDGET секунд, по умолчанию 600), и пишет их загрузку до и после прогона.
+# Возможностей bash 4 скрипт не использует.
 #   ./scripts/chunk-benchmark.sh 100 500 2000 5000 2>&1 | tee chunk-benchmark.log
 set -uo pipefail
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 eval "$(grep -E '^[A-Z_]+=' .env | tr -d '\r')"
 RUNS=${RUNS:-3}
+QUIET_LEFT=${QUIET_BUDGET:-600}
 src=data/generated/perf-400000.csv
 [ -f "$src" ] || ./scripts/generate-data.sh > /dev/null
 mkdir -p logs
@@ -25,18 +27,22 @@ other_cpu() {
     | awk '$1 !~ /^msa5-task4-/ { gsub(/%/, "", $2); s += $2 } END { printf "%d", s }'
 }
 quiet_host() {
-  for _ in $(seq 12); do
-    LOAD=$(other_cpu); [ "$LOAD" -lt 200 ] && return
-    sleep 10
+  LOAD=$(other_cpu)
+  while [ "$LOAD" -ge 200 ] && [ "$QUIET_LEFT" -gt 0 ]; do
+    sleep 10; QUIET_LEFT=$((QUIET_LEFT - 10))
+    LOAD=$(other_cpu)
   done
 }
 median() { sort -n | awk '{ v[NR] = $1 } END { print v[int((NR + 1) / 2)] }'; }
+# col <chunk> <номер колонки> — значения колонки по всем кругам этого размера чанка из файла результатов.
+col() { awk -v c="$1" -v k="$2" '$1 == c { print $k }' "$results"; }
 
 echo "Прогон $(date '+%Y-%m-%d %H:%M:%S %z'): файл 400 000 строк, $RUNS круга по всем размерам чанка, контейнер 1 vCPU и 512 МиБ"
 echo "Запись чанка — время записи из лога, делённое на число коммитов. Другие_CPU — загрузка хоста другими контейнерами Docker"
 echo "до и после прогона, в процентах одного ядра."
 printf '%-5s %-6s %-10s %-9s %-9s %-8s %-8s %-15s %s\n' круг chunk статус коммитов время_мс строк/с пик_МиБ запись_чанка_мс другие_CPU
-declare -A times peaks writes commits_of
+results=logs/bench-results.txt
+: > "$results"
 for run in $(seq "$RUNS"); do
   for chunk in "$@"; do
     file=data/generated/bench-c$chunk-r$run.csv name=msa5-task4-bench-$chunk-$run peak=0
@@ -61,18 +67,19 @@ for run in $(seq "$RUNS"); do
     per_chunk=$(awk -v w="$write_ms" -v c="$commits" 'BEGIN { printf "%.1f", w / c }')
     printf '%-5s %-6s %-10s %-9s %-9s %-8s %-8s %-15s %s\n' "$run" "$chunk" "$status" "$commits" "$ms" \
       "$(( 400000 * 1000 / ms ))" "$peak" "$per_chunk" "$before → $after"
-    times[$chunk]+="$ms "; peaks[$chunk]+="$peak "; writes[$chunk]+="$per_chunk "; commits_of[$chunk]=$commits
+    echo "$chunk $ms $peak $per_chunk $commits" >> "$results"
     rm -f "$file"
   done
 done
 echo
-echo "Медиана по $RUNS кругам:"
-printf '%-6s %-9s %-11s %-15s %-8s %-8s %s\n' chunk коммитов медиана_мс разброс_мс строк/с пик_МиБ запись_чанка_мс
+echo "По $RUNS кругам: время и запись чанка — медиана, пик памяти — максимум из кругов."
+printf '%-6s %-9s %-11s %-15s %-8s %-12s %s\n' chunk коммитов медиана_мс разброс_мс строк/с пик_МиБ_макс запись_чанка_мс
 for chunk in "$@"; do
-  m=$(tr ' ' '\n' <<< "${times[$chunk]}" | grep . | median)
-  lo=$(tr ' ' '\n' <<< "${times[$chunk]}" | grep . | sort -n | head -1)
-  hi=$(tr ' ' '\n' <<< "${times[$chunk]}" | grep . | sort -n | tail -1)
-  pk=$(tr ' ' '\n' <<< "${peaks[$chunk]}" | grep . | sort -n | tail -1)
-  wm=$(tr ' ' '\n' <<< "${writes[$chunk]}" | grep . | median)
-  printf '%-6s %-9s %-11s %-15s %-8s %-8s %s\n' "$chunk" "${commits_of[$chunk]}" "$m" "$lo–$hi" "$(( 400000 * 1000 / m ))" "$pk" "$wm"
+  m=$(col "$chunk" 2 | median)
+  lo=$(col "$chunk" 2 | sort -n | head -1)
+  hi=$(col "$chunk" 2 | sort -n | tail -1)
+  pk=$(col "$chunk" 3 | sort -n | tail -1)
+  wm=$(col "$chunk" 4 | median)
+  printf '%-6s %-9s %-11s %-15s %-8s %-12s %s\n' "$chunk" "$(col "$chunk" 5 | tail -1)" "$m" "$lo–$hi" "$(( 400000 * 1000 / m ))" "$pk" "$wm"
 done
+echo "Ожидание свободного CPU за замер: $(((${QUIET_BUDGET:-600} - QUIET_LEFT) / 60)) мин"

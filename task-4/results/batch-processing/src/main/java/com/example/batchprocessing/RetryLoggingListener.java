@@ -16,7 +16,7 @@ public class RetryLoggingListener implements RetryListener {
 	@Override
 	public <T, E extends Throwable> void onError(RetryContext context, RetryCallback<T, E> callback,
 			Throwable throwable) {
-		// Через тот же механизм Spring Batch проводит и пропускаемые ошибки данных; их пишет ProductSkipListener.
+		// Через тот же механизм Spring Batch проводит и пропускаемые ошибки данных; их пишет RejectedLineRecorder.
 		if (throwable instanceof TransientDataAccessException) {
 			log.warn("Временная ошибка БД, попытка {}: {}", context.getRetryCount(), firstLine(throwable));
 		}

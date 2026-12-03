@@ -12,7 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 public class RejectedLinesSkipPolicy implements SkipPolicy {
 
-	private static final String COUNT_SQL = "SELECT count(*) FROM products_rejected WHERE inputFile = ? AND fileVersion = ?";
+	static final String COUNT_SQL ="SELECT count(*) FROM products_rejected WHERE inputFile = ? AND fileVersion = ?";
 
 	private final JdbcTemplate jdbcTemplate;
 

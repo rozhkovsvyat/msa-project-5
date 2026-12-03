@@ -1,5 +1,6 @@
 package com.example.batchprocessing;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -16,7 +17,9 @@ import org.springframework.stereotype.Component;
  * Помнит идущие в этом процессе загрузки и останавливает их при остановке приложения (SIGTERM).
  * JobOperator.stop переводит запуск в STOPPING, шаг замечает это на границе чанка и завершается со статусом STOPPED.
  * Такой запуск перезапускается с последнего коммита без ожидания порога staleAfter.
- * Фаза Integer.MAX_VALUE: бин останавливается раньше веб-сервера и пула соединений.
+ * После начала остановки новые загрузки не начинаются: ImportService отвечает SHUTTING_DOWN (HTTP 503).
+ * Фаза Integer.MAX_VALUE: бин останавливается раньше веб-сервера и пула соединений, поэтому ответы на идущие
+ * запросы успевают уйти.
  */
 @Component
 public class RunningJobs implements JobExecutionListener, SmartLifecycle {
@@ -32,7 +35,11 @@ public class RunningJobs implements JobExecutionListener, SmartLifecycle {
 
 	private final ImportProperties props;
 
-	private volatile boolean active;
+	/** Принимаются ли новые загрузки. Меняется вместе с inFlight под общей блокировкой. */
+	private boolean accepting;
+
+	/** Вызовы ImportService.importFile, которые сейчас идут. */
+	private int inFlight;
 
 	public RunningJobs(JobOperator jobOperator, ImportProperties props) {
 		this.jobOperator = jobOperator;
@@ -47,6 +54,24 @@ public class RunningJobs implements JobExecutionListener, SmartLifecycle {
 		return STARTED_IN_THREAD.get() != null;
 	}
 
+	/** Начало обработки файла. false — приложение останавливается, загрузку начинать нельзя. */
+	synchronized boolean tryEnter() {
+		if (!accepting) {
+			return false;
+		}
+		inFlight++;
+		return true;
+	}
+
+	synchronized void leave() {
+		inFlight--;
+	}
+
+	/** Идёт ли этот запуск в текущем процессе. Такой запуск жив, даже если давно не фиксировал чанки. */
+	boolean isRunningHere(long executionId) {
+		return running.contains(executionId);
+	}
+
 	@Override
 	public void beforeJob(JobExecution jobExecution) {
 		running.add(jobExecution.getId());
@@ -59,27 +84,34 @@ public class RunningJobs implements JobExecutionListener, SmartLifecycle {
 	}
 
 	@Override
-	public void start() {
-		active = true;
+	public synchronized void start() {
+		accepting = true;
 	}
 
 	@Override
 	public void stop() {
-		active = false;
-		if (running.isEmpty()) {
-			return;
-		}
-		log.warn("Остановка приложения: загрузок в работе {}, останавливаю их на границе чанка", running.size());
-		for (Long id : running) {
-			try {
-				jobOperator.stop(id);
-			}
-			catch (Exception e) {
-				log.warn("Не удалось остановить запуск {}: {}", id, e.toString());
+		synchronized (this) {
+			accepting = false;
+			if (inFlight == 0) {
+				return;
 			}
 		}
+		log.warn("Остановка приложения: загрузок в работе {}, новые не принимаю, идущие останавливаю на границе чанка",
+				running.size());
+		// Запуск, который успел войти до остановки, но ещё не создан, появится в running позже: проверяем в цикле.
+		Set<Long> asked = new HashSet<>();
 		long deadline = System.nanoTime() + props.shutdownWait().toNanos();
-		while (!running.isEmpty() && System.nanoTime() < deadline) {
+		while (System.nanoTime() < deadline && !idle()) {
+			for (Long id : running) {
+				if (asked.add(id)) {
+					try {
+						jobOperator.stop(id);
+					}
+					catch (Exception e) {
+						log.warn("Не удалось остановить запуск {}: {}", id, e.toString());
+					}
+				}
+			}
 			try {
 				Thread.sleep(100);
 			}
@@ -88,7 +120,7 @@ public class RunningJobs implements JobExecutionListener, SmartLifecycle {
 				break;
 			}
 		}
-		if (running.isEmpty()) {
+		if (idle()) {
 			log.warn("Загрузки остановлены, продолжение — с последнего коммита");
 		}
 		else {
@@ -97,9 +129,13 @@ public class RunningJobs implements JobExecutionListener, SmartLifecycle {
 		}
 	}
 
+	private synchronized boolean idle() {
+		return inFlight == 0;
+	}
+
 	@Override
-	public boolean isRunning() {
-		return active;
+	public synchronized boolean isRunning() {
+		return accepting;
 	}
 
 	@Override

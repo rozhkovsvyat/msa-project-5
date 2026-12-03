@@ -1,0 +1,3 @@
+503 STOPPED: file:/data/generated/svc-stop-20000.csv — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
+    200 generated/svc-late-2000.csv
+    200 generated/svc-stop-20000.csv

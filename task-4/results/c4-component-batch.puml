@@ -20,9 +20,9 @@ ContainerQueue(pubsub, "Очередь событий", "Google Cloud Pub/Sub", 
 ContainerDb(gcs, "Файловое хранилище", "Google Cloud Storage", "Файлы отчётов")
 
 Container_Boundary(batch, "Сервис пакетной загрузки (Spring Boot 3, Spring Batch 5)") {
-  Component(push, "PushController", "Spring MVC", "Приём push-запроса Pub/Sub;\nHTTP-статус ответа:\n200 — подтвердить,\n409 и 503 — доставить ещё раз")
-  Component(service, "ImportService", "Spring", "Экземпляр задания = путь + версия файла.\nПрерванный запуск без фиксаций\nдольше 60 с → FAILED → продолжение.\nКонфликт создания запуска\n(SERIALIZABLE) → повтор")
-  Component(running, "RunningJobs", "SmartLifecycle", "SIGTERM: остановить загрузки\nна границе чанка (STOPPED)")
+  Component(push, "PushController", "Spring MVC", "Приём push-запроса Pub/Sub;\nHTTP-статус ответа:\n200 — подтвердить,\n400, 409 и 503 — доставить ещё раз")
+  Component(service, "ImportService", "Spring", "Экземпляр задания = путь + версия файла.\nПроверяет все запуски экземпляра:\nUNKNOWN и запуск другого процесса\nбез фиксаций дольше 60 с → FAILED →\nпродолжение. Конфликт создания запуска\n(SERIALIZABLE) → повтор")
+  Component(running, "RunningJobs", "SmartLifecycle", "SIGTERM: новые загрузки не начинать (503),\nидущие остановить на границе чанка (STOPPED)")
   Component(step, "importProductJob / step1", "Spring Batch, chunk 500", "Транзакция на чанк.\nОшибки данных — в products_rejected\n(лимит 10 на версию файла).\nВременные ошибки БД — повтор чанка,\nпауза после отката")
   Component(reader, "productItemReader", "FlatFileItemReader,\nReportLineMapper", "Строка CSV → номер строки,\nисходный текст, Product")
   Component(processor, "ProductItemProcessor", "ItemProcessor", "Проверка строки;\nпризнак лояльности\nпо артикулу")
@@ -37,7 +37,7 @@ ContainerDb(nom_db, "БД номенклатуры", "Cloud SQL, PostgreSQL", "p
 
 Rel(pubsub, push, "Новый файл: objectId,\nobjectGeneration", "HTTPS")
 Rel(push, service, "Загрузить файл")
-Rel(service, repo, "Последний запуск\nэтой версии файла")
+Rel(service, repo, "Все запуски\nэтой версии файла")
 Rel(service, step, "Запуск или продолжение")
 Rel(running, step, "Остановить при SIGTERM")
 Rel(step, reader, "Читает чанк")

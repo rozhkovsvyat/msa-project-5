@@ -13,6 +13,8 @@ import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.JobExecutionListener;
 import org.springframework.batch.core.StepExecution;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
@@ -27,8 +29,11 @@ public class JobCompletionNotificationListener implements JobExecutionListener {
 
 	private final ImportProperties props;
 
-	public JobCompletionNotificationListener(ImportProperties props) {
+	private final JdbcTemplate jdbcTemplate;
+
+	public JobCompletionNotificationListener(ImportProperties props, JdbcTemplate jdbcTemplate) {
 		this.props = props;
+		this.jdbcTemplate = jdbcTemplate;
 	}
 
 	@Override
@@ -40,20 +45,21 @@ public class JobCompletionNotificationListener implements JobExecutionListener {
 
 	@Override
 	public void afterJob(JobExecution jobExecution) {
-		long read = 0, written = 0, skipped = 0, commits = 0, rollbacks = 0;
+		long read = 0, written = 0, commits = 0, rollbacks = 0;
 		for (StepExecution step : jobExecution.getStepExecutions()) {
 			read += step.getReadCount();
 			written += step.getWriteCount();
-			skipped += step.getSkipCount();
 			commits += step.getCommitCount();
 			rollbacks += step.getRollbackCount();
 		}
 		long millis = jobExecution.getStartTime() == null || jobExecution.getEndTime() == null ? -1
 				: Duration.between(jobExecution.getStartTime(), jobExecution.getEndTime()).toMillis();
+		String inputFile = jobExecution.getJobParameters().getString(BatchConfiguration.INPUT_FILE);
 
-		log.info("Загрузка {}: файл {}, запуск {}, прочитано {}, записано {}, отклонено {}, коммитов {}, откатов {}, {} мс",
-				jobExecution.getStatus(), jobExecution.getJobParameters().getString(BatchConfiguration.INPUT_FILE),
-				jobExecution.getId(), read, written, skipped, commits, rollbacks, millis);
+		log.info("Загрузка {}: файл {}, запуск {}, прочитано {}, записано {}, отклонённых строк версии файла {}, "
+				+ "коммитов {}, откатов {}, {} мс", jobExecution.getStatus(), inputFile, jobExecution.getId(), read,
+				written, rejected(inputFile, jobExecution.getJobParameters().getString(BatchConfiguration.FILE_VERSION)),
+				commits, rollbacks, millis);
 
 		if (props.cliMode() && jobExecution.getStatus() == BatchStatus.COMPLETED) {
 			log.info("Время шага: чтение {} мс, обработка с поиском лояльности {} мс, запись {} мс",
@@ -63,6 +69,20 @@ public class JobCompletionNotificationListener implements JobExecutionListener {
 		if (jobExecution.getStatus() != BatchStatus.COMPLETED) {
 			jobExecution.getAllFailureExceptions()
 				.forEach(e -> log.error("Причина остановки: {}", ImportService.describe(e)));
+		}
+	}
+
+	/**
+	 * Отклонённые строки этой версии файла по products_rejected — то же число, что увидит сотрудник. Счётчик пропусков
+	 * шага его не заменит: строку, на которой превышен лимит, он не считает, а после перезапуска начинает с нуля.
+	 */
+	private String rejected(String inputFile, String fileVersion) {
+		try {
+			return String.valueOf(jdbcTemplate.queryForObject(RejectedLinesSkipPolicy.COUNT_SQL, Long.class, inputFile,
+					fileVersion));
+		}
+		catch (DataAccessException e) {
+			return "неизвестно (" + e.getClass().getSimpleName() + ")";
 		}
 	}
 

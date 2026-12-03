@@ -2,7 +2,8 @@
 # Сценарии POC задания 4. Перед запуском: docker compose build.
 #   ./run-scenarios.sh        — чистая база (docker compose down -v) и все сценарии по порядку
 #   ./run-scenarios.sh 6      — один сценарий на текущей базе
-# Нужны bash, awk и Docker Compose v2. Логи приложения — в logs/, вывод — в run-scenarios.log:
+# Нужны bash (возможностей bash 4 скрипт не использует), awk и Docker Compose. Проверено на Docker Compose v5.5.1
+# и Git Bash 5 в Windows 11. Логи приложения — в logs/, вывод — в run-scenarios.log:
 #   ./run-scenarios.sh 2>&1 | tee run-scenarios.log
 set -uo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash на Windows не должен переписывать пути вида /data/...
@@ -10,6 +11,10 @@ cd "$(dirname "$0")"
 mkdir -p logs
 eval "$(grep -E '^[A-Z_]+=' .env | tr -d '\r')"
 FAILS=0
+T0=$(date +%s)
+NET=msa5-task4_default # сеть compose-проекта: в ней контейнер-клиент шлёт push-запросы сервису
+# Сколько всего секунд за прогон можно ждать, пока другие контейнеры на хосте освободят CPU.
+QUIET_LEFT=${QUIET_BUDGET:-600}
 
 ok() { echo "  OK   $*"; }
 fail() { echo "  FAIL $*"; FAILS=$((FAILS + 1)); }
@@ -47,14 +52,16 @@ other_cpu() {
     | awk '$1 !~ /^msa5-task4-/ { gsub(/%/, "", $2); s += $2 } END { printf "%d", s }'
 }
 
-# quiet_host — перед замером времени ждать до 20 мин, пока другие контейнеры занимают меньше двух ядер.
+# quiet_host — перед замером времени ждать, пока другие контейнеры займут меньше двух ядер.
+# Ожидание за весь прогон ограничено QUIET_LEFT секундами, дальше замер идёт при любой нагрузке.
 quiet_host() {
-  local load
-  for _ in $(seq 120); do
-    load=$(other_cpu); [ "$load" -lt 200 ] && break
-    sleep 10
+  local load waited=0
+  load=$(other_cpu)
+  while [ "$load" -ge 200 ] && [ "$QUIET_LEFT" -gt 0 ]; do
+    sleep 10; QUIET_LEFT=$((QUIET_LEFT - 10)); waited=$((waited + 10))
+    load=$(other_cpu)
   done
-  echo "  Другие контейнеры Docker на хосте перед замером: $load % одного ядра"
+  echo "  Другие контейнеры Docker на хосте перед замером: $load % одного ядра (ожидание $waited с)"
 }
 
 # start_bg <имя> <файл> — загрузка в фоне в именованном контейнере.
@@ -287,19 +294,113 @@ scenario9() {
   steps_of $f
 }
 
-# push <файл>... — push-запросы Pub/Sub в сервис, все одновременно; печатает «HTTP-код файл».
+# pause_without_writes <контейнер> — docker pause в момент, когда у загрузки нет незафиксированной записи:
+# транзакция чанка открыта, но строки ещё не записаны и блокировок строк нет. Иначе снять паузу и попробовать снова.
+pause_without_writes() {
+  local ip; ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$1")
+  for _ in $(seq 100); do
+    docker pause "$1" > /dev/null
+    [ "$(sql "SELECT count(*) FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+              WHERE a.client_addr = '$ip' AND l.locktype = 'transactionid'")" = 0 ] && return 0
+    docker unpause "$1" > /dev/null
+    sleep 0.2
+  done
+  return 1
+}
+
+# wait_stale <файл> — ждать, пока у запусков файла не будет фиксаций дольше порога 60 с.
+wait_stale() {
+  for _ in $(seq 120); do
+    [ "$(sql "SELECT extract(epoch FROM localtimestamp - max(s.last_updated))::int > 61 FROM batch_step_execution s
+              JOIN batch_job_execution_params p USING (job_execution_id) WHERE p.parameter_value = '$1'")" = t ] && return
+    sleep 1
+  done
+}
+
+# status_of <файл> <номер запуска по порядку, с 1> — статус запуска файла.
+status_of() {
+  sql "SELECT e.status FROM batch_job_execution e JOIN batch_job_execution_params p USING (job_execution_id)
+       WHERE p.parameter_name = 'inputFile' AND p.parameter_value = '$1' ORDER BY e.job_execution_id LIMIT 1 OFFSET $(($2 - 1))"
+}
+
+# end_of <файл> <номер запуска по порядку, с 1> — время окончания запуска.
+end_of() {
+  sql "SELECT e.end_time FROM batch_job_execution e JOIN batch_job_execution_params p USING (job_execution_id)
+       WHERE p.parameter_name = 'inputFile' AND p.parameter_value = '$1' ORDER BY e.job_execution_id LIMIT 1 OFFSET $(($2 - 1))"
+}
+
+# read_of <файл> <номер запуска по порядку, с 1> — сколько строк прочитал запуск.
+read_of() {
+  sql "SELECT s.read_count FROM batch_step_execution s JOIN batch_job_execution_params p USING (job_execution_id)
+       WHERE p.parameter_name = 'inputFile' AND p.parameter_value = '$1' ORDER BY s.step_execution_id LIMIT 1 OFFSET $(($2 - 1))"
+}
+
+scenario10() {
+  echo; echo "== 10. Зависший живой процесс: docker pause дольше 60 с, загрузку перехватывает другой процесс, затем первый оживает"
+  local f=file:/data/generated/pause-100000.csv a=msa5-task4-pause-a b=msa5-task4-pause-b first=2300001 last=2400000
+  start_bg $a $f
+  wait_rows $first $last 20000
+  check "процесс A поставлен на паузу без незафиксированной записи" pause_without_writes $a
+  local a_rows; a_rows=$(rows $first $last)
+  echo "  docker pause процесса A после $a_rows зафиксированных строк: процесс жив, транзакция чанка открыта."
+  echo "  Ждём порог прерванного запуска: 60 с без фиксаций"
+  wait_stale $f
+  echo "  Процесс B, например повторная доставка, перехватывает загрузку. Через 10 000 строк его останавливает docker stop:"
+  start_bg $b $f
+  wait_rows $first $last $((a_rows + 10000))
+  docker stop -t 20 $b > /dev/null
+  finish_bg $b s10b.log
+  app_lines s10b.log | grep -E 'прерван|Загрузка|Итог'
+  local b_rows; b_rows=$(rows $first $last)
+  local ok=no; [ "$(status_of $f 2)" = STOPPED ] && [ "$(read_of $f 2)" = $((b_rows - a_rows)) ] && ok=yes
+  check "B пометил запуск A как FAILED, продолжил с его последнего коммита и остановлен: STOPPED" [ $ok = yes ]
+  echo "  docker unpause: процесс A оживает и пытается зафиксировать свой чанк"
+  docker unpause $a > /dev/null
+  finish_bg $a s10a.log
+  app_lines s10a.log | grep -E 'Загрузка|Итог'
+  check "в логе A: коммит не прошёл, версия шага уже изменилась (OptimisticLockingFailureException)" \
+    grep -q 'OptimisticLockingFailureException' logs/s10a.log
+  ok=no; [ "$RC" = 3 ] && [ "$(status_of $f 1)" = UNKNOWN ] && ok=yes
+  check "A: код выхода 3, его запуск снова в статусе UNKNOWN, хотя B пометил его FAILED" [ $ok = yes ]
+  check "строки чанка A откатились: в products по-прежнему $b_rows" [ "$(rows $first $last)" = "$b_rows" ]
+  local a_end; a_end=$(end_of $f 1)
+  echo "  Последний запуск — B в статусе STOPPED, более ранний — A в статусе UNKNOWN:"
+  steps_of $f
+  echo "  Повторная доставка, процесс C:"
+  run_app s10c.log app --inputFile=$f; local rc=$?
+  ok=no; [ $rc -eq 0 ] && grep -q 'UNKNOWN. Помечаю FAILED' logs/s10c.log && ok=yes
+  check "код выхода 0: UNKNOWN у раннего запуска A переведён в FAILED без ручного UPDATE, загрузка продолжена" [ $ok = yes ]
+  local b_read c_read; b_read=$(read_of $f 2); c_read=$(last_read $f)
+  check "сверка строк: A $a_rows + B $b_read + C $c_read = 100 000" [ $((a_rows + b_read + c_read)) = 100000 ]
+  check "в products все 100 000 строк файла" [ "$(rows $first $last)" = 100000 ]
+  check "время окончания, которое A записал сам, при переводе в FAILED не изменилось: $a_end" [ "$(end_of $f 1)" = "$a_end" ]
+  steps_of $f
+}
+
+# push_body <objectId> — тело push-запроса Pub/Sub с уведомлением GCS.
+push_body() {
+  echo "{\"message\":{\"attributes\":{\"bucketId\":\"reports\",\"objectId\":\"$1\",\"eventType\":\"OBJECT_FINALIZE\"},\"messageId\":\"$1\"},\"subscription\":\"report-uploaded-push\"}"
+}
+
+# push <файл>... — push-запросы в сервис из отдельного контейнера-клиента, все одновременно; печатает «HTTP-код файл».
 push() {
   local body=""
   for obj in "$@"; do
     body+="curl -s -o /dev/null -w '%{http_code} $obj\n' -X POST -H 'Content-Type: application/json' "
-    body+="-d '{\"message\":{\"attributes\":{\"bucketId\":\"reports\",\"objectId\":\"$obj\",\"eventType\":\"OBJECT_FINALIZE\"},\"messageId\":\"$obj\"},\"subscription\":\"report-uploaded-push\"}' "
-    body+="http://localhost:8080/pubsub/push & "
+    body+="-d '$(push_body "$obj")' http://loader:8080/pubsub/push & "
   done
-  docker compose --profile service exec -T loader bash -c "$body wait" | sort
+  docker run --rm --network $NET --entrypoint bash batch-processing -c "$body wait" | sort
 }
 
-scenario10() {
-  echo; echo "== 10. Режим service (как Cloud Run): push-запросы Pub/Sub, 1 vCPU, 512 МиБ, до 20 загрузок одновременно"
+# push_one <файл> — один push-запрос; печатает «HTTP-код итог: файл — описание».
+push_one() {
+  docker run --rm --network $NET --entrypoint curl batch-processing -s -w ' %{http_code}' -X POST \
+    -H 'Content-Type: application/json' -d "$(push_body "$1")" http://loader:8080/pubsub/push \
+    | awk '{ code = $NF; $NF = ""; sub(/ $/, ""); print code, $0 }'
+}
+
+scenario11() {
+  echo; echo "== 11. Режим service (как Cloud Run): push-запросы Pub/Sub, 1 vCPU, 512 МиБ, до 20 загрузок одновременно"
   docker compose --profile service up -d --wait loader > /dev/null 2>&1
   echo "  \$ docker compose --profile service ps -a"
   docker compose --profile service ps -a --format 'table {{.Name}}\t{{.Image}}\t{{.Status}}' | sed 's/^/    /'
@@ -308,16 +409,16 @@ scenario10() {
   quiet_host
   echo "  20 файлов по 2 000 строк — 20 push-запросов одновременно:"
   local files=() i; for i in $(seq -w 1 20); do files+=("generated/parallel-2000-$i.csv"); done
-  rm -f logs/s10-samples.txt; touch logs/s10-sampling
-  ( while [ -f logs/s10-sampling ]; do
-      echo "$(mem_mib msa5-task4-loader-1) $(sql "SELECT count(*) FROM pg_stat_activity WHERE application_name = 'batch-processing'")" >> logs/s10-samples.txt
+  rm -f logs/s11-samples.txt; touch logs/s11-sampling
+  ( while [ -f logs/s11-sampling ]; do
+      echo "$(mem_mib msa5-task4-loader-1) $(sql "SELECT count(*) FROM pg_stat_activity WHERE application_name = 'batch-processing'")" >> logs/s11-samples.txt
       sleep 0.5
     done ) &
   local sampler=$!
-  push "${files[@]}" > logs/s10-codes.txt
-  rm -f logs/s10-sampling; wait $sampler
-  sed 's/^/    /' logs/s10-codes.txt
-  check "все 20 ответов HTTP 200" [ "$(grep -c '^200 ' logs/s10-codes.txt)" = 20 ]
+  push "${files[@]}" > logs/s11-codes.txt
+  rm -f logs/s11-sampling; wait $sampler
+  sed 's/^/    /' logs/s11-codes.txt
+  check "все 20 ответов HTTP 200" [ "$(grep -c '^200 ' logs/s11-codes.txt)" = 20 ]
   echo "  Начало и конец каждой загрузки, мс от первого старта:"
   local runs="SELECT e.job_execution_id AS run, substring(p.parameter_value from 'parallel-2000-[0-9]+') AS file, e.status,
                      e.start_time, e.end_time FROM batch_job_execution e JOIN batch_job_execution_params p USING (job_execution_id)
@@ -334,17 +435,108 @@ scenario10() {
   check "каждая загрузка 2 000 строк короче 30 с" [ "$(sql "WITH r AS ($runs) SELECT count(*) FROM r WHERE end_time - start_time < interval '30 seconds'")" = 20 ]
   local conflicts; conflicts=$(docker compose --profile service logs loader 2>/dev/null | grep -c 'пересеклось с параллельным запуском')
   echo "  Конфликтов SERIALIZABLE при создании запусков, повторены: $conflicts"
-  echo "  Пик памяти сервиса $(awk '{ if ($1 > m) m = $1 } END { print m }' logs/s10-samples.txt) МиБ при лимите 512 МиБ," \
-       "пик соединений загрузки с БД $(awk '{ if ($2 > m) m = $2 } END { print m }' logs/s10-samples.txt)"
+  echo "  Пик памяти сервиса $(awk '{ if ($1 > m) m = $1 } END { print m }' logs/s11-samples.txt) МиБ при лимите 512 МиБ," \
+       "пик соединений загрузки с БД $(awk '{ if ($2 > m) m = $2 } END { print m }' logs/s11-samples.txt)"
   echo "  Другие контейнеры Docker на хосте после замера: $(other_cpu) % одного ядра"
 
   # Прерванная загрузка идёт в отдельном контейнере cli, чтобы не трогать пул соединений сервиса.
   race "после обрыва соединения (статус UNKNOWN)" race-conn-20000 400001 conn
   race "после SIGTERM (статус STOPPED)" race-stop-20000 420001 stop
-  docker compose --profile service logs --no-log-prefix loader > logs/s10-loader.log 2>&1
-  echo; echo "  Лог сервиса по перезапускам (полный — logs/s10-loader.log):"
-  app_lines s10-loader.log | grep -E 'race-' | grep -E 'Итог|прерван|UNKNOWN|пересеклось|загружает'
+  docker compose --profile service logs --no-log-prefix loader > logs/s11-loader.log 2>&1
+  echo; echo "  Лог сервиса по перезапускам (полный — logs/s11-loader.log):"
+  app_lines s11-loader.log | grep -E 'race-' | grep -E 'Итог|прерван|UNKNOWN|пересеклось|загружает'
+
+  echo; echo "  Сообщение без objectId:"
+  local bad; bad=$(docker run --rm --network $NET --entrypoint curl batch-processing -s -o /dev/null -w '%{http_code}' \
+    -X POST -H 'Content-Type: application/json' -d '{"message":{"attributes":{},"messageId":"no-object"},"subscription":"report-uploaded-push"}' \
+    http://loader:8080/pubsub/push)
+  check "ответ $bad: сообщение некорректно, после лимита доставок оно уйдёт в топик недоставленных" [ "$bad" = 400 ]
+  svc_conn
+  svc_stop
+  docker compose --profile service logs --no-log-prefix loader > logs/s11-loader.log 2>&1
   docker compose --profile service stop loader > /dev/null 2>&1
+}
+
+# Ответ 503 в режиме service: обрыв всех соединений сервиса с БД во время push-запроса, затем повторные доставки.
+svc_conn() {
+  local f=file:/data/generated/svc-conn-20000.csv obj=generated/svc-conn-20000.csv first=440001 last=460000
+  echo; echo "  Обрыв всех соединений сервиса с БД (pg_terminate_backend) во время push-запроса:"
+  push_one $obj > logs/s11-svc-conn.txt &
+  local pid=$!
+  wait_rows $first $last 5000
+  local ip killed; ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' msa5-task4-loader-1)
+  killed=$(sql "SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity WHERE client_addr = '$ip'")
+  wait $pid
+  local done_rows; done_rows=$(rows $first $last)
+  echo "    закрыто соединений: $killed, зафиксировано строк: $done_rows. Ответ сервиса (HTTP-код и итог):"
+  sed 's/^/    /' logs/s11-svc-conn.txt
+  local ok=no; grep -q '^503 INFRA_ERROR' logs/s11-svc-conn.txt && [ "$(status_of $f 1)" = UNKNOWN ] && ok=yes
+  check "ответ 503 INFRA_ERROR, запуск в статусе UNKNOWN" [ $ok = yes ]
+  echo "    повторные доставки, как у Pub/Sub, до ответа 200:"
+  local i r=""
+  for i in $(seq 2 30); do
+    r=$(push_one $obj); echo "    доставка $i: $r" | tee -a logs/s11-svc-conn.txt
+    [ "${r%% *}" = 200 ] && break
+    sleep 3
+  done
+  check "доставка ответила 200 и продолжила с последнего коммита: прочитано 20 000 − $done_rows" \
+    [ "${r%% *}" = 200 -a "$(last_read $f)" = $((20000 - done_rows)) ]
+  check "в products все 20 000 строк файла" [ "$(rows $first $last)" = 20000 ]
+  steps_of $f
+}
+
+# Ответ 503 в режиме service: docker stop во время push-запроса и ещё один запрос во время остановки.
+# Чтобы остановка длилась несколько секунд, загрузка ждёт строку, которую вставляет и держит другая транзакция.
+svc_stop() {
+  local f=file:/data/generated/svc-stop-20000.csv obj=generated/svc-stop-20000.csv first=460001 last=480000
+  local late=generated/svc-late-2000.csv lock_id=$((460001 + 7000))
+  echo; echo "  Остановка сервиса (docker stop) во время push-запроса и ещё один запрос во время остановки:"
+  docker compose exec -T postgresdb psql -U "$POSTGRESDB_USER" -d "$POSTGRESDB_DATABASE" \
+    -c "BEGIN; INSERT INTO products VALUES ($lock_id, 0, 'lock', 0, 'Loyality_off'); SELECT pg_sleep(60); COMMIT;" \
+    > logs/s11-svc-stop-lock.log 2>&1 &
+  local lock_pid=$!
+  for _ in $(seq 60); do
+    [ "$(sql "SELECT count(*) FROM pg_stat_activity WHERE wait_event = 'PgSleep' AND query LIKE '%pg_sleep(60)%'")" != 0 ] && break
+    sleep 0.5
+  done
+  push_one $obj > logs/s11-svc-stop.txt &
+  local push_pid=$!
+  for _ in $(seq 240); do
+    [ "$(sql "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query LIKE '%INSERT INTO products%'
+              AND query NOT LIKE '%pg_sleep%'")" != 0 ] && break
+    sleep 0.25
+  done
+  echo "    загрузка зафиксировала $(rows $first $last) строк и ждёт строку $lock_id. docker stop сервиса:"
+  docker compose --profile service stop -t 20 loader > /dev/null 2>&1 &
+  local stop_pid=$!
+  sleep 1
+  local late_reply
+  late_reply=$(docker compose --profile service exec -T loader curl -s -w ' %{http_code}' -X POST \
+    -H 'Content-Type: application/json' -d "$(push_body $late)" http://localhost:8080/pubsub/push \
+    | awk '{ code = $NF; $NF = ""; sub(/ $/, ""); print code, $0 }')
+  echo "    запрос файла $late во время остановки: $late_reply"
+  sql "SELECT count(pg_cancel_backend(pid)) FROM pg_stat_activity WHERE query LIKE '%pg_sleep(60)%' AND pid <> pg_backend_pid()" > /dev/null
+  wait $lock_pid; wait $push_pid; wait $stop_pid
+  echo "    транзакция со строкой $lock_id отменена. Ответ на запрос, во время которого остановили сервис:"
+  sed 's/^/    /' logs/s11-svc-stop.txt
+  docker compose --profile service logs --no-log-prefix loader > logs/s11-loader.log 2>&1
+  app_lines s11-loader.log | grep -E 'Остановка приложения|остановлены|не начинаю|(Загрузка|Итог).*svc-stop'
+  local stopped_read; stopped_read=$(read_of $f 1)
+  local ok=no
+  echo "$late_reply" | grep -q '^503 SHUTTING_DOWN' && [ -z "$(status_of file:/data/$late 1)" ] && ok=yes
+  check "запрос во время остановки: ответ 503 SHUTTING_DOWN, загрузка не начата" [ $ok = yes ]
+  ok=no; grep -q '^503 STOPPED' logs/s11-svc-stop.txt && [ "$(status_of $f 1)" = STOPPED ] && ok=yes
+  check "идущая загрузка остановлена на границе чанка: ответ 503 STOPPED, зафиксировано $stopped_read строк" [ $ok = yes ]
+  echo "    код выхода контейнера сервиса: $(docker inspect -f '{{.State.ExitCode}}' msa5-task4-loader-1)"
+  docker compose --profile service up -d --wait loader > /dev/null 2>&1
+  echo "    сервис запущен снова, повторные доставки обоих сообщений:"
+  push $obj $late | sed 's/^/    /' | tee -a logs/s11-svc-stop.txt
+  check "оба ответа 200" [ "$(grep -c '^    200 ' logs/s11-svc-stop.txt)" = 2 ]
+  check "остановленная загрузка продолжена с последнего коммита: прочитано 20 000 − $stopped_read" \
+    [ "$(last_read $f)" = $((20000 - stopped_read)) ]
+  check "в products все 20 000 строк файла и 2 000 строк второго" \
+    [ "$(rows $first $last)" = 20000 -a "$(rows 480001 482000)" = 2000 ]
+  steps_of $f
 }
 
 # race <описание> <файл без .csv> <первый id> conn|stop — два одновременных перезапуска одной прерванной загрузки
@@ -362,33 +554,33 @@ race() {
     docker stop -t 20 $name > /dev/null
     echo "    загрузка в контейнере cli, docker stop"
   fi
-  finish_bg $name "s10-$2-first.log"
+  finish_bg $name "s11-$2-first.log"
   echo "    код выхода $RC, зафиксировано $(rows $first $last) строк, статус запуска:" \
        "$(sql "SELECT e.status FROM batch_job_execution e JOIN batch_job_execution_params p USING (job_execution_id) WHERE p.parameter_value = '$f' ORDER BY 1 DESC LIMIT 1")"
   echo "    два push-запроса одного файла одновременно:"
-  push "generated/$2.csv" "generated/$2.csv" | sed 's/^/    /' | tee "logs/s10-$2.txt"
+  push "generated/$2.csv" "generated/$2.csv" | sed 's/^/    /' | tee "logs/s11-$2.txt"
   check "загрузку продолжил один запрос, второй получил 409: ответы 200 и 409" \
-    [ "$(awk '{ print $1 }' "logs/s10-$2.txt" | sort | tr '\n' ' ')" = "200 409 " ]
+    [ "$(awk '{ print $1 }' "logs/s11-$2.txt" | sort | tr '\n' ' ')" = "200 409 " ]
   check "запуски одной версии файла не пересекались по времени" [ "$(overlapping_runs $f)" = 0 ]
   check "в products все 20 000 строк файла" [ "$(rows $first $last)" = 20000 ]
   steps_of $f
 }
 
-scenario11() {
-  echo; echo "== 11. Производительность и память в режиме cli: файл 2 000 строк и суточный объём 400 000 строк одним файлом"
+scenario12() {
+  echo; echo "== 12. Производительность и память в режиме cli: файл 2 000 строк и суточный объём 400 000 строк одним файлом"
   quiet_host
   start_bg msa5-task4-perf2000 file:/data/generated/perf-2000.csv
-  finish_bg msa5-task4-perf2000 s11-2000.log
+  finish_bg msa5-task4-perf2000 s12-2000.log
   check "2 000 строк загружены, код выхода 0" [ "$RC" = 0 ]
-  local job_ms; job_ms=$(grep -oE 'Загрузка COMPLETED.* ([0-9]+) мс' logs/s11-2000.log | grep -oE '[0-9]+ мс$')
+  local job_ms; job_ms=$(grep -oE 'Загрузка COMPLETED.* ([0-9]+) мс' logs/s12-2000.log | grep -oE '[0-9]+ мс$')
   echo "  2 000 строк: задание $job_ms, контейнер со стартом JVM $WALL_MS мс, пик памяти $PEAK МиБ"
-  app_lines s11-2000.log | grep -E 'Время шага'
+  app_lines s12-2000.log | grep -E 'Время шага'
   check "2 000 строк вместе со стартом контейнера быстрее 30 с" [ "$WALL_MS" -lt 30000 ]
 
   quiet_host
   start_bg msa5-task4-perf400k file:/data/generated/perf-400000.csv
-  finish_bg msa5-task4-perf400k s11-400000.log
-  app_lines s11-400000.log | grep -E 'Загрузка|Время шага'
+  finish_bg msa5-task4-perf400k s12-400000.log
+  app_lines s12-400000.log | grep -E 'Загрузка|Время шага'
   check "400 000 строк загружены, код выхода 0" [ "$RC" = 0 ]
   echo "  400 000 строк: контейнер $WALL_MS мс, пик памяти $PEAK МиБ при лимите 512 МиБ"
   echo "  Другие контейнеры Docker на хосте после замера: $(other_cpu) % одного ядра"
@@ -402,8 +594,9 @@ else
   docker compose --profile service down -v > /dev/null 2>&1
   docker compose up -d --wait postgresdb 2>&1 | tail -1
   echo "Генерация файлов:"; ./scripts/generate-data.sh
-  for n in 1 2 3 4 5 6 7 8 9 10 11; do "scenario$n"; done
+  for n in 1 2 3 4 5 6 7 8 9 10 11 12; do "scenario$n"; done
 fi
 echo
+echo "Прогон занял $((($(date +%s) - T0) / 60)) мин, из них ожидание свободного CPU $(((${QUIET_BUDGET:-600} - QUIET_LEFT) / 60)) мин"
 if [ $FAILS -eq 0 ]; then echo "ИТОГ: все проверки OK"; else echo "ИТОГ: проверок с ошибкой — $FAILS"; fi
 exit $FAILS

@@ -1,0 +1,3 @@
+503 INFRA_ERROR: file:/data/generated/svc-conn-20000.csv — сбой инфраструктуры, повтор продолжит с последнего коммита
+    доставка 2: 503 INFRA_ERROR: file:/data/generated/svc-conn-20000.csv — сбой инфраструктуры, повтор продолжит с последнего коммита
+    доставка 3: 200 COMPLETED: file:/data/generated/svc-conn-20000.csv — загружен

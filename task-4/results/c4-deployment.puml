@@ -25,27 +25,26 @@ Deployment_Node(gcp, "Google Cloud, проект TradeWare", "один реги�
     ContainerQueue(topic, "report-uploaded", "топик + push-подписка", "Повтор с экспоненциальной\nпаузой; после N доставок —\nв report-uploaded-dlq", $tags="new")
     ContainerQueue(result, "report-processed", "топик + pull-подписка ERP", "Итог загрузки", $tags="new")
   }
-  Deployment_Node(sm, "Secret Manager", "") {
-    ContainerDb(secret, "Пароль БД", "секрет", "Передаётся в Cloud Run\nпеременной окружения")
-  }
   Deployment_Node(run, "Cloud Run service batch-loader", "1 vCPU, 512 МиБ, до 10 запросов\nна экземпляр, min 0, max N") {
     Container(batch, "Сервис пакетной загрузки", "Java 17, Spring Boot 3,\nSpring Batch 5, профиль service", "POST /pubsub/push,\nGET /ready", $tags="new")
   }
-  Deployment_Node(sql, "Cloud SQL for PostgreSQL", "HA: основной\nи резервный узел") {
+  Deployment_Node(sm, "Secret Manager", "") {
+    ContainerDb(secret, "Пароль БД", "секрет", "Передаётся в Cloud Run\nпеременной окружения")
+  }
+  Deployment_Node(sql, "Cloud SQL for PostgreSQL", "HA: основной\nи резервный узел,\nбез публичного IP") {
     ContainerDb(nom_db, "БД номенклатуры", "PostgreSQL", "products, products_rejected,\nBATCH_*")
     ContainerDb(ref_db, "БД справочных данных", "PostgreSQL", "loyality_data")
   }
 }
 
 Rel_R(erp, gcs, "Сохраняет файл", "GCS API")
-Rel_R(gcs, topic, "OBJECT_FINALIZE", "уведомление бакета")
-Rel_D(topic, batch, "Push с OIDC-токеном;\n200 — подтвердить,\n409 и 503 — повторить", "HTTPS")
+Rel_D(gcs, topic, "OBJECT_FINALIZE", "уведомление бакета")
+Rel_D(topic, batch, "Push с OIDC-токеном;\n200 — подтвердить,\nостальные коды — повторить", "HTTPS")
 Rel_U(batch, gcs, "Читает объект\nпо generation", "GCS API")
-Rel_R(secret, batch, "Пароль БД", "")
-Rel_D(batch, nom_db, "Остатки, отклонённые строки,\nBATCH_*; пул по числу запросов", "JDBC")
-Rel_D(batch, ref_db, "SELECT loyality_data", "JDBC")
+Rel_L(secret, batch, "Пароль БД", "")
+Rel_D(batch, nom_db, "Остатки, отклонённые строки,\nBATCH_*; пул по числу запросов", "JDBC через Cloud SQL\nJava Connector, TLS")
+Rel_D(batch, ref_db, "SELECT loyality_data", "JDBC через Cloud SQL\nJava Connector, TLS")
 Rel_U(batch, result, "Итог загрузки", "Pub/Sub API")
-Rel(result, erp, "Итог для пользователя", "pull")
-
+Rel(erp, result, "Читает итоги загрузки", "Pub/Sub API, pull")
 SHOW_LEGEND()
 @enduml

@@ -1,28 +1,28 @@
  Container msa5-task4-postgresdb-1 Running 
  Container msa5-task4-postgresdb-1 Waiting 
  Container msa5-task4-postgresdb-1 Healthy 
- Container msa5-task4-app-run-3749bcfa3427 Creating 
- Container msa5-task4-app-run-3749bcfa3427 Created 
-2026-12-03T09:50:48.555Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-03T09:50:48.560Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-03T09:50:51.671Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-03T09:50:52.373Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@62db3891
-2026-12-03T09:50:52.375Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-03T09:50:54.387Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 7.432 seconds (process running for 8.919)
-2026-12-03T09:50:54.452Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-2026-12-03T09:50:54.583Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/report-with-errors.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:20506f369d0544d9ce0d090a94a020d77fb1e646773192e90fd6785868292953, type=class java.lang.String, identifying=true}'}]
-2026-12-03T09:50:54.660Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/report-with-errors.csv, запуск 3, экземпляр задания 3
-2026-12-03T09:50:54.678Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [step1]
-2026-12-03T09:50:54.869Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 5 файла file:/data/report-with-errors.csv: ошибка формата: For input string: "12a" | 15,80005,tile,12a,Loyality_off
-2026-12-03T09:50:54.889Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 6 файла file:/data/report-with-errors.csv: ошибка формата: Incorrect number of tokens found in record: expected 5 actual 3 | 16,80006,cement
-2026-12-03T09:50:54.975Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7 файла file:/data/report-with-errors.csv: productAmount не может быть отрицательным: -5 | 17,80007,sand,-5,Loyality_on
-2026-12-03T09:50:54.983Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 8 файла file:/data/report-with-errors.csv: productName длиннее 20 символов: very_long_product_name_x | 18,80008,very_long_product_name_x,10,Loyality_on
-2026-12-03T09:50:54.992Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 9 файла file:/data/report-with-errors.csv: productData должен быть Loyality_on или Loyality_off: yes | 19,80009,gravel,10,yes
-2026-12-03T09:50:55.076Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [step1] executed in 396ms
-2026-12-03T09:50:55.077Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 4
-2026-12-03T09:50:55.097Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/report-with-errors.csv, запуск 3, прочитано 7, записано 4, отклонено 5, коммитов 1, откатов 0, 448 мс
-2026-12-03T09:50:55.150Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шага: чтение 149 мс, обработка с поиском лояльности 84 мс, запись 11 мс
-2026-12-03T09:50:55.162Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/report-with-errors.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:20506f369d0544d9ce0d090a94a020d77fb1e646773192e90fd6785868292953, type=class java.lang.String, identifying=true}'}] and the following status: [COMPLETED] in 448ms
-2026-12-03T09:50:55.163Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/report-with-errors.csv (версия sha256:20506f369d05): COMPLETED, код выхода 0, HTTP 200 — загружен
-2026-12-03T09:50:55.169Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-03T09:50:55.175Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+ Container msa5-task4-app-run-9c12abceb49d Creating 
+ Container msa5-task4-app-run-9c12abceb49d Created 
+2026-12-03T15:04:47.199Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
+2026-12-03T15:04:47.264Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T15:04:51.168Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-03T15:04:51.968Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@554f0dfb
+2026-12-03T15:04:51.971Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-03T15:04:54.301Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 8.896 seconds (process running for 10.829)
+2026-12-03T15:04:54.307Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+2026-12-03T15:04:54.512Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/report-with-errors.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:20506f369d0544d9ce0d090a94a020d77fb1e646773192e90fd6785868292953, type=class java.lang.String, identifying=true}'}]
+2026-12-03T15:04:54.608Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/report-with-errors.csv, запуск 3, экземпляр задания 3
+2026-12-03T15:04:54.679Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [step1]
+2026-12-03T15:04:54.889Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 5 файла file:/data/report-with-errors.csv: ошибка формата: For input string: "12a" | 15,80005,tile,12a,Loyality_off
+2026-12-03T15:04:54.912Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 6 файла file:/data/report-with-errors.csv: ошибка формата: Incorrect number of tokens found in record: expected 5 actual 3 | 16,80006,cement
+2026-12-03T15:04:54.998Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7 файла file:/data/report-with-errors.csv: productAmount не может быть отрицательным: -5 | 17,80007,sand,-5,Loyality_on
+2026-12-03T15:04:55.065Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 8 файла file:/data/report-with-errors.csv: productName длиннее 20 символов: very_long_product_name_x | 18,80008,very_long_product_name_x,10,Loyality_on
+2026-12-03T15:04:55.073Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 9 файла file:/data/report-with-errors.csv: productData должен быть Loyality_on или Loyality_off: yes | 19,80009,gravel,10,yes
+2026-12-03T15:04:55.108Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [step1] executed in 427ms
+2026-12-03T15:04:55.109Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 4
+2026-12-03T15:04:55.183Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/report-with-errors.csv, запуск 3, прочитано 7, записано 4, отклонённых строк версии файла 5, коммитов 1, откатов 0, 584 мс
+2026-12-03T15:04:55.190Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шага: чтение 158 мс, обработка с поиском лояльности 92 мс, запись 9 мс
+2026-12-03T15:04:55.202Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/report-with-errors.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:20506f369d0544d9ce0d090a94a020d77fb1e646773192e90fd6785868292953, type=class java.lang.String, identifying=true}'}] and the following status: [COMPLETED] in 584ms
+2026-12-03T15:04:55.203Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/report-with-errors.csv (версия sha256:20506f369d05): COMPLETED, код выхода 0, HTTP 200 — загружен
+2026-12-03T15:04:55.208Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-03T15:04:55.211Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

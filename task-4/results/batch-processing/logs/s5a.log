@@ -1,30 +1,30 @@
  Container msa5-task4-postgresdb-1 Running 
  Container msa5-task4-postgresdb-1 Waiting 
  Container msa5-task4-postgresdb-1 Healthy 
- Container msa5-task4-app-run-366f8f62cd4d Creating 
- Container msa5-task4-app-run-366f8f62cd4d Created 
-2026-12-03T09:51:04.890Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-03T09:51:04.896Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-03T09:51:08.211Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-03T09:51:09.079Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1e469dfd
-2026-12-03T09:51:09.080Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-03T09:51:11.097Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 7.705 seconds (process running for 9.105)
-2026-12-03T09:51:11.102Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-2026-12-03T09:51:11.282Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/warehouse-10000.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:0da5184e36bf61c7371ad05c816958cc1af7a81a6dac062016f6b9c8f59bc813, type=class java.lang.String, identifying=true}'}]
-2026-12-03T09:51:11.313Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/warehouse-10000.csv, запуск 4, экземпляр задания 4
-2026-12-03T09:51:11.330Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [step1]
-2026-12-03T09:51:17.136Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7001 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107001,607001,item_107001,n/a,Loyality_off
-2026-12-03T09:51:17.156Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7002 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107002,607002,item_107002,n/a,Loyality_off
-2026-12-03T09:51:17.168Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7003 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107003,607003,item_107003,n/a,Loyality_off
-2026-12-03T09:51:17.182Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7004 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107004,607004,item_107004,n/a,Loyality_on
-2026-12-03T09:51:17.192Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7005 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107005,607005,item_107005,n/a,Loyality_off
-2026-12-03T09:51:17.203Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7006 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107006,607006,item_107006,n/a,Loyality_on
-2026-12-03T09:51:17.214Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7007 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107007,607007,item_107007,n/a,Loyality_on
-2026-12-03T09:51:17.230Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7008 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107008,607008,item_107008,n/a,Loyality_off
-2026-12-03T09:51:17.239Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7009 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107009,607009,item_107009,n/a,Loyality_on
-2026-12-03T09:51:17.249Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7010 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107010,607010,item_107010,n/a,Loyality_off
-2026-12-03T09:51:17.284Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7011 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107011,607011,item_107011,n/a,Loyality_on
-2026-12-03T09:51:17.297Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error executing step step1 in job importProductJob
+ Container msa5-task4-app-run-16f9289bab74 Creating 
+ Container msa5-task4-app-run-16f9289bab74 Created 
+2026-12-03T15:05:06.508Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
+2026-12-03T15:05:06.513Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T15:05:10.205Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-03T15:05:11.108Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1e469dfd
+2026-12-03T15:05:11.111Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-03T15:05:13.518Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 8.797 seconds (process running for 10.534)
+2026-12-03T15:05:13.522Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+2026-12-03T15:05:13.719Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/warehouse-10000.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:0da5184e36bf61c7371ad05c816958cc1af7a81a6dac062016f6b9c8f59bc813, type=class java.lang.String, identifying=true}'}]
+2026-12-03T15:05:13.806Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/warehouse-10000.csv, запуск 4, экземпляр задания 4
+2026-12-03T15:05:13.826Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [step1]
+2026-12-03T15:05:21.612Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7001 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107001,607001,item_107001,n/a,Loyality_off
+2026-12-03T15:05:21.637Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7002 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107002,607002,item_107002,n/a,Loyality_off
+2026-12-03T15:05:21.648Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7003 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107003,607003,item_107003,n/a,Loyality_off
+2026-12-03T15:05:21.697Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7004 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107004,607004,item_107004,n/a,Loyality_on
+2026-12-03T15:05:21.708Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7005 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107005,607005,item_107005,n/a,Loyality_off
+2026-12-03T15:05:21.715Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7006 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107006,607006,item_107006,n/a,Loyality_on
+2026-12-03T15:05:21.723Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7007 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107007,607007,item_107007,n/a,Loyality_on
+2026-12-03T15:05:21.730Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7008 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107008,607008,item_107008,n/a,Loyality_off
+2026-12-03T15:05:21.739Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7009 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107009,607009,item_107009,n/a,Loyality_on
+2026-12-03T15:05:21.750Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7010 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107010,607010,item_107010,n/a,Loyality_off
+2026-12-03T15:05:21.801Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7011 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107011,607011,item_107011,n/a,Loyality_on
+2026-12-03T15:05:21.817Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error executing step step1 in job importProductJob
 
 org.springframework.batch.core.step.skip.SkipLimitExceededException: Skip limit of '10' exceeded
 	at com.example.batchprocessing.RejectedLinesSkipPolicy.shouldSkip(RejectedLinesSkipPolicy.java:41) ~[!/:0.0.1-SNAPSHOT]
@@ -67,8 +67,8 @@ org.springframework.batch.core.step.skip.SkipLimitExceededException: Skip limit 
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:110) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:93) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:123) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:102) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -135,12 +135,12 @@ Caused by: java.lang.NumberFormatException: For input string: "n/a"
 	at org.springframework.beans.TypeConverterSupport.convertIfNecessary(TypeConverterSupport.java:80) ~[spring-beans-6.2.8.jar!/:6.2.8]
 	... 73 common frames omitted
 
-2026-12-03T09:51:17.301Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [step1] executed in 5s971ms
-2026-12-03T09:51:17.302Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 7000
-2026-12-03T09:51:17.334Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка FAILED: файл file:/data/generated/warehouse-10000.csv, запуск 4, прочитано 7000, записано 7000, отклонено 10, коммитов 14, откатов 1, 6029 мс
-2026-12-03T09:51:17.336Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: SkipLimitExceededException: Skip limit of '10' exceeded ← NumberFormatException: For input string: "n/a"
-2026-12-03T09:51:17.386Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/warehouse-10000.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:0da5184e36bf61c7371ad05c816958cc1af7a81a6dac062016f6b9c8f59bc813, type=class java.lang.String, identifying=true}'}] and the following status: [FAILED] in 6s29ms
-2026-12-03T09:51:17.388Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/warehouse-10000.csv (версия sha256:0da5184e36bf): DATA_ERROR, код выхода 1, HTTP 200 — ошибок в данных больше лимита, нужен исправленный файл
-2026-12-03T09:51:17.395Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-03T09:51:17.399Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-03T15:05:21.824Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [step1] executed in 7s996ms
+2026-12-03T15:05:21.825Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 7000
+2026-12-03T15:05:21.850Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка FAILED: файл file:/data/generated/warehouse-10000.csv, запуск 4, прочитано 7000, записано 7000, отклонённых строк версии файла 11, коммитов 14, откатов 1, 8097 мс
+2026-12-03T15:05:21.851Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: SkipLimitExceededException: Skip limit of '10' exceeded ← NumberFormatException: For input string: "n/a"
+2026-12-03T15:05:21.862Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/warehouse-10000.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:0da5184e36bf61c7371ad05c816958cc1af7a81a6dac062016f6b9c8f59bc813, type=class java.lang.String, identifying=true}'}] and the following status: [FAILED] in 8s97ms
+2026-12-03T15:05:21.894Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/warehouse-10000.csv (версия sha256:0da5184e36bf): DATA_ERROR, код выхода 1, HTTP 200 — ошибок в данных больше лимита, нужен исправленный файл
+2026-12-03T15:05:21.902Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-03T15:05:21.906Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
 
