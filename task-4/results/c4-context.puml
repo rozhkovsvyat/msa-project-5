@@ -5,6 +5,11 @@ skinparam defaultFontName Arial
 skinparam dpi 110
 show stereotype
 
+!$LEGEND_TITLE_TEXT = "Легенда"
+UpdateElementStyle("person", $legendText="человек")
+UpdateElementStyle("system", $legendText="система")
+UpdateElementStyle("external_system", $legendText="внешняя система")
+
 title TradeWare — C1: контекст системы (As Is и To Be совпадают)
 
 Person(worker, "Сотрудник склада", "Загружает отчёты об остатках\nи перемещениях в конце смены")

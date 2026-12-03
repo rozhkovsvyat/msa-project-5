@@ -1,0 +1,25 @@
+ Container msa5-task4-postgresdb-1 Running 
+ Container msa5-task4-postgresdb-1 Waiting 
+ Container msa5-task4-postgresdb-1 Healthy 
+ Container msa5-task4-app-run-faa3a50f57ef Creating 
+ Container msa5-task4-app-run-faa3a50f57ef Created 
+2026-12-03T09:51:51.625Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
+2026-12-03T09:51:51.634Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T09:51:54.735Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-03T09:51:55.524Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6944e53e
+2026-12-03T09:51:55.525Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-03T09:51:58.029Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 7.821 seconds (process running for 9.482)
+2026-12-03T09:51:58.097Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+2026-12-03T09:51:58.312Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/report-2026-12-05.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:38240af09329bdc50cca5d6856532f2f6f307c45f559cce3fab032935399a1fb, type=class java.lang.String, identifying=true}'}]
+2026-12-03T09:51:58.425Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/report-2026-12-05.csv, запуск 6, экземпляр задания 6
+2026-12-03T09:51:58.446Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [step1]
+2026-12-03T09:52:00.737Z  WARN 1 --- [           main] c.e.b.RetryLoggingListener               : Временная ошибка БД, попытка 1: PSQLException: ERROR: canceling statement due to lock timeout
+2026-12-03T09:52:00.739Z  INFO 1 --- [           main] c.e.batchprocessing.RetryPauseListener   : Чанк откатан, блокировки сняты. Пауза 1000 мс перед повтором
+2026-12-03T09:52:02.841Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [step1] executed in 4s393ms
+2026-12-03T09:52:02.842Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 1, признак изменён у 1, нет в справочнике 1
+2026-12-03T09:52:02.865Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/report-2026-12-05.csv, запуск 6, прочитано 2, записано 2, отклонено 0, коммитов 1, откатов 1, 4462 мс
+2026-12-03T09:52:02.874Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шага: чтение 24 мс, обработка с поиском лояльности 9 мс, запись 3110 мс
+2026-12-03T09:52:02.887Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/report-2026-12-05.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:38240af09329bdc50cca5d6856532f2f6f307c45f559cce3fab032935399a1fb, type=class java.lang.String, identifying=true}'}] and the following status: [COMPLETED] in 4s462ms
+2026-12-03T09:52:02.888Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/report-2026-12-05.csv (версия sha256:38240af09329): COMPLETED, код выхода 0, HTTP 200 — загружен
+2026-12-03T09:52:02.894Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-03T09:52:02.899Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

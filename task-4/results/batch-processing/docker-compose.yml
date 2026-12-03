@@ -1,5 +1,20 @@
 name: msa5-task4
 
+x-app: &app
+  image: batch-processing
+  build:
+    context: .
+    dockerfile: ./Dockerfile
+  depends_on:
+    postgresdb:
+      condition: service_healthy
+  volumes:
+    # Файлы отчётов: --inputFile=file:/data/<файл>.csv или objectId в push-запросе.
+    - ./data:/data:ro
+  # Ресурсы как у экземпляра в облаке: 1 vCPU и 512 МиБ. Расчёт памяти — в ADR.
+  cpus: 1.0
+  mem_limit: 512m
+
 services:
   postgresdb:
     image: postgres:16-alpine
@@ -17,31 +32,38 @@ services:
       - ./src/main/resources/loyality_data.csv:/seed/loyality_data.csv:ro
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      # -h localhost: проверяем TCP-сокет, а не временный сервер инициализации.
+      # -h localhost проверяет TCP-сокет. Временный сервер инициализации слушает только Unix-сокет.
       test: ["CMD-SHELL", "pg_isready -h localhost -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 2s
       timeout: 3s
       retries: 30
 
+  # Режим cli: одна загрузка на запуск контейнера. docker compose up загружает product-data.csv.
   app:
-    image: batch-processing
-    build:
-      context: .
-      dockerfile: ./Dockerfile
-    depends_on:
-      postgresdb:
-        condition: service_healthy
+    <<: *app
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgresdb:5432/${POSTGRESDB_DATABASE}
       SPRING_DATASOURCE_USERNAME: ${POSTGRESDB_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRESDB_ROOT_PASSWORD}
       # APP_LOG_LEVEL=DEBUG — в логе каждая строка до и после обогащения.
       LOGGING_LEVEL_COM_EXAMPLE_BATCHPROCESSING: ${APP_LOG_LEVEL:-INFO}
-    volumes:
-      # Файлы отчётов для сценариев: --inputFile=file:/data/<файл>.csv
-      - ./data:/data:ro
-    # Лимит памяти, как у пода в облаке; расчёт — в ADR.
-    mem_limit: 512m
+    restart: "no"
+
+  # Режим service: приём push-запросов Pub/Sub, как сервис Cloud Run. Запуск: docker compose --profile service up -d loader
+  loader:
+    <<: *app
+    profiles: ["service"]
+    environment:
+      SPRING_PROFILES_ACTIVE: service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgresdb:5432/${POSTGRESDB_DATABASE}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRESDB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRESDB_ROOT_PASSWORD}
+      LOGGING_LEVEL_COM_EXAMPLE_BATCHPROCESSING: ${APP_LOG_LEVEL:-INFO}
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/ready"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
     restart: "no"
 
 volumes:

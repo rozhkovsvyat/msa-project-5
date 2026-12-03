@@ -13,7 +13,7 @@ java {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	// Байт-код под Java 17, даже если сборка идёт на JDK 21.
+	// Байт-код под Java 17 при сборке на любом JDK от 17.
 	options.release = 17
 	options.encoding = 'UTF-8'
 }
@@ -25,17 +25,22 @@ repositories {
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-batch'
 	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
-	// Версию драйвера берёт Spring Boot (вместо 42.2.5 из шаблона).
+	// Режим service: приём push-запросов Pub/Sub. В режиме cli веб-сервер не запускается.
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	// Версию драйвера берёт Spring Boot. В шаблоне была 42.2.5.
 	runtimeOnly 'org.postgresql:postgresql'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.batch:spring-batch-test'
 }
 
-// Один исполняемый jar в build/libs, чтобы Dockerfile копировал ровно один файл.
+// Один исполняемый jar в build/libs: обычный jar с суффиксом -plain не собирается.
 jar {
 	enabled = false
 }
 
 test {
 	useJUnitPlatform()
+	testLogging {
+		events 'passed', 'failed'
+	}
 }

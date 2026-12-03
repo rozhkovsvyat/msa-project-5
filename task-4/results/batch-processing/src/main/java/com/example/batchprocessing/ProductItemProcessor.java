@@ -14,8 +14,9 @@ import org.springframework.batch.item.ItemProcessor;
 /**
  * Transform: проверяет строку отчёта и берёт признак лояльности из справочника loyality_data.
  * Если артикула в справочнике нет, остаётся значение из файла.
+ * Экземпляр создаётся на каждый запуск шага (@StepScope), поэтому счётчики не смешиваются между загрузками.
  */
-public class ProductItemProcessor implements ItemProcessor<Product, Product>, StepExecutionListener {
+public class ProductItemProcessor implements ItemProcessor<ReportLine, Product>, StepExecutionListener {
 
 	private static final Logger log = LoggerFactory.getLogger(ProductItemProcessor.class);
 
@@ -36,13 +37,15 @@ public class ProductItemProcessor implements ItemProcessor<Product, Product>, St
 	}
 
 	@Override
-	public Product process(final Product product) {
+	public Product process(final ReportLine line) {
+		Product product = line.product();
 		validate(product);
 
 		var reference = loyalityLookup.findBySku(product.productSku());
 		if (reference.isEmpty()) {
 			notInReference.incrementAndGet();
-			log.debug("SKU {}: нет в loyality_data, оставляем {}", product.productSku(), product.productData());
+			log.debug("Строка {}: артикула {} нет в loyality_data, признак из файла {}", line.lineNumber(),
+					product.productSku(), product.productData());
 			return product;
 		}
 		foundInReference.incrementAndGet();
@@ -52,7 +55,7 @@ public class ProductItemProcessor implements ItemProcessor<Product, Product>, St
 		}
 		Product transformed = new Product(product.productId(), product.productSku(), product.productName(),
 				product.productAmount(), loyality);
-		log.debug("Transforming ({}) into ({})", product, transformed);
+		log.debug("Строка {}: {} → {}", line.lineNumber(), product, transformed);
 		return transformed;
 	}
 
@@ -87,7 +90,6 @@ public class ProductItemProcessor implements ItemProcessor<Product, Product>, St
 
 	@Override
 	public ExitStatus afterStep(StepExecution stepExecution) {
-		stepExecution.getExecutionContext().putLong("loyality.changed", changed.get());
 		log.info("Лояльность по loyality_data: найдено в справочнике {}, признак изменён у {}, нет в справочнике {}",
 				foundInReference.get(), changed.get(), notInReference.get());
 		return stepExecution.getExitStatus();

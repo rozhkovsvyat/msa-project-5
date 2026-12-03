@@ -5,7 +5,7 @@ import java.util.Optional;
 import org.springframework.jdbc.core.DataClassRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** Поиск по первичному ключу loyality_data; запрос параметризован, а не склеен строкой. */
+/** Поиск по первичному ключу loyality_data параметризованным запросом. */
 public class JdbcLoyalityLookup implements LoyalityLookup {
 
 	private static final String SQL = "SELECT productSku, loyalityData FROM loyality_data WHERE productSku = ?";

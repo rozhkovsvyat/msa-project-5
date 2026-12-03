@@ -1,4 +1,4 @@
--- Результирующая таблица: ключ — productId (в шаблоне было два PRIMARY KEY, такой скрипт не выполняется).
+-- Результирующая таблица. Ключ — productId: в шаблоне было два PRIMARY KEY, такой скрипт не выполняется.
 CREATE TABLE products  (
     productId BIGINT NOT NULL PRIMARY KEY,
     productSku BIGINT NOT NULL,
@@ -13,12 +13,16 @@ CREATE TABLE loyality_data  (
     loyalityData VARCHAR(120)
 );
 
--- Строки отчёта, которые не прошли проверку: что и где исправить в файле.
+-- Отклонённые строки отчёта: что и где исправить в файле.
+-- Одна строка таблицы на строку версии файла; jobExecutionId — запуск, который нашёл ошибку последним.
 CREATE TABLE products_rejected (
     id BIGSERIAL PRIMARY KEY,
     inputFile VARCHAR(500) NOT NULL,
-    lineNumber INT,
+    fileVersion VARCHAR(100) NOT NULL,
+    lineNumber INT NOT NULL,
     rawLine TEXT,
     reason VARCHAR(500) NOT NULL,
-    rejectedAt TIMESTAMPTZ NOT NULL DEFAULT now()
+    jobExecutionId BIGINT NOT NULL,
+    rejectedAt TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (inputFile, fileVersion, lineNumber)
 );

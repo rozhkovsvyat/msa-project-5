@@ -1,4 +1,4 @@
 .gradle/
 build/
-logs/
+logs/s10-sampling
 data/generated/

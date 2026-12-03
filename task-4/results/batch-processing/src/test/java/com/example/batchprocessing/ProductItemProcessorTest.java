@@ -15,28 +15,32 @@ class ProductItemProcessorTest {
 	private final ProductItemProcessor processor = new ProductItemProcessor(
 			sku -> Optional.ofNullable(reference.get(sku)));
 
+	private static ReportLine line(Product p) {
+		return new ReportLine(1, "исходная строка", p);
+	}
+
 	@Test
 	void takesLoyalityFromReference() {
-		Product result = processor.process(new Product(1L, 20001L, "hammer", 45L, "Loyality_off"));
+		Product result = processor.process(line(new Product(1L, 20001L, "hammer", 45L, "Loyality_off")));
 		assertThat(result.productData()).isEqualTo("Loyality_on");
 		assertThat(result.productAmount()).isEqualTo(45L);
 	}
 
 	@Test
 	void referenceCanSwitchLoyalityOff() {
-		Product result = processor.process(new Product(2L, 30001L, "sink", 20L, "Loyality_on"));
+		Product result = processor.process(line(new Product(2L, 30001L, "sink", 20L, "Loyality_on")));
 		assertThat(result.productData()).isEqualTo("Loyality_off");
 	}
 
 	@Test
 	void keepsFileValueWhenSkuIsNotInReference() {
 		Product source = new Product(3L, 40001L, "roof_shell", 256L, "Loyality_on");
-		assertThat(processor.process(source)).isEqualTo(source);
+		assertThat(processor.process(line(source))).isEqualTo(source);
 	}
 
 	@Test
 	void rejectsNegativeAmount() {
-		assertThatThrownBy(() -> processor.process(new Product(4L, 50001L, "priming", -1L, "Loyality_off")))
+		assertThatThrownBy(() -> processor.process(line(new Product(4L, 50001L, "priming", -1L, "Loyality_off"))))
 			.isInstanceOf(InvalidProductException.class)
 			.hasMessageContaining("productAmount");
 	}
@@ -44,21 +48,21 @@ class ProductItemProcessorTest {
 	@Test
 	void rejectsTooLongName() {
 		assertThatThrownBy(
-				() -> processor.process(new Product(5L, 60001L, "clapboard_extra_long_name", 1L, "Loyality_on")))
+				() -> processor.process(line(new Product(5L, 60001L, "clapboard_extra_long_name", 1L, "Loyality_on"))))
 			.isInstanceOf(InvalidProductException.class)
 			.hasMessageContaining("productName");
 	}
 
 	@Test
 	void rejectsUnknownLoyalityValue() {
-		assertThatThrownBy(() -> processor.process(new Product(6L, 70001L, "brick", 1L, "yes")))
+		assertThatThrownBy(() -> processor.process(line(new Product(6L, 70001L, "brick", 1L, "yes"))))
 			.isInstanceOf(InvalidProductException.class)
 			.hasMessageContaining("productData");
 	}
 
 	@Test
 	void rejectsMissingSku() {
-		assertThatThrownBy(() -> processor.process(new Product(7L, null, "brick", 1L, "Loyality_on")))
+		assertThatThrownBy(() -> processor.process(line(new Product(7L, null, "brick", 1L, "Loyality_on"))))
 			.isInstanceOf(InvalidProductException.class)
 			.hasMessageContaining("productSku");
 	}

@@ -1,0 +1,26 @@
+2026-12-03T09:54:31.045Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
+2026-12-03T09:54:31.055Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T09:54:35.466Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-03T09:54:36.643Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1e469dfd
+2026-12-03T09:54:36.648Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-03T09:54:39.754Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 10.767 seconds (process running for 12.758)
+2026-12-03T09:54:39.760Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+2026-12-03T09:54:40.144Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/stop-100000.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:2f18bf9361b081fb36ac3627b247c07fd97969473fb82308144f6406c85470f5, type=class java.lang.String, identifying=true}'}]
+2026-12-03T09:54:40.269Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/stop-100000.csv, запуск 9, экземпляр задания 8
+2026-12-03T09:54:40.297Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [step1]
+2026-12-03T09:55:00.275Z  WARN 1 --- [ionShutdownHook] c.example.batchprocessing.RunningJobs    : Остановка приложения: загрузок в работе 1, останавливаю их на границе чанка
+2026-12-03T09:55:00.383Z  INFO 1 --- [           main] o.s.b.c.r.support.SimpleJobRepository    : Parent JobExecution is stopped, so passing message on to StepExecution
+2026-12-03T09:55:00.389Z  INFO 1 --- [           main] o.s.b.c.s.ThreadStepInterruptionPolicy   : Step interrupted through StepExecution
+2026-12-03T09:55:00.441Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered interruption executing step step1 in job importProductJob : Job interrupted status detected.
+2026-12-03T09:55:00.442Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [step1] executed in 20s144ms
+2026-12-03T09:55:00.442Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 32500
+2026-12-03T09:55:00.450Z  INFO 1 --- [           main] o.s.b.c.r.support.SimpleJobRepository    : Parent JobExecution is stopped, so passing message on to StepExecution
+2026-12-03T09:55:00.463Z  INFO 1 --- [           main] o.s.batch.core.job.AbstractJob           : Encountered interruption executing job: Job interrupted by step execution
+2026-12-03T09:55:00.467Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка STOPPED: файл file:/data/generated/stop-100000.csv, запуск 9, прочитано 32500, записано 32500, отклонено 0, коммитов 65, откатов 0, 20214 мс
+2026-12-03T09:55:00.470Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: JobInterruptedException: Job interrupted status detected.
+2026-12-03T09:55:00.471Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: JobInterruptedException: Job interrupted by step execution
+2026-12-03T09:55:00.489Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/stop-100000.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:2f18bf9361b081fb36ac3627b247c07fd97969473fb82308144f6406c85470f5, type=class java.lang.String, identifying=true}'}] and the following status: [STOPPED] in 20s214ms
+2026-12-03T09:55:00.491Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/stop-100000.csv (версия sha256:2f18bf9361b0): STOPPED, код выхода 3, HTTP 503 — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
+2026-12-03T09:55:00.571Z  WARN 1 --- [ionShutdownHook] c.example.batchprocessing.RunningJobs    : Загрузки остановлены, продолжение — с последнего коммита
+2026-12-03T09:55:00.575Z  INFO 1 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-03T09:55:00.579Z  INFO 1 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

@@ -5,62 +5,45 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.launch.JobLauncher;
-import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
-import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.ExitCodeGenerator;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * Запускает importProductJob при старте приложения для одного файла.
- * Параметр inputFile идентифицирующий: тот же файл после сбоя продолжается с последнего коммита,
- * а после успешной загрузки повторно не загружается.
+ * Режим cli: загрузить один файл при старте и завершиться с кодом выхода из ImportOutcome.
+ * Так работает контейнер на файл: docker compose run в POC или Cloud Run job в облаке.
  */
 @Component
+@Order(1)
+@ConditionalOnProperty(name = "product-import.mode", havingValue = "cli", matchIfMissing = true)
 public class ImportJobRunner implements ApplicationRunner, ExitCodeGenerator {
 
 	private static final Logger log = LoggerFactory.getLogger(ImportJobRunner.class);
 
-	private final JobLauncher jobLauncher;
-
-	private final Job importProductJob;
+	private final ImportService importService;
 
 	private final ImportProperties props;
 
 	private int exitCode;
 
-	public ImportJobRunner(JobLauncher jobLauncher, Job importProductJob, ImportProperties props) {
-		this.jobLauncher = jobLauncher;
-		this.importProductJob = importProductJob;
+	public ImportJobRunner(ImportService importService, ImportProperties props) {
+		this.importService = importService;
 		this.props = props;
 	}
 
 	@Override
-	public void run(ApplicationArguments args) throws Exception {
+	public void run(ApplicationArguments args) {
 		List<String> fromArgs = args.getOptionValues(BatchConfiguration.INPUT_FILE);
 		String inputFile = fromArgs != null && !fromArgs.isEmpty() ? fromArgs.get(0) : props.inputFile();
-
-		JobParameters parameters = new JobParametersBuilder()
-			.addString(BatchConfiguration.INPUT_FILE, inputFile, true)
-			.toJobParameters();
 		try {
-			JobExecution execution = jobLauncher.run(importProductJob, parameters);
-			exitCode = execution.getStatus() == BatchStatus.COMPLETED ? 0 : 1;
+			exitCode = importService.importFile(inputFile).outcome().exitCode();
 		}
-		catch (JobInstanceAlreadyCompleteException e) {
-			log.warn("Файл {} уже загружен успешно, повторная загрузка не нужна", inputFile);
-			exitCode = 0;
-		}
-		catch (JobExecutionAlreadyRunningException e) {
-			log.error("Файл {} уже загружается другим запуском", inputFile);
-			exitCode = 2;
+		catch (RuntimeException e) {
+			log.error("Загрузка файла {} не выполнена: {}", inputFile, ImportService.firstLine(e));
+			exitCode = ImportOutcome.INFRA_ERROR.exitCode();
 		}
 	}
 

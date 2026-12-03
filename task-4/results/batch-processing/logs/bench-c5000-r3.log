@@ -1,0 +1,18 @@
+2026-12-03T11:07:52.892Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
+2026-12-03T11:07:52.895Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T11:07:54.494Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-03T11:07:54.896Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1e469dfd
+2026-12-03T11:07:54.898Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-03T11:07:56.081Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.99 seconds (process running for 4.8)
+2026-12-03T11:07:56.084Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 5000, лимит ошибок на файл 10
+2026-12-03T11:07:56.292Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/bench-c5000-r3.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:9f6fe0f625cf5b2e7057c01757ccdc65fad779d67895557d734734e698478e3e, type=class java.lang.String, identifying=true}'}]
+2026-12-03T11:07:56.314Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/bench-c5000-r3.csv, запуск 87, экземпляр задания 80
+2026-12-03T11:07:56.325Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [step1]
+2026-12-03T11:09:17.376Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [step1] executed in 1m21s50ms
+2026-12-03T11:09:17.377Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 400000
+2026-12-03T11:09:17.390Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/generated/bench-c5000-r3.csv, запуск 87, прочитано 400000, записано 400000, отклонено 0, коммитов 81, откатов 0, 81083 мс
+2026-12-03T11:09:17.394Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шага: чтение 2625 мс, обработка с поиском лояльности 63635 мс, запись 12791 мс
+2026-12-03T11:09:17.415Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/bench-c5000-r3.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:9f6fe0f625cf5b2e7057c01757ccdc65fad779d67895557d734734e698478e3e, type=class java.lang.String, identifying=true}'}] and the following status: [COMPLETED] in 1m21s83ms
+2026-12-03T11:09:17.416Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/bench-c5000-r3.csv (версия sha256:9f6fe0f625cf): COMPLETED, код выхода 0, HTTP 200 — загружен
+2026-12-03T11:09:17.420Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-03T11:09:17.422Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
