@@ -6,9 +6,9 @@ metadata:
   labels:
     app.kubernetes.io/name: shipments-export
 spec:
-  schedule: "0 20 * * *"          # каждый день в 20:00
-  timeZone: Europe/Moscow         # по Москве, а не по часам узла (UTC)
-  concurrencyPolicy: Forbid       # пока идёт выгрузка, новая не стартует
+  schedule: "0 20 * * *"          # каждый день в 20:00; совпадает с EXPORT_CUTOFF в настройках задачи
+  timeZone: Europe/Moscow         # без timeZone расписание считалось бы в поясе kube-controller-manager
+  concurrencyPolicy: Forbid       # пока идёт плановая выгрузка, следующая плановая не стартует
   startingDeadlineSeconds: 3600   # если в 20:00 контроллер не смог запустить задачу, запуск допустим до 21:00
   successfulJobsHistoryLimit: 3   # Job и поды последних запусков остаются вместе с логами
   failedJobsHistoryLimit: 3
@@ -17,20 +17,30 @@ spec:
       labels:
         app.kubernetes.io/name: shipments-export
     spec:
-      backoffLimit: 3              # до 3 повторов при ошибке, паузы 10 с, 20 с, 40 с
+      backoffLimit: 3               # до 3 повторов при ошибке выполнения, паузы 10 с, 20 с, 40 с
       activeDeadlineSeconds: 1800   # зависшая выгрузка снимается через 30 мин и не блокирует следующий день
+      podFailurePolicy:             # ошибка настроек (код 2) не лечится повтором — Job завершается сразу
+        rules:
+          - action: FailJob
+            onExitCodes:
+              containerName: export
+              operator: In
+              values: [2]
       template:
         metadata:
           labels:
             app.kubernetes.io/name: shipments-export
         spec:
           # Never: каждый повтор — новый под, лог упавшей попытки остаётся для разбора.
+          # podFailurePolicy работает только с Never.
           restartPolicy: Never
           securityContext:
             runAsNonRoot: true
             runAsUser: 10001
             runAsGroup: 10001
             fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: export
               image: shipments-export:1.0.0

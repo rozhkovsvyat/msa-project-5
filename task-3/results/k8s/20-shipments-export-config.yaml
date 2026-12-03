@@ -1,5 +1,5 @@
-# Настройки задачи выгрузки. EXPORT_CUTOFF совпадает со временем расписания CronJob (20:00):
-# окно выгрузки — сутки до этой границы.
+# Настройки задачи выгрузки. EXPORT_CUTOFF держать равным времени расписания CronJob (20:00):
+# окно выгрузки — сутки до этой границы плюс нахлёст EXPORT_OVERLAP_MINUTES.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -14,6 +14,7 @@ data:
   EXPORT_TS_COLUMN: updated_at
   EXPORT_TZ: Europe/Moscow
   EXPORT_CUTOFF: "20:00"
+  EXPORT_OVERLAP_MINUTES: "15"
   EXPORT_DIR: /exports
   EXPORT_CONNECT_TIMEOUT: "10"
 ---

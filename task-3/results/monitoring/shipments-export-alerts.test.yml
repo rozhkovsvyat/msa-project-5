@@ -1,0 +1,104 @@
+# Тесты правил: promtool test rules shipments-export-alerts.test.yml
+# Время теста отсчитывается от 0 (00:00); 20:00 = 72000 с. «Вчерашний» успех в 20:00:10 = −14390 с.
+rule_files:
+  - shipments-export-alerts.yml
+evaluation_interval: 1m
+
+tests:
+  - name: упавшая Job из CronJob поднимает тревогу, чужая — нет
+    interval: 1m
+    input_series:
+      - series: 'kube_job_failed{namespace="logistics", job_name="shipments-export-29938560", condition="true"}'
+        values: '0 0 1 1 1'
+      - series: 'kube_job_owner{namespace="logistics", job_name="shipments-export-29938560", owner_kind="CronJob", owner_name="shipments-export", owner_is_controller="true"}'
+        values: '1 1 1 1 1'
+      - series: 'kube_job_failed{namespace="logistics", job_name="other-job", condition="true"}'
+        values: '1 1 1 1 1'
+      - series: 'kube_job_owner{namespace="logistics", job_name="other-job", owner_kind="<none>", owner_name="<none>", owner_is_controller="<none>"}'
+        values: '1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ShipmentsExportFailed
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ShipmentsExportFailed
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              namespace: logistics
+              job_name: shipments-export-29938560
+              condition: "true"
+            exp_annotations:
+              summary: "Выгрузка перевозок shipments-export-29938560 упала после всех попыток"
+
+  - name: плановый запуск в 20:00 не завершился — тревога в 20:45
+    interval: 1m
+    input_series:
+      - series: 'kube_cronjob_status_last_schedule_time{namespace="logistics", cronjob="shipments-export"}'
+        values: '-14400+0x1199 72000+0x100'
+      - series: 'kube_cronjob_status_last_successful_time{namespace="logistics", cronjob="shipments-export"}'
+        values: '-14390+0x1300'
+    alert_rule_test:
+      - eval_time: 20h40m
+        alertname: ShipmentsExportLate
+        exp_alerts: []
+      - eval_time: 20h46m
+        alertname: ShipmentsExportLate
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              namespace: logistics
+              cronjob: shipments-export
+            exp_annotations:
+              summary: "Выгрузка перевозок не завершилась за 45 минут после запуска по расписанию"
+
+  - name: плановый запуск прошёл в 20:01 — тревоги нет
+    interval: 1m
+    input_series:
+      - series: 'kube_cronjob_status_last_schedule_time{namespace="logistics", cronjob="shipments-export"}'
+        values: '-14400+0x1199 72000+0x100'
+      - series: 'kube_cronjob_status_last_successful_time{namespace="logistics", cronjob="shipments-export"}'
+        values: '-14390+0x1200 72060+0x99'
+    alert_rule_test:
+      - eval_time: 20h46m
+        alertname: ShipmentsExportLate
+        exp_alerts: []
+      - eval_time: 22h
+        alertname: ShipmentsExportMissing
+        exp_alerts: []
+
+  - name: расписание не сработало вовсе — тревога через 26 часов после прошлого успеха
+    interval: 1m
+    input_series:
+      - series: 'kube_cronjob_status_last_successful_time{namespace="logistics", cronjob="shipments-export"}'
+        values: '-14390+0x1400'
+    alert_rule_test:
+      - eval_time: 21h
+        alertname: ShipmentsExportMissing
+        exp_alerts: []
+      - eval_time: 22h7m
+        alertname: ShipmentsExportMissing
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              namespace: logistics
+              cronjob: shipments-export
+            exp_annotations:
+              summary: "Больше 26 часов нет успешной выгрузки перевозок"
+
+  - name: после установки ни одного успеха за 26 часов
+    interval: 1m
+    input_series: []
+    alert_rule_test:
+      - eval_time: 25h
+        alertname: ShipmentsExportNeverSucceeded
+        exp_alerts: []
+      - eval_time: 26h1m
+        alertname: ShipmentsExportNeverSucceeded
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              namespace: logistics
+              cronjob: shipments-export
+            exp_annotations:
+              summary: "У выгрузки перевозок нет ни одного успешного запуска"

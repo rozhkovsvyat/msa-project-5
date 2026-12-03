@@ -1,0 +1,47 @@
+# Оповещения о выгрузке перевозок: правила Prometheus по метрикам kube-state-metrics.
+# В кластере с Prometheus Operator — тот же список в объекте PrometheusRule.
+# Проверка: promtool test rules shipments-export-alerts.test.yml
+groups:
+  - name: shipments-export
+    rules:
+      - alert: ShipmentsExportFailed
+        # Job выгрузки окончательно упала (условие Failed), включая ручные Job из этого CronJob.
+        # Упавшая попытка, после которой повтор прошёл, тревогу не поднимает.
+        expr: |
+          kube_job_failed{namespace="logistics", condition="true"} == 1
+          and on (namespace, job_name)
+          kube_job_owner{namespace="logistics", owner_kind="CronJob", owner_name="shipments-export"}
+        labels:
+          severity: page
+        annotations:
+          summary: "Выгрузка перевозок {{ $labels.job_name }} упала после всех попыток"
+
+      - alert: ShipmentsExportLate
+        # Плановый запуск был, а успешного завершения после него нет уже 45 минут.
+        expr: |
+          kube_cronjob_status_last_schedule_time{namespace="logistics", cronjob="shipments-export"}
+          > kube_cronjob_status_last_successful_time{namespace="logistics", cronjob="shipments-export"}
+        for: 45m
+        labels:
+          severity: page
+        annotations:
+          summary: "Выгрузка перевозок не завершилась за 45 минут после запуска по расписанию"
+
+      - alert: ShipmentsExportMissing
+        # Успешной выгрузки нет больше 26 часов: ловит и пропуск, при котором расписание не сработало вовсе.
+        expr: |
+          time() - kube_cronjob_status_last_successful_time{namespace="logistics", cronjob="shipments-export"}
+          > 26 * 3600
+        labels:
+          severity: page
+        annotations:
+          summary: "Больше 26 часов нет успешной выгрузки перевозок"
+
+      - alert: ShipmentsExportNeverSucceeded
+        # После установки CronJob за 26 часов не было ни одного успешного запуска.
+        expr: absent(kube_cronjob_status_last_successful_time{namespace="logistics", cronjob="shipments-export"})
+        for: 26h
+        labels:
+          severity: page
+        annotations:
+          summary: "У выгрузки перевозок нет ни одного успешного запуска"
