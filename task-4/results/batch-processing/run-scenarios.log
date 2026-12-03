@@ -1,0 +1,213 @@
+Прогон 2026-12-03 11:06:47 +0300
+ Container msa5-task4-postgresdb-1 Healthy 
+Генерация файлов:
+  0	.
+  0	..
+  84810	parallel-2000-01.csv
+  84797	parallel-2000-02.csv
+  84755	parallel-2000-03.csv
+  84781	parallel-2000-04.csv
+  84793	parallel-2000-05.csv
+  84797	parallel-2000-06.csv
+  84791	parallel-2000-07.csv
+  84781	parallel-2000-08.csv
+  84798	parallel-2000-09.csv
+  84732	parallel-2000-10.csv
+  84736	parallel-2000-11.csv
+  84756	parallel-2000-12.csv
+  84760	parallel-2000-13.csv
+  84844	parallel-2000-14.csv
+  84798	parallel-2000-15.csv
+  84759	parallel-2000-16.csv
+  84765	parallel-2000-17.csv
+  84778	parallel-2000-18.csv
+  84757	parallel-2000-19.csv
+  84772	parallel-2000-20.csv
+  84799	perf-2000.csv
+  18156038	perf-400000.csv
+  423790	warehouse-10000.csv
+
+== 1. Загрузка product-data.csv из шаблона: файл → данные лояльности из loyality_data → products
+  До загрузки:
+     products_rows 
+    ---------------
+                 0
+    (1 row)
+    
+     productsku | loyalitydata 
+    ------------+--------------
+          20001 | Loyality_on
+          30001 | Loyality_on
+          50001 | Loyality_on
+          60001 | Loyality_on
+    (4 rows)
+    
+  $ APP_LOG_LEVEL=DEBUG docker compose up -d app && docker compose wait app && docker compose logs app
+    08:06:56.816 INFO c.e.b.BatchProcessingApplication: Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+    08:06:56.818 DEBUG c.e.b.BatchProcessingApplication: Running with Spring Boot v3.5.3, Spring v6.2.8
+    08:06:56.818 INFO c.e.b.BatchProcessingApplication: No active profile set, falling back to 1 default profile: "default"
+    08:06:58.112 INFO c.e.b.BatchProcessingApplication: Started BatchProcessingApplication in 1.617 seconds (process running for 1.966)
+    08:06:58.172 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл classpath:product-data.csv, запуск 1 (экземпляр задания 1)
+    08:06:58.235 DEBUG c.e.b.ProductItemProcessor: Transforming (Product[productId=1, productSku=20001, productName=hammer, productAmount=45, productData=Loyality_off]) into (Product[productId=1, productSku=20001, productName=hammer, productAmount=45, productData=Loyality_on])
+    08:06:58.242 DEBUG c.e.b.ProductItemProcessor: Transforming (Product[productId=2, productSku=30001, productName=sink, productAmount=20, productData=Loyality_off]) into (Product[productId=2, productSku=30001, productName=sink, productAmount=20, productData=Loyality_on])
+    08:06:58.243 DEBUG c.e.b.ProductItemProcessor: SKU 40001: нет в loyality_data, оставляем Loyality_on
+    08:06:58.244 DEBUG c.e.b.ProductItemProcessor: Transforming (Product[productId=4, productSku=50001, productName=priming, productAmount=67, productData=Loyality_off]) into (Product[productId=4, productSku=50001, productName=priming, productAmount=67, productData=Loyality_on])
+    08:06:58.244 DEBUG c.e.b.ProductItemProcessor: Transforming (Product[productId=5, productSku=60001, productName=clapboard, productAmount=120, productData=Loyality_on]) into (Product[productId=5, productSku=60001, productName=clapboard, productAmount=120, productData=Loyality_on])
+    08:06:58.256 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 71ms
+    08:06:58.256 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 4, признак изменён у 3, нет в справочнике 1
+    08:06:58.271 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл classpath:product-data.csv, прочитано 5, записано 5, пропущено 0, коммитов 1, откатов 0, 106 мс
+    08:06:58.272 INFO c.e.b.JobCompletionNotificationListener: !!! JOB FINISHED! В таблице products 5 строк
+  OK   код выхода 0
+  После загрузки:
+     productid | productsku | productname | productamount | productdata 
+    -----------+------------+-------------+---------------+-------------
+             1 |      20001 | hammer      |            45 | Loyality_on
+             2 |      30001 | sink        |            20 | Loyality_on
+             3 |      40001 | roof_shell  |           256 | Loyality_on
+             4 |      50001 | priming     |            67 | Loyality_on
+             5 |      60001 | clapboard   |           120 | Loyality_on
+    (5 rows)
+    
+  OK   в products 5 строк
+  OK   SKU 20001, 30001, 50001: Loyality_off из файла заменён на Loyality_on из справочника
+
+== 2. Повторный запуск с тем же файлом
+    08:07:03.365 INFO c.e.b.BatchProcessingApplication: Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+    08:07:03.367 INFO c.e.b.BatchProcessingApplication: No active profile set, falling back to 1 default profile: "default"
+    08:07:04.653 INFO c.e.b.BatchProcessingApplication: Started BatchProcessingApplication in 1.655 seconds (process running for 2.012)
+    08:07:04.697 WARN c.e.batchprocessing.ImportJobRunner: Файл classpath:product-data.csv уже загружен успешно, повторная загрузка не нужна
+  OK   код выхода 0
+  OK   в логе: файл уже загружен успешно
+  OK   новых запусков в JobRepository нет
+  OK   в products по-прежнему 5 строк
+
+== 3. Новый отчёт склада за следующий день: те же товары с новыми остатками и новый товар
+    08:07:08.284 INFO c.e.b.BatchProcessingApplication: Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+    08:07:08.286 INFO c.e.b.BatchProcessingApplication: No active profile set, falling back to 1 default profile: "default"
+    08:07:09.493 INFO c.e.b.BatchProcessingApplication: Started BatchProcessingApplication in 1.55 seconds (process running for 1.906)
+    08:07:09.549 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/report-2026-12-04.csv, запуск 2 (экземпляр задания 2)
+    08:07:09.635 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 72ms
+    08:07:09.635 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 4, признак изменён у 3, нет в справочнике 2
+    08:07:09.650 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/report-2026-12-04.csv, прочитано 6, записано 6, пропущено 0, коммитов 1, откатов 0, 108 мс
+    08:07:09.651 INFO c.e.b.JobCompletionNotificationListener: !!! JOB FINISHED! В таблице products 6 строк
+  OK   код выхода 0
+     productid | productsku | productname | productamount | productdata  
+    -----------+------------+-------------+---------------+--------------
+             1 |      20001 | hammer      |            30 | Loyality_on
+             2 |      30001 | sink        |            35 | Loyality_on
+             3 |      40001 | roof_shell  |           250 | Loyality_on
+             4 |      50001 | priming     |            60 | Loyality_on
+             5 |      60001 | clapboard   |           118 | Loyality_on
+             6 |      70001 | brick       |           500 | Loyality_off
+    (6 rows)
+    
+  OK   остаток hammer обновлён: 45 → 30 (upsert, без ошибки ключа)
+  OK   добавлен brick, в products 6 строк
+
+== 4. Отчёт с ошибками: 4 верные строки и 5 ошибочных (лимит пропусков 10)
+    08:07:13.404 INFO c.e.b.BatchProcessingApplication: Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+    08:07:13.407 INFO c.e.b.BatchProcessingApplication: No active profile set, falling back to 1 default profile: "default"
+    08:07:14.686 INFO c.e.b.BatchProcessingApplication: Started BatchProcessingApplication in 1.668 seconds (process running for 2.0)
+    08:07:14.750 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/report-with-errors.csv, запуск 3 (экземпляр задания 3)
+    08:07:14.851 WARN c.e.batchprocessing.ProductSkipListener: Пропущен товар productId=17 файла file:/data/report-with-errors.csv: productAmount не может быть отрицательным: -5
+    08:07:14.857 WARN c.e.batchprocessing.ProductSkipListener: Пропущен товар productId=18 файла file:/data/report-with-errors.csv: productName длиннее 20 символов: very_long_product_name_x
+    08:07:14.858 WARN c.e.batchprocessing.ProductSkipListener: Пропущен товар productId=19 файла file:/data/report-with-errors.csv: productData должен быть Loyality_on или Loyality_off: yes
+    08:07:14.859 WARN c.e.batchprocessing.ProductSkipListener: Пропущена строка 5 файла file:/data/report-with-errors.csv: ошибка формата: For input string: "12a" | 15,80005,tile,12a,Loyality_off
+    08:07:14.860 WARN c.e.batchprocessing.ProductSkipListener: Пропущена строка 6 файла file:/data/report-with-errors.csv: ошибка формата: Incorrect number of tokens found in record: expected 5 actual 3 | 16,80006,cement
+    08:07:14.868 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 103ms
+    08:07:14.868 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 4
+    08:07:14.885 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/report-with-errors.csv, прочитано 7, записано 4, пропущено 5, коммитов 1, откатов 3, 142 мс
+    08:07:14.886 INFO c.e.b.JobCompletionNotificationListener: !!! JOB FINISHED! В таблице products 10 строк
+  OK   код выхода 0, загрузка COMPLETED
+  OK   загружены 4 верные строки
+  OK   5 строк в products_rejected
+     line |                                                         rawline                                                          |                                     reason                                      
+    ------+--------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------
+          | Product[productId=17, productSku=80007, productName=sand, productAmount=-5, productData=Loyality_on]                     | productAmount не может быть отрицательным: -5
+          | Product[productId=18, productSku=80008, productName=very_long_product_name_x, productAmount=10, productData=Loyality_on] | productName длиннее 20 символов: very_long_product_name_x
+          | Product[productId=19, productSku=80009, productName=gravel, productAmount=10, productData=yes]                           | productData должен быть Loyality_on или Loyality_off: yes
+        5 | 15,80005,tile,12a,Loyality_off                                                                                           | ошибка формата: For input string: "12a"
+        6 | 16,80006,cement                                                                                                          | ошибка формата: Incorrect number of tokens found in record: expected 5 actual 3
+    (5 rows)
+    
+     run |  status   | read | written | skipped | commits | rollbacks | ms  
+    -----+-----------+------+---------+---------+---------+-----------+-----
+       3 | COMPLETED |    7 |       4 |       5 |       1 |         3 | 143
+    (1 row)
+    
+
+== 5. Сбой и продолжение: 10 000 строк, в строках 7001–7012 остаток не число (12 ошибок > лимита 10)
+    08:07:19.361 INFO c.e.b.BatchProcessingApplication: Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+    08:07:19.363 INFO c.e.b.BatchProcessingApplication: No active profile set, falling back to 1 default profile: "default"
+    08:07:20.525 INFO c.e.b.BatchProcessingApplication: Started BatchProcessingApplication in 1.533 seconds (process running for 1.869)
+    08:07:20.580 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/warehouse-10000.csv, запуск 4 (экземпляр задания 4)
+    08:07:22.442 ERROR o.s.batch.core.step.AbstractStep: Encountered an error executing step step1 in job importProductJob
+    08:07:22.446 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 1s852ms
+    08:07:22.446 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 7000
+    08:07:22.461 INFO c.e.b.JobCompletionNotificationListener: Загрузка FAILED: файл file:/data/generated/warehouse-10000.csv, прочитано 7000, записано 7000, пропущено 10, коммитов 14, откатов 1, 1888 мс
+    08:07:22.462 ERROR c.e.b.JobCompletionNotificationListener: Причина остановки: org.springframework.batch.core.step.skip.SkipLimitExceededException: Skip limit of '10' exceeded
+  OK   первый запуск остановлен: код выхода 1
+  OK   до сбоя зафиксированы 14 чанков по 500: 7000 строк
+  Склад исправил файл (тот же путь) — запуск с тем же параметром inputFile:
+  исправлен data/generated/warehouse-10000.csv
+    08:07:25.499 INFO c.e.b.BatchProcessingApplication: Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+    08:07:25.500 INFO c.e.b.BatchProcessingApplication: No active profile set, falling back to 1 default profile: "default"
+    08:07:26.675 INFO c.e.b.BatchProcessingApplication: Started BatchProcessingApplication in 1.509 seconds (process running for 1.841)
+    08:07:26.748 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/warehouse-10000.csv, запуск 5 (экземпляр задания 4)
+    08:07:27.832 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 1s68ms
+    08:07:27.833 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 3000
+    08:07:27.848 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/warehouse-10000.csv, прочитано 3000, записано 3000, пропущено 0, коммитов 7, откатов 0, 1106 мс
+    08:07:27.850 INFO c.e.b.JobCompletionNotificationListener: !!! JOB FINISHED! В таблице products 10010 строк
+  OK   второй запуск COMPLETED, код выхода 0
+  OK   второй запуск продолжил с 7001-й строки: прочитано 3000
+  OK   в products все 10 000 строк файла
+     run |  status   | read | written | skipped | commits | rollbacks |  ms  
+    -----+-----------+------+---------+---------+---------+-----------+------
+       4 | FAILED    | 7000 |    7000 |      10 |      14 |         1 | 1888
+       5 | COMPLETED | 3000 |    3000 |       0 |       7 |         0 | 1107
+    (2 rows)
+    
+
+== 6. Временная ошибка БД: другая транзакция держит строку hammer, загрузка ждёт и повторяет чанк
+  Первая попытка упала по lock_timeout, конкурирующая транзакция завершена (отменено сеансов: 1). Лог приложения:
+    08:07:33.751 INFO c.e.b.BatchProcessingApplication: Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+    08:07:33.753 INFO c.e.b.BatchProcessingApplication: No active profile set, falling back to 1 default profile: "default"
+    08:07:34.938 INFO c.e.b.BatchProcessingApplication: Started BatchProcessingApplication in 1.515 seconds (process running for 1.86)
+    08:07:34.998 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/report-2026-12-05.csv, запуск 6 (экземпляр задания 5)
+    08:07:37.079 WARN c.e.b.RetryLoggingListener: Временная ошибка БД, попытка 1: PSQLException: ERROR: canceling statement due to lock timeout
+    08:07:38.518 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 3s508ms
+    08:07:38.519 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 1, признак изменён у 1, нет в справочнике 1
+    08:07:38.534 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/report-2026-12-05.csv, прочитано 2, записано 2, пропущено 0, коммитов 1, откатов 1, 3544 мс
+    08:07:38.536 INFO c.e.b.JobCompletionNotificationListener: !!! JOB FINISHED! В таблице products 10010 строк
+  OK   код выхода 0
+  OK   в логе временная ошибка и повтор
+  OK   после повтора остаток hammer = 28
+     run |  status   | read | written | skipped | commits | rollbacks |  ms  
+    -----+-----------+------+---------+---------+---------+-----------+------
+       6 | COMPLETED |    2 |       2 |       0 |       1 |         1 | 3544
+    (1 row)
+    
+
+== 7. Производительность: файл 2 000 строк, 20 таких файлов параллельно, файл за сутки 400 000 строк
+  OK   2 000 строк загружены
+  2 000 строк: задание 728 мс, контейнер со стартом JVM 4359 мс
+  20 загрузок по 2 000 строк одновременно, 20 контейнеров: всё вместе 19343 мс
+     completed | min_ms | avg_ms | max_ms 
+    -----------+--------+--------+--------
+            20 |    864 |   2106 |   2529
+    (1 row)
+    
+  OK   все 20 загрузок COMPLETED
+  OK   каждая загрузка 2 000 строк быстрее 30 с
+    08:09:27.023 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 1m18s569ms
+    08:09:27.038 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/perf-400000.csv, прочитано 400000, записано 400000, пропущено 0, коммитов 801, откатов 0, 78604 мс
+    08:09:27.054 INFO c.e.b.JobCompletionNotificationListener: !!! JOB FINISHED! В таблице products 452010 строк
+  OK   400 000 строк загружены, код выхода 0
+  Пик памяти контейнера (docker stats раз в секунду): 150 МиБ при лимите 512 МиБ
+     run |  status   |  read  | written | skipped | commits | rollbacks |  ms   
+    -----+-----------+--------+---------+---------+---------+-----------+-------
+      28 | COMPLETED | 400000 |  400000 |       0 |     801 |         0 | 78605
+    (1 row)
+    
+
+ИТОГ: все проверки OK

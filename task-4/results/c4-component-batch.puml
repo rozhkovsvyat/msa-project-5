@@ -1,0 +1,53 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+title Сервис пакетной загрузки — C3: компоненты задания importProductJob
+
+System_Ext(pubsub, "Google Cloud Pub/Sub", "report-uploaded,\nreport-processed")
+ContainerDb(gcs, "Файловое хранилище", "Google Cloud Storage", "Файлы отчётов")
+
+Container_Boundary(batch, "Сервис пакетной загрузки (Spring Boot 3, Spring Batch 5)") {
+  Component(launcher, "Запуск загрузки", "JobLauncher;\nв POC — ImportJobRunner", "Один файл — один экземпляр\nзадания, inputFile — идентифицирующий.\nТот же файл после сбоя продолжается,\nпосле успеха не грузится повторно")
+  Component(step, "importProductJob / step1", "Spring Batch, chunk 500,\nfaultTolerant", "Транзакция на чанк;\nskip ошибок данных (лимит 10);\nretry временных ошибок БД (3 попытки)")
+  Component(reader, "productItemReader", "FlatFileItemReader", "Читает CSV построчно;\nпозиция чтения —\nв контексте шага")
+  Component(processor, "ProductItemProcessor", "ItemProcessor", "Проверяет строку;\nберёт признак лояльности\nиз справочника по артикулу")
+  Component(writer, "writer", "JdbcBatchItemWriter", "INSERT … ON CONFLICT\n(productId) DO UPDATE")
+  Component(skip, "ProductSkipListener", "SkipListener", "Отклонённые строки —\nв лог и products_rejected")
+  Component(done, "JobCompletionNotificationListener", "JobExecutionListener", "Итог загрузки: статус,\nсчётчики, время")
+  Component(repo, "JobRepository", "Spring Batch, JDBC", "Запуски, статусы,\nсчётчики, контекст шага")
+}
+
+ContainerDb(ref_db, "БД справочных данных о товарах", "Cloud SQL, PostgreSQL", "loyality_data")
+ContainerDb(nom_db, "БД номенклатуры", "Cloud SQL, PostgreSQL", "products, products_rejected,\nBATCH_*")
+
+Rel(launcher, pubsub, "Получает уведомление\nо новом файле", "pull")
+Rel(launcher, step, "Запускает с inputFile = gs://…")
+Rel(step, reader, "Читает чанк")
+Rel(step, processor, "Передаёт строки")
+Rel(step, writer, "Пишет чанк")
+Rel(step, skip, "Сообщает о пропусках")
+Rel(step, done, "Вызывает в конце задания")
+Rel(step, repo, "Фиксирует позицию\nи счётчики на коммите")
+Rel(reader, gcs, "Читает файл", "GCS API")
+Rel(processor, ref_db, "SELECT по productSku", "JDBC")
+Rel(writer, nom_db, "Upsert в products", "JDBC batch")
+Rel(skip, nom_db, "INSERT в products_rejected", "JDBC")
+Rel(repo, nom_db, "BATCH_*", "JDBC")
+Rel(done, pubsub, "Итог в report-processed")
+
+note as poc
+  <b>В POC (docker compose)</b>
+  запуск — при старте приложения,
+  файл — с диска (file:/data/…),
+  обе таблицы — в одной базе productsdb,
+  Pub/Sub нет, итог — в лог.
+end note
+
+SHOW_LEGEND()
+@enduml

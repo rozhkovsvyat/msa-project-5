@@ -1,0 +1,48 @@
+name: msa5-task4
+
+services:
+  postgresdb:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRESDB_USER}
+      POSTGRES_PASSWORD: ${POSTGRESDB_ROOT_PASSWORD}
+      POSTGRES_DB: ${POSTGRESDB_DATABASE}
+    ports:
+      - "${POSTGRESDB_LOCAL_PORT}:${POSTGRESDB_DOCKER_PORT}"
+    volumes:
+      # Таблицы и справочник лояльности создаются при первом старте пустой базы.
+      - ./src/main/resources/schema-all.sql:/docker-entrypoint-initdb.d/01-schema-all.sql:ro
+      - ./db/02-loyality-data.sql:/docker-entrypoint-initdb.d/02-loyality-data.sql:ro
+      - ./src/main/resources/loyality_data.csv:/seed/loyality_data.csv:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # -h localhost: проверяем TCP-сокет, а не временный сервер инициализации.
+      test: ["CMD-SHELL", "pg_isready -h localhost -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    image: batch-processing
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    depends_on:
+      postgresdb:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgresdb:5432/${POSTGRESDB_DATABASE}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRESDB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRESDB_ROOT_PASSWORD}
+      # APP_LOG_LEVEL=DEBUG — в логе каждая строка до и после обогащения.
+      LOGGING_LEVEL_COM_EXAMPLE_BATCHPROCESSING: ${APP_LOG_LEVEL:-INFO}
+    volumes:
+      # Файлы отчётов для сценариев: --inputFile=file:/data/<файл>.csv
+      - ./data:/data:ro
+    # Лимит памяти, как у пода в облаке; расчёт — в ADR.
+    mem_limit: 512m
+    restart: "no"
+
+volumes:
+  pgdata:

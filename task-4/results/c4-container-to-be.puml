@@ -1,0 +1,37 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+title TradeWare — C2 To Be: загрузка отчётов об остатках через Spring Batch
+
+Person(worker, "Сотрудник склада", "В конце смены загружает\nCSV-отчёт об остатках\nи перемещениях")
+
+System_Boundary(tw, "TradeWare, GCP") {
+  Container(web, "Web-приложение", "Angular, WebSockets", "Загрузка отчёта,\nостатки, статус загрузки")
+  Container(erp, "ERP-монолит", "Java 11, WildFly,\nCompute Engine", "Проверка формата файла\nпри загрузке, остатки,\nперемещения, отчёты")
+  ContainerDb(gcs, "Файловое хранилище", "Google Cloud Storage", "Загруженные\nфайлы отчётов")
+  Container(batch, "Сервис пакетной загрузки", "Java 17, Spring Boot 3,\nSpring Batch; GKE", "Файл → проверка строк →\nданные лояльности →\nостатки чанками по 500;\nпродолжение после сбоя")
+  ContainerDb(ref_db, "БД справочных данных о товарах", "Cloud SQL, PostgreSQL", "Характеристики товаров,\nпромоакции, loyality_data")
+  ContainerDb(nom_db, "БД номенклатуры", "Cloud SQL, PostgreSQL", "products — актуальные остатки;\nproducts_rejected;\nBATCH_* — JobRepository")
+}
+
+System_Ext(pubsub, "Google Cloud Pub/Sub", "Управляемый брокер\nсообщений")
+
+Rel_D(worker, web, "Загружает отчёт,\nвидит итог", "HTTPS")
+Rel_R(web, erp, "Передаёт файл,\nполучает статус", "REST JSON / HTTPS,\nWebSocket")
+Rel_R(erp, nom_db, "Читает остатки\nи отклонённые строки", "JDBC")
+Rel_D(erp, gcs, "Сохраняет файл отчёта", "GCS API")
+Rel_L(gcs, pubsub, "OBJECT_FINALIZE\nв report-uploaded", "уведомление бакета")
+Rel_U(batch, gcs, "Читает файл потоком", "GCS API")
+Rel(batch, nom_db, "Upsert остатков чанками,\nотклонённые строки,\nсостояние запусков", "JDBC")
+Rel_D(batch, ref_db, "Ищет признак лояльности\nпо артикулу", "JDBC")
+Rel(batch, pubsub, "Читает report-uploaded;\nпубликует итог\nв report-processed", "Pub/Sub API, pull")
+Rel(erp, pubsub, "Читает report-processed", "Pub/Sub API, pull")
+
+SHOW_LEGEND()
+@enduml
