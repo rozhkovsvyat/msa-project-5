@@ -4,14 +4,17 @@
 #1 DONE 0.0s
 
 #2 [internal] load build definition from Dockerfile
-#2 transferring dockerfile: 1.15kB 0.0s done
-#2 DONE 0.1s
+#2 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.15kB done
+#2 DONE 0.0s
 
 #3 [internal] load metadata for docker.io/library/eclipse-temurin:17-jre
 #3 DONE 0.1s
 
 #4 [internal] load metadata for docker.io/library/eclipse-temurin:17-jdk
-#4 DONE 1.5s
+#4 DONE 1.3s
 
 #5 [internal] load .dockerignore
 #5 transferring context: 88B done
@@ -20,121 +23,134 @@
 #6 [internal] load build context
 #6 DONE 0.0s
 
-#7 [stage-1 1/3] FROM docker.io/library/eclipse-temurin:17-jre@sha256:d5ba8a33c5ed157816c148ec3010926438430d197cd435324c9ef17fd86df75f
-#7 resolve docker.io/library/eclipse-temurin:17-jre@sha256:d5ba8a33c5ed157816c148ec3010926438430d197cd435324c9ef17fd86df75f 0.1s done
+#7 [build 1/7] FROM docker.io/library/eclipse-temurin:17-jdk@sha256:0a05b81b23c4695bbf6bfcd057feb642db27709891e77b97eedfd564800b4ffe
+#7 resolve docker.io/library/eclipse-temurin:17-jdk@sha256:0a05b81b23c4695bbf6bfcd057feb642db27709891e77b97eedfd564800b4ffe 0.1s done
 #7 DONE 0.1s
 
-#8 [build 1/7] FROM docker.io/library/eclipse-temurin:17-jdk@sha256:0a05b81b23c4695bbf6bfcd057feb642db27709891e77b97eedfd564800b4ffe
-#8 resolve docker.io/library/eclipse-temurin:17-jdk@sha256:0a05b81b23c4695bbf6bfcd057feb642db27709891e77b97eedfd564800b4ffe 0.1s done
-#8 DONE 0.1s
+#8 [build 2/7] WORKDIR /src
+#8 CACHED
 
-#9 [build 2/7] WORKDIR /src
-#9 CACHED
+#9 [stage-1 1/3] FROM docker.io/library/eclipse-temurin:17-jre@sha256:d5ba8a33c5ed157816c148ec3010926438430d197cd435324c9ef17fd86df75f
+#9 resolve docker.io/library/eclipse-temurin:17-jre@sha256:d5ba8a33c5ed157816c148ec3010926438430d197cd435324c9ef17fd86df75f 0.1s done
+#9 DONE 0.1s
 
 #10 [stage-1 2/3] WORKDIR /app
 #10 CACHED
 
 #6 [internal] load build context
-#6 transferring context: 3.30kB 0.0s done
-#6 DONE 0.1s
+#6 transferring context: 9.13kB done
+#6 DONE 0.0s
 
 #11 [build 3/7] COPY gradlew settings.gradle build.gradle ./
-#11 DONE 0.2s
+#11 DONE 0.1s
 
 #12 [build 4/7] COPY gradle gradle
-#12 DONE 0.2s
+#12 DONE 0.1s
 
 #13 [build 5/7] RUN --mount=type=cache,target=/root/.gradle sh ./gradlew --no-daemon --quiet dependencies > /dev/null
-#13 DONE 92.7s
+#13 DONE 49.2s
 
 #14 [build 6/7] COPY src src
-#14 DONE 0.2s
+#14 DONE 0.1s
 
 #15 [build 7/7] RUN --mount=type=cache,target=/root/.gradle sh ./gradlew --no-daemon build
-#15 1.519 
-#15 1.519 Welcome to Gradle 8.8!
-#15 1.519 
-#15 1.519 Here are the highlights of this release:
-#15 1.519  - Running Gradle on Java 22
-#15 1.519  - Configurable Gradle daemon JVM
-#15 1.520  - Improved IDE performance for large projects
-#15 1.520 
-#15 1.520 For more details see https://docs.gradle.org/8.8/release-notes.html
-#15 1.521 
-#15 1.822 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-#15 3.417 Daemon will be stopped at the end of the build 
-#15 25.02 > Task :compileJava
-#15 25.12 > Task :processResources
-#15 25.12 > Task :classes
-#15 25.12 > Task :resolveMainClassName
-#15 27.12 > Task :bootJar
-#15 27.12 > Task :jar SKIPPED
-#15 27.12 > Task :assemble
-#15 34.52 > Task :compileTestJava
-#15 34.52 > Task :processTestResources NO-SOURCE
-#15 34.52 > Task :testClasses
-#15 37.22 
-#15 37.22 > Task :test
-#15 37.22 
-#15 37.22 ExceptionTranslationTest > connectionLossIsNotTransient() PASSED
-#15 37.22 
-#15 37.22 ExceptionTranslationTest > lockTimeoutIsTransientWithPostgresCodes() PASSED
-#15 37.22 
-#15 37.22 ExceptionTranslationTest > defaultJdbcTemplateTranslatorDoesNotMarkLockTimeoutTransient() PASSED
-#15 37.22 
-#15 37.22 ExceptionTranslationTest > deadlockIsTransientWithPostgresCodes() PASSED
-#15 37.22 
-#15 37.22 ProductItemProcessorTest > rejectsNegativeAmount() PASSED
-#15 37.22 
-#15 37.22 ProductItemProcessorTest > rejectsTooLongName() PASSED
-#15 37.22 
-#15 37.22 ProductItemProcessorTest > keepsFileValueWhenSkuIsNotInReference() PASSED
-#15 37.22 
-#15 37.22 ProductItemProcessorTest > rejectsMissingSku() PASSED
-#15 37.22 
-#15 37.22 ProductItemProcessorTest > takesLoyalityFromReference() PASSED
-#15 37.22 
-#15 37.22 ProductItemProcessorTest > referenceCanSwitchLoyalityOff() PASSED
-#15 37.22 
-#15 37.22 ProductItemProcessorTest > rejectsUnknownLoyalityValue() PASSED
-#15 37.32 
-#15 37.32 ReportLineMapperTest > failsOnWrongNumberOfFields() PASSED
-#15 37.32 
-#15 37.32 ReportLineMapperTest > fileVersionDependsOnContent() PASSED
-#15 37.32 
-#15 37.32 ReportLineMapperTest > keepsLineNumberAndRawLine() PASSED
-#15 37.62 
-#15 37.62 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-#15 38.82 
-#15 38.82 > Task :test
-#15 38.82 
-#15 38.82 RunningJobsTest > stopsRunningJobAndWaitsForItsResult() PASSED
-#15 38.82 
-#15 38.82 RunningJobsTest > refusesNewImportsAfterStop() PASSED
-#15 38.82 
-#15 38.82 > Task :check
-#15 38.82 > Task :build
-#15 38.82 
-#15 38.82 BUILD SUCCESSFUL in 38s
-#15 38.82 6 actionable tasks: 6 executed
-#15 DONE 39.6s
+#15 0.855 
+#15 0.856 Welcome to Gradle 8.8!
+#15 0.856 
+#15 0.856 Here are the highlights of this release:
+#15 0.856  - Running Gradle on Java 22
+#15 0.856  - Configurable Gradle daemon JVM
+#15 0.857  - Improved IDE performance for large projects
+#15 0.857 
+#15 0.857 For more details see https://docs.gradle.org/8.8/release-notes.html
+#15 0.857 
+#15 0.956 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+#15 1.854 Daemon will be stopped at the end of the build 
+#15 13.56 > Task :compileJava
+#15 13.65 > Task :processResources
+#15 13.65 > Task :classes
+#15 13.65 > Task :resolveMainClassName
+#15 14.85 > Task :bootJar
+#15 14.85 > Task :jar SKIPPED
+#15 14.85 > Task :assemble
+#15 19.95 > Task :compileTestJava
+#15 19.95 > Task :processTestResources NO-SOURCE
+#15 19.95 > Task :testClasses
+#15 21.75 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+#15 22.35 
+#15 22.35 > Task :test
+#15 22.35 
+#15 22.35 ApplyReportTaskletTest > givesUpAfterRetryLimitAttempts() PASSED
+#15 22.35 
+#15 22.35 ApplyReportTaskletTest > stopsRetryingWhenApplicationStops() PASSED
+#15 22.35 
+#15 22.35 ApplyReportTaskletTest > retriesTransientErrorAndStoresCounts() PASSED
+#15 22.55 
+#15 22.55 ExceptionTranslationTest > connectionLossIsNotTransient() PASSED
+#15 22.55 
+#15 22.55 ExceptionTranslationTest > lockTimeoutIsTransientWithPostgresCodes() PASSED
+#15 22.65 
+#15 22.65 ExceptionTranslationTest > defaultJdbcTemplateTranslatorDoesNotMarkLockTimeoutTransient() PASSED
+#15 22.65 
+#15 22.65 ExceptionTranslationTest > deadlockIsTransientWithPostgresCodes() PASSED
+#15 22.65 
+#15 22.65 ProductItemProcessorTest > rejectsNegativeAmount() PASSED
+#15 22.65 
+#15 22.65 ProductItemProcessorTest > rejectsTooLongName() PASSED
+#15 22.65 
+#15 22.65 ProductItemProcessorTest > keepsFileValueWhenSkuIsNotInReference() PASSED
+#15 22.65 
+#15 22.65 ProductItemProcessorTest > rejectsMissingSku() PASSED
+#15 22.66 
+#15 22.66 ProductItemProcessorTest > takesLoyalityFromReference() PASSED
+#15 22.66 
+#15 22.66 ProductItemProcessorTest > referenceCanSwitchLoyalityOff() PASSED
+#15 22.66 
+#15 22.66 ProductItemProcessorTest > rejectsUnknownLoyalityValue() PASSED
+#15 22.66 
+#15 22.66 ReportLineMapperTest > failsOnWrongNumberOfFields() PASSED
+#15 22.66 
+#15 22.66 ReportLineMapperTest > fileVersionDependsOnContent() PASSED
+#15 22.66 
+#15 22.66 ReportLineMapperTest > keepsLineNumberAndRawLine() PASSED
+#15 22.66 
+#15 22.66 ReportNameTest > warehouseIsTheLastDirectory() PASSED
+#15 22.66 
+#15 22.66 ReportNameTest > impossibleDateIsRejected() PASSED
+#15 22.66 
+#15 22.66 ReportNameTest > fileInBucketRootHasNoWarehouse() PASSED
+#15 22.66 
+#15 22.66 ReportNameTest > nameNotByConventionIsRejected() PASSED
+#15 22.66 
+#15 22.66 ReportNameTest > warehouseDateAndShiftFromPath() PASSED
+#15 23.15 
+#15 23.15 RunningJobsTest > stopsRunningJobAndWaitsForItsResult() PASSED
+#15 23.15 
+#15 23.15 RunningJobsTest > refusesNewImportsAfterStop() PASSED
+#15 23.20 
+#15 23.20 > Task :check
+#15 23.20 > Task :build
+#15 23.20 
+#15 23.20 BUILD SUCCESSFUL in 22s
+#15 23.20 6 actionable tasks: 6 executed
+#15 DONE 23.7s
 
 #16 [stage-1 3/3] COPY --from=build /src/build/libs/batch-processing-*.jar app.jar
 #16 DONE 0.3s
 
 #17 exporting to image
 #17 exporting layers
-#17 exporting layers 1.6s done
-#17 exporting manifest sha256:cba761fd5c70734facd83d1a84e641981794f57f392bb13408c9b1a38924c6e1 0.1s done
-#17 exporting config sha256:97329da3eb121919b05d135bf5c07c0c01a961c7858b75b14009daab85bf6745 0.0s done
-#17 exporting attestation manifest sha256:241c3bba758ef804478c2e477fe47bf63f4a875d1101d42b35eea0b392102bd0 0.1s done
-#17 exporting manifest list sha256:af21bfd0febc034f76e959d96f40b8181cb112ddfdfb21cec1914623ba070199
-#17 exporting manifest list sha256:af21bfd0febc034f76e959d96f40b8181cb112ddfdfb21cec1914623ba070199 0.0s done
+#17 exporting layers 0.9s done
+#17 exporting manifest sha256:f8013e66210e7e1fd73d32542d6b4d59fe87ce4dad17e09ea7a5381f78d689f2 0.0s done
+#17 exporting config sha256:76cb5e470012c0993b4719184fb53ccc3c2a144cb054624fa7215c4143ff675f 0.0s done
+#17 exporting attestation manifest sha256:ed24438c07841df7fd4aff3c6a3e990927c09400b11cc395f3caeb02545a690f
+#17 exporting attestation manifest sha256:ed24438c07841df7fd4aff3c6a3e990927c09400b11cc395f3caeb02545a690f 0.0s done
+#17 exporting manifest list sha256:1cf1ab255442382229a5aead96685dafaec8c35f24e77e544064434fa7ad6b82 0.0s done
 #17 naming to docker.io/library/batch-processing:latest done
 #17 unpacking to docker.io/library/batch-processing:latest
-#17 unpacking to docker.io/library/batch-processing:latest 0.3s done
-#17 DONE 2.3s
+#17 unpacking to docker.io/library/batch-processing:latest 0.2s done
+#17 DONE 1.3s
 
 #18 resolving provenance for metadata file
-#18 DONE 0.0s
+#18 DONE 0.1s
  Image batch-processing Built 

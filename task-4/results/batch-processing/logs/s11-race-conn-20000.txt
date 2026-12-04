@@ -1,2 +1,0 @@
-    200 generated/race-conn-20000.csv
-    409 generated/race-conn-20000.csv

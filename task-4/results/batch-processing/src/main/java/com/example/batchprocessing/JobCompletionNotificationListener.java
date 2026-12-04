@@ -13,12 +13,13 @@ import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.JobExecutionListener;
 import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.item.ExecutionContext;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * Итог загрузки одной строкой: статус, счётчики шага и время. В облаке отсюда же уходит сообщение в report-processed.
+ * Итог загрузки одной строкой: статус, счётчики шагов загрузки и применения, время. В облаке отсюда же уходит сообщение в report-processed.
  * В режиме cli (один запуск на процесс) дополнительно пишет, сколько времени ушло на чтение, обработку и запись:
  * таймеры Spring Batch spring.batch.item.read, spring.batch.item.process и spring.batch.chunk.write.
  */
@@ -26,6 +27,8 @@ import org.springframework.stereotype.Component;
 public class JobCompletionNotificationListener implements JobExecutionListener {
 
 	private static final Logger log = LoggerFactory.getLogger(JobCompletionNotificationListener.class);
+
+	private static final String LOAD_STEP = "loadStep";
 
 	private final ImportProperties props;
 
@@ -38,6 +41,11 @@ public class JobCompletionNotificationListener implements JobExecutionListener {
 
 	@Override
 	public void beforeJob(JobExecution jobExecution) {
+		// При перезапуске контекст задания приходит из прошлого запуска: итог применения считаем только за этот запуск.
+		ExecutionContext context = jobExecution.getExecutionContext();
+		context.remove(ApplyReportTasklet.APPLIED);
+		context.remove(ApplyReportTasklet.NOT_NEWER);
+		context.remove(ApplyReportTasklet.APPLY_MS);
 		log.info("Старт загрузки: файл {}, запуск {}, экземпляр задания {}",
 				jobExecution.getJobParameters().getString(BatchConfiguration.INPUT_FILE), jobExecution.getId(),
 				jobExecution.getJobInstance().getInstanceId());
@@ -45,26 +53,35 @@ public class JobCompletionNotificationListener implements JobExecutionListener {
 
 	@Override
 	public void afterJob(JobExecution jobExecution) {
-		long read = 0, written = 0, commits = 0, rollbacks = 0;
+		long read = 0, staged = 0, commits = 0, rollbacks = 0;
 		for (StepExecution step : jobExecution.getStepExecutions()) {
-			read += step.getReadCount();
-			written += step.getWriteCount();
+			if (LOAD_STEP.equals(step.getStepName())) {
+				read += step.getReadCount();
+				staged += step.getWriteCount();
+			}
 			commits += step.getCommitCount();
 			rollbacks += step.getRollbackCount();
 		}
+		ExecutionContext context = jobExecution.getExecutionContext();
+		String applied = context.containsKey(ApplyReportTasklet.APPLIED)
+				? context.getLong(ApplyReportTasklet.APPLIED) + " (в остатках отчёт новее: "
+						+ context.getLong(ApplyReportTasklet.NOT_NEWER) + ")"
+				: "— (шаг применения в этом запуске не завершён)";
 		long millis = jobExecution.getStartTime() == null || jobExecution.getEndTime() == null ? -1
 				: Duration.between(jobExecution.getStartTime(), jobExecution.getEndTime()).toMillis();
 		String inputFile = jobExecution.getJobParameters().getString(BatchConfiguration.INPUT_FILE);
 
-		log.info("Загрузка {}: файл {}, запуск {}, прочитано {}, записано {}, отклонённых строк версии файла {}, "
-				+ "коммитов {}, откатов {}, {} мс", jobExecution.getStatus(), inputFile, jobExecution.getId(), read,
-				written, rejected(inputFile, jobExecution.getJobParameters().getString(BatchConfiguration.FILE_VERSION)),
-				commits, rollbacks, millis);
+		log.info("Загрузка {}: файл {}, запуск {}, прочитано {}, в промежуточную таблицу {}, применено к остаткам {}, "
+				+ "отклонённых строк версии файла {}, коммитов {}, откатов {}, {} мс", jobExecution.getStatus(), inputFile,
+				jobExecution.getId(), read, staged, applied,
+				rejected(inputFile, jobExecution.getJobParameters().getString(BatchConfiguration.FILE_VERSION)), commits,
+				rollbacks, millis);
 
 		if (props.cliMode() && jobExecution.getStatus() == BatchStatus.COMPLETED) {
-			log.info("Время шага: чтение {} мс, обработка с поиском лояльности {} мс, запись {} мс",
-					totalMillis("spring.batch.item.read"), totalMillis("spring.batch.item.process"),
-					totalMillis("spring.batch.chunk.write"));
+			log.info("Время шагов: чтение {} мс, обработка с поиском лояльности {} мс, запись в промежуточную таблицу {} мс, "
+					+ "применение к остаткам {} мс", totalMillis("spring.batch.item.read"),
+					totalMillis("spring.batch.item.process"), totalMillis("spring.batch.chunk.write"),
+					context.containsKey(ApplyReportTasklet.APPLY_MS) ? context.getLong(ApplyReportTasklet.APPLY_MS) : -1);
 		}
 		if (jobExecution.getStatus() != BatchStatus.COMPLETED) {
 			jobExecution.getAllFailureExceptions()

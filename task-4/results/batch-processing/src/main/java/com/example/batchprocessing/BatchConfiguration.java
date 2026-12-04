@@ -14,6 +14,7 @@ import org.springframework.batch.item.database.JdbcBatchItemWriter;
 import org.springframework.batch.item.database.builder.JdbcBatchItemWriterBuilder;
 import org.springframework.batch.item.file.FlatFileItemReader;
 import org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder;
+import org.springframework.batch.support.transaction.ResourcelessTransactionManager;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,8 +28,13 @@ import org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator;
 import org.springframework.retry.backoff.NoBackOffPolicy;
 
 /**
- * Задание importProductJob: один шаг ETL «CSV-отчёт склада → проверка и данные лояльности → products».
- * Экземпляр задания определяют два параметра: путь к файлу и версия его содержимого.
+ * Задание importProductJob — ETL «CSV-отчёт склада → проверка и данные лояльности → остатки» в два шага:
+ * <ol>
+ * <li>loadStep — чанками читает файл, проверяет строки, добавляет признак лояльности и пишет в products_staging.
+ * Ошибочные строки уходят в products_rejected. Если их больше лимита, шаг и задание останавливаются.</li>
+ * <li>applyStep — переносит строки файла из products_staging в products одной транзакцией.</li>
+ * </ol>
+ * Экземпляр задания определяют два параметра: путь к файлу и версия его содержимого. Склад, дата и смена — из пути.
  */
 @Configuration
 public class BatchConfiguration {
@@ -38,6 +44,12 @@ public class BatchConfiguration {
 	public static final String INPUT_FILE = "inputFile";
 
 	public static final String FILE_VERSION = "fileVersion";
+
+	public static final String WAREHOUSE = "warehouse";
+
+	public static final String REPORT_DATE = "reportDate";
+
+	public static final String SHIFT = "shift";
 
 	/** Extract: строки отчёта склада с номером и исходным текстом. Ресурс — из параметра задания. */
 	@Bean
@@ -63,31 +75,54 @@ public class BatchConfiguration {
 		return new ProductItemProcessor(loyalityLookup);
 	}
 
-	/** Load: upsert по productId. Повторная загрузка того же товара обновляет строку. */
-	@Bean
-	public JdbcBatchItemWriter<Product> writer(DataSource dataSource) {
-		// Переводчик по кодам PostgreSQL: 55P03 (lock_timeout) и 40P01 (deadlock) внутри пакетной вставки
-		// становятся CannotAcquireLockException и PessimisticLockingFailureException, то есть временными ошибками.
-		// Переводчик JdbcTemplate по умолчанию в Spring 6 оставляет их UncategorizedSQLException (см. тест ExceptionTranslationTest).
+	/**
+	 * Переводчик по кодам PostgreSQL: 55P03 (lock_timeout) и 40P01 (deadlock) становятся CannotAcquireLockException
+	 * и PessimisticLockingFailureException, то есть временными ошибками. Переводчик JdbcTemplate по умолчанию в Spring 6
+	 * оставляет их UncategorizedSQLException (см. тест ExceptionTranslationTest).
+	 */
+	static NamedParameterJdbcTemplate translatingJdbc(DataSource dataSource) {
 		JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
 		jdbcTemplate.setExceptionTranslator(new SQLErrorCodeSQLExceptionTranslator(dataSource));
-		return new JdbcBatchItemWriterBuilder<Product>()
-			.namedParametersJdbcTemplate(new NamedParameterJdbcTemplate(jdbcTemplate))
+		return new NamedParameterJdbcTemplate(jdbcTemplate);
+	}
+
+	/**
+	 * Load, первая половина: строки версии файла — в промежуточную таблицу. Повтор строки после перезапуска
+	 * обновляет её; если productId в файле встречается дважды, остаётся более поздняя строка.
+	 */
+	@Bean
+	@StepScope
+	public JdbcBatchItemWriter<Product> stagingWriter(DataSource dataSource,
+			@Value("#{stepExecution.jobExecution.jobInstance.instanceId}") Long instanceId) {
+		return new JdbcBatchItemWriterBuilder<Product>().namedParametersJdbcTemplate(translatingJdbc(dataSource))
 			.sql("""
-					INSERT INTO products (productId, productSku, productName, productAmount, productData)
-					VALUES (:productId, :productSku, :productName, :productAmount, :productData)
-					ON CONFLICT (productId) DO UPDATE SET
+					INSERT INTO products_staging (jobInstanceId, productId, productSku, productName, productAmount, productData)
+					VALUES (:instance, :productId, :productSku, :productName, :productAmount, :productData)
+					ON CONFLICT (jobInstanceId, productId) DO UPDATE SET
 					    productSku = EXCLUDED.productSku,
 					    productName = EXCLUDED.productName,
 					    productAmount = EXCLUDED.productAmount,
 					    productData = EXCLUDED.productData""")
-			.itemSqlParameterSourceProvider(product -> new MapSqlParameterSource()
+			.itemSqlParameterSourceProvider(product -> new MapSqlParameterSource().addValue("instance", instanceId)
 				.addValue("productId", product.productId())
 				.addValue("productSku", product.productSku())
 				.addValue("productName", product.productName())
 				.addValue("productAmount", product.productAmount())
 				.addValue("productData", product.productData()))
 			.build();
+	}
+
+	/** Load, вторая половина: весь файл — в остатки одной транзакцией. */
+	@Bean
+	@StepScope
+	public ApplyReportTasklet applyReportTasklet(DataSource dataSource, DataSourceTransactionManager transactionManager,
+			ImportProperties props, RunningJobs runningJobs,
+			@Value("#{stepExecution.jobExecution.jobInstance.instanceId}") Long instanceId,
+			@Value("#{jobParameters['warehouse']}") String warehouse,
+			@Value("#{jobParameters['reportDate']}") String reportDate, @Value("#{jobParameters['shift']}") Long shift) {
+		return new ApplyReportTasklet(translatingJdbc(dataSource), transactionManager, instanceId,
+				new ReportName(warehouse, ApplyReportTasklet.date(reportDate), shift.intValue()), props.retryLimit(),
+				props.retryPause(), () -> !runningJobs.isRunning());
 	}
 
 	@Bean
@@ -115,26 +150,28 @@ public class BatchConfiguration {
 	}
 
 	@Bean
-	public Job importProductJob(JobRepository jobRepository, Step step1, JobCompletionNotificationListener listener,
-			RunningJobs runningJobs) {
+	public Job importProductJob(JobRepository jobRepository, Step loadStep, Step applyStep,
+			JobCompletionNotificationListener listener, RunningJobs runningJobs) {
 		return new JobBuilder(JOB_NAME, jobRepository)
-			.validator(new DefaultJobParametersValidator(new String[] { INPUT_FILE, FILE_VERSION }, new String[0]))
+			.validator(new DefaultJobParametersValidator(
+					new String[] { INPUT_FILE, FILE_VERSION, WAREHOUSE, REPORT_DATE, SHIFT }, new String[0]))
 			.listener(runningJobs)
 			.listener(listener)
-			.start(step1)
+			.start(loadStep)
+			.next(applyStep)
 			.build();
 	}
 
 	@Bean
-	public Step step1(JobRepository jobRepository, DataSourceTransactionManager transactionManager,
-			FlatFileItemReader<ReportLine> reader, ProductItemProcessor processor, JdbcBatchItemWriter<Product> writer,
+	public Step loadStep(JobRepository jobRepository, DataSourceTransactionManager transactionManager,
+			FlatFileItemReader<ReportLine> reader, ProductItemProcessor processor, JdbcBatchItemWriter<Product> stagingWriter,
 			RejectedLineRecorder rejectedLineRecorder, RejectedLinesSkipPolicy rejectedLinesSkipPolicy,
 			RetryPauseListener retryPauseListener, ImportProperties props) {
-		return new StepBuilder("step1", jobRepository)
+		return new StepBuilder("loadStep", jobRepository)
 			.<ReportLine, Product>chunk(props.chunkSize(), transactionManager)
 			.reader(reader)
 			.processor(processor)
-			.writer(writer)
+			.writer(stagingWriter)
 			.faultTolerant()
 			// Ошибки данных: строка уходит в products_rejected, загрузка идёт дальше, пока ошибок
 			// в этой версии файла не больше лимита. Ошибка проверки не откатывает чанк.
@@ -151,6 +188,16 @@ public class BatchConfiguration {
 			.listener(retryPauseListener)
 			// Один объект слушает и ошибки чтения, и ошибки обработки: Spring Batch регистрирует его по обоим интерфейсам.
 			.listener((ItemReadListener<ReportLine>) rejectedLineRecorder)
+			.build();
+	}
+
+	/**
+	 * Транзакцию применения ведёт сам шаг (TransactionTemplate в ApplyReportTasklet), чтобы повторять её после отката.
+	 * Поэтому у шага ResourcelessTransactionManager: внешняя транзакция не держит второе соединение из пула.
+	 */
+	@Bean
+	public Step applyStep(JobRepository jobRepository, ApplyReportTasklet applyReportTasklet) {
+		return new StepBuilder("applyStep", jobRepository).tasklet(applyReportTasklet, new ResourcelessTransactionManager())
 			.build();
 	}
 

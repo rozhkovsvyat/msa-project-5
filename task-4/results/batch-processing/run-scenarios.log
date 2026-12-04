@@ -1,40 +1,46 @@
-Прогон 2026-12-03 18:03:25 +0300, Docker Compose version v5.5.1
+Прогон 2026-12-04 16:02:00 +0300, Docker Compose version v5.5.1
  Container msa5-task4-postgresdb-1 Healthy 
 Генерация файлов:
-     4538974  conn-100000.csv
-     4539144  kill-100000.csv
-       84810  parallel-2000-01.csv
-       84797  parallel-2000-02.csv
-       84755  parallel-2000-03.csv
-       84781  parallel-2000-04.csv
-       84793  parallel-2000-05.csv
-       84797  parallel-2000-06.csv
-       84791  parallel-2000-07.csv
-       84781  parallel-2000-08.csv
-       84798  parallel-2000-09.csv
-       84732  parallel-2000-10.csv
-       84736  parallel-2000-11.csv
-       84756  parallel-2000-12.csv
-       84760  parallel-2000-13.csv
-       84844  parallel-2000-14.csv
-       84798  parallel-2000-15.csv
-       84759  parallel-2000-16.csv
-       84765  parallel-2000-17.csv
-       84778  parallel-2000-18.csv
-       84757  parallel-2000-19.csv
-       84772  parallel-2000-20.csv
-     4539094  pause-100000.csv
-       84799  perf-2000.csv
-    18156038  perf-400000.csv
-      847882  race-conn-20000.csv
-      847796  race-stop-20000.csv
-     4538574  stop-100000.csv
-      847749  svc-conn-20000.csv
-       84724  svc-late-2000.csv
-      847805  svc-stop-20000.csv
-      423790  warehouse-10000.csv
+     4538974  wh-conn/2026-12-04_1.csv
+       86780  wh-idem/2026-12-04_1.csv
+       86750  wh-idem/2026-12-04_2.csv
+     4539144  wh-kill/2026-12-04_1.csv
+      423976  wh-limit/2026-12-04_1.csv
+      423946  wh-limit/2026-12-04_2.csv
+      867989  wh-north/2026-12-04_1.csv
+       84810  wh-par-01/2026-12-04_1.csv
+       84797  wh-par-02/2026-12-04_1.csv
+       84755  wh-par-03/2026-12-04_1.csv
+       84781  wh-par-04/2026-12-04_1.csv
+       84793  wh-par-05/2026-12-04_1.csv
+       84797  wh-par-06/2026-12-04_1.csv
+       84791  wh-par-07/2026-12-04_1.csv
+       84781  wh-par-08/2026-12-04_1.csv
+       84798  wh-par-09/2026-12-04_1.csv
+       84732  wh-par-10/2026-12-04_1.csv
+       84736  wh-par-11/2026-12-04_1.csv
+       84756  wh-par-12/2026-12-04_1.csv
+       84760  wh-par-13/2026-12-04_1.csv
+       84844  wh-par-14/2026-12-04_1.csv
+       84798  wh-par-15/2026-12-04_1.csv
+       84759  wh-par-16/2026-12-04_1.csv
+       84765  wh-par-17/2026-12-04_1.csv
+       84778  wh-par-18/2026-12-04_1.csv
+       84757  wh-par-19/2026-12-04_1.csv
+       84772  wh-par-20/2026-12-04_1.csv
+     4539094  wh-pause/2026-12-04_1.csv
+       84799  wh-perf-2000/2026-12-04_1.csv
+    18156038  wh-perf-400k/2026-12-04_1.csv
+      847882  wh-race-conn/2026-12-04_1.csv
+      847796  wh-race-stop/2026-12-04_1.csv
+      867653  wh-south/2026-12-04_1.csv
+     4538574  wh-stop/2026-12-04_1.csv
+      847749  wh-svc-conn/2026-12-04_1.csv
+       84724  wh-svc-late/2026-12-04_1.csv
+      847805  wh-svc-stop/2026-12-04_1.csv
+       86765  wh-ten/2026-12-04_1.csv
 
-== 1. docker compose up: product-data.csv из шаблона → признак лояльности из loyality_data → products
+== 1. docker compose up: wh-01/2026-12-03_1.csv (данные шаблона) → признак лояльности из loyality_data → products
   До первого запуска приложения таблицы создал PostgreSQL по schema-all.sql:
   $ docker compose exec postgresdb psql -c '\dt'
                    List of relations
@@ -43,7 +49,8 @@
      public | loyality_data     | table | postgres
      public | products          | table | postgres
      public | products_rejected | table | postgres
-    (3 rows)
+     public | products_staging  | table | postgres
+    (4 rows)
     
      products_rows 
     ---------------
@@ -60,80 +67,92 @@
     
   $ APP_LOG_LEVEL=DEBUG docker compose up -d app
   $ docker compose logs app   # здесь сокращено до времени, уровня, класса и сообщения, полный лог — logs/s1.log
-    15:04:00.544 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-    15:04:00.840 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл classpath:product-data.csv, запуск 1, экземпляр задания 1
-    15:04:01.147 DEBUG c.e.b.ProductItemProcessor: Строка 1: Product[productId=1, productSku=20001, productName=hammer, productAmount=45, productData=Loyality_off] → Product[productId=1, productSku=20001, productName=hammer, productAmount=45, productData=Loyality_on]
-    15:04:01.158 DEBUG c.e.b.ProductItemProcessor: Строка 2: Product[productId=2, productSku=30001, productName=sink, productAmount=20, productData=Loyality_off] → Product[productId=2, productSku=30001, productName=sink, productAmount=20, productData=Loyality_on]
-    15:04:01.161 DEBUG c.e.b.ProductItemProcessor: Строка 3: артикула 40001 нет в loyality_data, признак из файла Loyality_on
-    15:04:01.165 DEBUG c.e.b.ProductItemProcessor: Строка 4: Product[productId=4, productSku=50001, productName=priming, productAmount=67, productData=Loyality_off] → Product[productId=4, productSku=50001, productName=priming, productAmount=67, productData=Loyality_on]
-    15:04:01.170 DEBUG c.e.b.ProductItemProcessor: Строка 5: Product[productId=5, productSku=60001, productName=clapboard, productAmount=120, productData=Loyality_on] → Product[productId=5, productSku=60001, productName=clapboard, productAmount=120, productData=Loyality_on]
-    15:04:01.262 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 399ms
-    15:04:01.262 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 4, признак изменён у 3, нет в справочнике 1
-    15:04:01.328 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл classpath:product-data.csv, запуск 1, прочитано 5, записано 5, отклонённых строк версии файла 0, коммитов 1, откатов 0, 454 мс
-    15:04:01.339 INFO c.e.b.JobCompletionNotificationListener: Время шага: чтение 80 мс, обработка с поиском лояльности 28 мс, запись 14 мс
-    15:04:01.355 INFO c.example.batchprocessing.ImportService: Итог по файлу classpath:product-data.csv (версия sha256:b90b4ffffcd2): COMPLETED, код выхода 0, HTTP 200 — загружен
+    13:02:20.912 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:02:20.920 INFO c.example.batchprocessing.ImportService: Файл file:/data/wh-01/2026-12-03_1.csv: склад wh-01, 2026-12-03, смена 1, версия sha256:b90b4ffffcd2
+    13:02:21.093 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/wh-01/2026-12-03_1.csv, запуск 1, экземпляр задания 1
+    13:02:21.208 DEBUG c.e.b.ProductItemProcessor: Строка 1: Product[productId=1, productSku=20001, productName=hammer, productAmount=45, productData=Loyality_off] → Product[productId=1, productSku=20001, productName=hammer, productAmount=45, productData=Loyality_on]
+    13:02:21.212 DEBUG c.e.b.ProductItemProcessor: Строка 2: Product[productId=2, productSku=30001, productName=sink, productAmount=20, productData=Loyality_off] → Product[productId=2, productSku=30001, productName=sink, productAmount=20, productData=Loyality_on]
+    13:02:21.213 DEBUG c.e.b.ProductItemProcessor: Строка 3: артикула 40001 нет в loyality_data, признак из файла Loyality_on
+    13:02:21.214 DEBUG c.e.b.ProductItemProcessor: Строка 4: Product[productId=4, productSku=50001, productName=priming, productAmount=67, productData=Loyality_off] → Product[productId=4, productSku=50001, productName=priming, productAmount=67, productData=Loyality_on]
+    13:02:21.215 DEBUG c.e.b.ProductItemProcessor: Строка 5: Product[productId=5, productSku=60001, productName=clapboard, productAmount=120, productData=Loyality_on] → Product[productId=5, productSku=60001, productName=clapboard, productAmount=120, productData=Loyality_on]
+    13:02:21.503 INFO o.s.batch.core.step.AbstractStep: Step: [loadStep] executed in 399ms
+    13:02:21.504 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 4, признак изменён у 3, нет в справочнике 1
+    13:02:21.605 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-01, 2026-12-03, смена 1): строк файла 5, применено 5, не применено — в остатках отчёт новее: 0, 6 мс
+    13:02:21.622 INFO o.s.batch.core.step.AbstractStep: Step: [applyStep] executed in 83ms
+    13:02:21.642 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/wh-01/2026-12-03_1.csv, запуск 1, прочитано 5, в промежуточную таблицу 5, применено к остаткам 5 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 2, откатов 0, 553 мс
+    13:02:21.645 INFO c.e.b.JobCompletionNotificationListener: Время шагов: чтение 12 мс, обработка с поиском лояльности 8 мс, запись в промежуточную таблицу 278 мс, применение к остаткам 6 мс
+    13:02:21.689 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/wh-01/2026-12-03_1.csv (версия sha256:b90b4ffffcd2): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 5, не применено — в остатках отчёт новее: 0)
   OK   код выхода 0
   После загрузки:
-     productid | productsku | productname | productamount | productdata 
-    -----------+------------+-------------+---------------+-------------
-             1 |      20001 | hammer      |            45 | Loyality_on
-             2 |      30001 | sink        |            20 | Loyality_on
-             3 |      40001 | roof_shell  |           256 | Loyality_on
-             4 |      50001 | priming     |            67 | Loyality_on
-             5 |      60001 | clapboard   |           120 | Loyality_on
+     warehouse | productid | productsku | productname | productamount | productdata | reportdate | shift 
+    -----------+-----------+------------+-------------+---------------+-------------+------------+-------
+     wh-01     |         1 |      20001 | hammer      |            45 | Loyality_on | 2026-12-03 |     1
+     wh-01     |         2 |      30001 | sink        |            20 | Loyality_on | 2026-12-03 |     1
+     wh-01     |         3 |      40001 | roof_shell  |           256 | Loyality_on | 2026-12-03 |     1
+     wh-01     |         4 |      50001 | priming     |            67 | Loyality_on | 2026-12-03 |     1
+     wh-01     |         5 |      60001 | clapboard   |           120 | Loyality_on | 2026-12-03 |     1
     (5 rows)
     
   OK   в products 5 строк
+  OK   склад wh-01, дата 2026-12-03 и смена 1 взяты из пути файла
   OK   SKU 20001, 30001, 50001: Loyality_off из файла заменён на Loyality_on из справочника
+  OK   промежуточная таблица после применения пуста
   $ docker compose ps -a
     NAME                      IMAGE                STATUS
-    msa5-task4-app-1          batch-processing     Exited (0) 5 seconds ago
-    msa5-task4-postgresdb-1   postgres:16-alpine   Up 37 seconds (healthy)
+    msa5-task4-app-1          batch-processing     Exited (0) 4 seconds ago
+    msa5-task4-postgresdb-1   postgres:16-alpine   Up 21 seconds (healthy)
 
 == 2. Повторный запуск с тем же файлом
-    15:04:21.350 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-    15:04:21.545 WARN c.example.batchprocessing.ImportService: Файл classpath:product-data.csv этой версии уже загружен успешно, повторная загрузка не нужна
-    15:04:21.546 INFO c.example.batchprocessing.ImportService: Итог по файлу classpath:product-data.csv (версия sha256:b90b4ffffcd2): ALREADY_LOADED, код выхода 0, HTTP 200 — эта версия файла уже загружена
+    13:02:32.531 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:02:32.539 INFO c.example.batchprocessing.ImportService: Файл file:/data/wh-01/2026-12-03_1.csv: склад wh-01, 2026-12-03, смена 1, версия sha256:b90b4ffffcd2
+    13:02:32.637 WARN c.example.batchprocessing.ImportService: Файл file:/data/wh-01/2026-12-03_1.csv этой версии уже загружен успешно, повторная загрузка не нужна
+    13:02:32.637 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/wh-01/2026-12-03_1.csv (версия sha256:b90b4ffffcd2): ALREADY_LOADED, код выхода 0, HTTP 200 — эта версия файла уже загружена
   OK   код выхода 0
   OK   в логе: эта версия файла уже загружена
   OK   новых запусков в JobRepository нет
   OK   в products по-прежнему 5 строк
 
-== 3. Отчёт склада за следующий день: те же товары с новыми остатками и новый товар
-    15:04:36.184 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-    15:04:36.477 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/report-2026-12-04.csv, запуск 2, экземпляр задания 2
-    15:04:36.992 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 485ms
-    15:04:36.993 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 4, признак изменён у 3, нет в справочнике 2
-    15:04:37.067 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/report-2026-12-04.csv, запуск 2, прочитано 6, записано 6, отклонённых строк версии файла 0, коммитов 1, откатов 0, 614 мс
-    15:04:37.082 INFO c.e.b.JobCompletionNotificationListener: Время шага: чтение 96 мс, обработка с поиском лояльности 71 мс, запись 70 мс
-    15:04:37.102 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/report-2026-12-04.csv (версия sha256:7b46b30fe20e): COMPLETED, код выхода 0, HTTP 200 — загружен
+== 3. Отчёт склада wh-01 за следующий день: те же товары с новыми остатками и новый товар
+    13:02:40.010 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:02:40.018 INFO c.example.batchprocessing.ImportService: Файл file:/data/wh-01/2026-12-04_1.csv: склад wh-01, 2026-12-04, смена 1, версия sha256:7b46b30fe20e
+    13:02:40.135 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/wh-01/2026-12-04_1.csv, запуск 2, экземпляр задания 2
+    13:02:40.530 INFO o.s.batch.core.step.AbstractStep: Step: [loadStep] executed in 383ms
+    13:02:40.530 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 4, признак изменён у 3, нет в справочнике 2
+    13:02:40.604 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-01, 2026-12-04, смена 1): строк файла 6, применено 6, не применено — в остатках отчёт новее: 0, 41 мс
+    13:02:40.614 INFO o.s.batch.core.step.AbstractStep: Step: [applyStep] executed in 63ms
+    13:02:40.631 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/wh-01/2026-12-04_1.csv, запуск 2, прочитано 6, в промежуточную таблицу 6, применено к остаткам 6 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 2, откатов 0, 501 мс
+    13:02:40.634 INFO c.e.b.JobCompletionNotificationListener: Время шагов: чтение 64 мс, обработка с поиском лояльности 5 мс, запись в промежуточную таблицу 208 мс, применение к остаткам 41 мс
+    13:02:40.643 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/wh-01/2026-12-04_1.csv (версия sha256:7b46b30fe20e): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 6, не применено — в остатках отчёт новее: 0)
   OK   код выхода 0
-     productid | productsku | productname | productamount | productdata  
-    -----------+------------+-------------+---------------+--------------
-             1 |      20001 | hammer      |            30 | Loyality_on
-             2 |      30001 | sink        |            35 | Loyality_on
-             3 |      40001 | roof_shell  |           250 | Loyality_on
-             4 |      50001 | priming     |            60 | Loyality_on
-             5 |      60001 | clapboard   |           118 | Loyality_on
-             6 |      70001 | brick       |           500 | Loyality_off
+     warehouse | productid | productsku | productname | productamount | productdata  | reportdate | shift 
+    -----------+-----------+------------+-------------+---------------+--------------+------------+-------
+     wh-01     |         1 |      20001 | hammer      |            30 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         2 |      30001 | sink        |            35 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         3 |      40001 | roof_shell  |           250 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         4 |      50001 | priming     |            60 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         5 |      60001 | clapboard   |           118 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         6 |      70001 | brick       |           500 | Loyality_off | 2026-12-04 |     1
     (6 rows)
     
-  OK   остаток hammer обновлён: 45 → 30, upsert без ошибки ключа
+  OK   остаток hammer обновлён: 45 → 30, отчёт 2026-12-04 новее отчёта 2026-12-03
   OK   добавлен brick, в products 6 строк
 
-== 4. Отчёт с ошибками: 4 верные строки и 5 ошибочных при лимите 10
-    15:04:54.307 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-    15:04:54.608 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/report-with-errors.csv, запуск 3, экземпляр задания 3
-    15:04:54.889 WARN c.e.b.RejectedLineRecorder: Отклонена строка 5 файла file:/data/report-with-errors.csv: ошибка формата: For input string: "12a" | 15,80005,tile,12a,Loyality_off
-    15:04:54.912 WARN c.e.b.RejectedLineRecorder: Отклонена строка 6 файла file:/data/report-with-errors.csv: ошибка формата: Incorrect number of tokens found in record: expected 5 actual 3 | 16,80006,cement
-    15:04:54.998 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7 файла file:/data/report-with-errors.csv: productAmount не может быть отрицательным: -5 | 17,80007,sand,-5,Loyality_on
-    15:04:55.065 WARN c.e.b.RejectedLineRecorder: Отклонена строка 8 файла file:/data/report-with-errors.csv: productName длиннее 20 символов: very_long_product_name_x | 18,80008,very_long_product_name_x,10,Loyality_on
-    15:04:55.073 WARN c.e.b.RejectedLineRecorder: Отклонена строка 9 файла file:/data/report-with-errors.csv: productData должен быть Loyality_on или Loyality_off: yes | 19,80009,gravel,10,yes
-    15:04:55.108 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 427ms
-    15:04:55.109 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 4
-    15:04:55.183 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/report-with-errors.csv, запуск 3, прочитано 7, записано 4, отклонённых строк версии файла 5, коммитов 1, откатов 0, 584 мс
-    15:04:55.190 INFO c.e.b.JobCompletionNotificationListener: Время шага: чтение 158 мс, обработка с поиском лояльности 92 мс, запись 9 мс
-    15:04:55.203 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/report-with-errors.csv (версия sha256:20506f369d05): COMPLETED, код выхода 0, HTTP 200 — загружен
+== 4. Отчёт склада wh-02 с ошибками: 4 верные строки и 5 ошибочных при лимите 10
+    13:02:48.599 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:02:48.607 INFO c.example.batchprocessing.ImportService: Файл file:/data/wh-02/2026-12-04_1.csv: склад wh-02, 2026-12-04, смена 1, версия sha256:20506f369d05
+    13:02:48.778 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/wh-02/2026-12-04_1.csv, запуск 3, экземпляр задания 3
+    13:02:48.892 WARN c.e.b.RejectedLineRecorder: Отклонена строка 5 файла file:/data/wh-02/2026-12-04_1.csv: ошибка формата: For input string: "12a" | 15,80005,tile,12a,Loyality_off
+    13:02:48.903 WARN c.e.b.RejectedLineRecorder: Отклонена строка 6 файла file:/data/wh-02/2026-12-04_1.csv: ошибка формата: Incorrect number of tokens found in record: expected 5 actual 3 | 16,80006,cement
+    13:02:48.924 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7 файла file:/data/wh-02/2026-12-04_1.csv: productAmount не может быть отрицательным: -5 | 17,80007,sand,-5,Loyality_on
+    13:02:48.976 WARN c.e.b.RejectedLineRecorder: Отклонена строка 8 файла file:/data/wh-02/2026-12-04_1.csv: productName длиннее 20 символов: very_long_product_name_x | 18,80008,very_long_product_name_x,10,Loyality_on
+    13:02:48.981 WARN c.e.b.RejectedLineRecorder: Отклонена строка 9 файла file:/data/wh-02/2026-12-04_1.csv: productData должен быть Loyality_on или Loyality_off: yes | 19,80009,gravel,10,yes
+    13:02:49.186 INFO o.s.batch.core.step.AbstractStep: Step: [loadStep] executed in 395ms
+    13:02:49.187 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 4
+    13:02:49.227 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-02, 2026-12-04, смена 1): строк файла 4, применено 4, не применено — в остатках отчёт новее: 0, 6 мс
+    13:02:49.275 INFO o.s.batch.core.step.AbstractStep: Step: [applyStep] executed in 66ms
+    13:02:49.292 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/wh-02/2026-12-04_1.csv, запуск 3, прочитано 7, в промежуточную таблицу 4, применено к остаткам 4 (в остатках отчёт новее: 0), отклонённых строк версии файла 5, коммитов 2, откатов 0, 570 мс
+    13:02:49.296 INFO c.e.b.JobCompletionNotificationListener: Время шагов: чтение 31 мс, обработка с поиском лояльности 66 мс, запись в промежуточную таблицу 194 мс, применение к остаткам 6 мс
+    13:02:49.305 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/wh-02/2026-12-04_1.csv (версия sha256:20506f369d05): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 4, не применено — в остатках отчёт новее: 0)
   OK   код выхода 0, загрузка COMPLETED
   OK   загружены 4 верные строки
      line |                     rawline                      |                                     reason                                      | run 
@@ -146,388 +165,545 @@
     (5 rows)
     
   OK   5 отклонённых строк с номером и исходным текстом
-     run | instance |    version     |  status   | read | written | skipped | commits | rollbacks | ms  
-    -----+----------+----------------+-----------+------+---------+---------+---------+-----------+-----
-       3 |        3 | sha256:20506f3 | COMPLETED |    7 |       4 |       5 |       1 |         0 | 584
-    (1 row)
+     run | instance |    version     |  status   |   step    | step_status | read | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+------+---------+---------+---------+-----------+---------
+       3 |        3 | sha256:20506f3 | COMPLETED | loadStep  | COMPLETED   |    7 |       4 |       5 |       1 |         0 |     395
+       3 |        3 | sha256:20506f3 | COMPLETED | applyStep | COMPLETED   |    0 |       4 |       0 |       1 |         0 |      66
+    (2 rows)
     
   OK   ошибки проверки не откатывают чанк: откатов 0
 
-== 5. Ошибок больше лимита: файл 10 000 строк, в строках 7001–7012 остаток не число. Затем исправленный файл по тому же пути
-    15:05:13.522 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-    15:05:13.806 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/warehouse-10000.csv, запуск 4, экземпляр задания 4
-    15:05:21.612 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7001 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107001,607001,item_107001,n/a,Loyality_off
-    15:05:21.637 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7002 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107002,607002,item_107002,n/a,Loyality_off
-    15:05:21.648 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7003 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107003,607003,item_107003,n/a,Loyality_off
-    15:05:21.697 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7004 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107004,607004,item_107004,n/a,Loyality_on
-    15:05:21.708 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7005 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107005,607005,item_107005,n/a,Loyality_off
-    15:05:21.715 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7006 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107006,607006,item_107006,n/a,Loyality_on
-    15:05:21.723 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7007 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107007,607007,item_107007,n/a,Loyality_on
-    15:05:21.730 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7008 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107008,607008,item_107008,n/a,Loyality_off
-    15:05:21.739 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7009 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107009,607009,item_107009,n/a,Loyality_on
-    15:05:21.750 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7010 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107010,607010,item_107010,n/a,Loyality_off
-    15:05:21.801 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7011 файла file:/data/generated/warehouse-10000.csv: ошибка формата: For input string: "n/a" | 107011,607011,item_107011,n/a,Loyality_on
-    15:05:21.817 ERROR o.s.batch.core.step.AbstractStep: Encountered an error executing step step1 in job importProductJob
-    15:05:21.824 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 7s996ms
-    15:05:21.825 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 7000
-    15:05:21.850 INFO c.e.b.JobCompletionNotificationListener: Загрузка FAILED: файл file:/data/generated/warehouse-10000.csv, запуск 4, прочитано 7000, записано 7000, отклонённых строк версии файла 11, коммитов 14, откатов 1, 8097 мс
-    15:05:21.851 ERROR c.e.b.JobCompletionNotificationListener: Причина остановки: SkipLimitExceededException: Skip limit of '10' exceeded ← NumberFormatException: For input string: "n/a"
-    15:05:21.894 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/warehouse-10000.csv (версия sha256:0da5184e36bf): DATA_ERROR, код выхода 1, HTTP 200 — ошибок в данных больше лимита, нужен исправленный файл
+== 5. Ошибок больше лимита: склад wh-limit, смена 2 — 10 000 строк, в строках 7001–7012 остаток не число.
+   Остатки по смене 1 не меняются. Затем исправленный файл смены 2 по тому же пути
+    13:03:03.532 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-limit/2026-12-04_1.csv (версия sha256:d55f87c10ae5): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 10000, не применено — в остатках отчёт новее: 0)
+  OK   смена 1 загружена, код выхода 0: 10 000 строк склада wh-limit
+  Сумма остатков склада wh-limit по смене 1: 4982473. Отчёт смены 2 с ошибками:
+    13:03:11.418 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:03:11.488 INFO c.example.batchprocessing.ImportService: Файл file:/data/generated/wh-limit/2026-12-04_2.csv: склад wh-limit, 2026-12-04, смена 2, версия sha256:48fea193ff03
+    13:03:11.599 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/wh-limit/2026-12-04_2.csv, запуск 5, экземпляр задания 5
+    13:03:15.054 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7001 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107001,607001,item_107001,n/a,Loyality_on
+    13:03:15.066 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7002 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107002,607002,item_107002,n/a,Loyality_off
+    13:03:15.071 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7003 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107003,607003,item_107003,n/a,Loyality_off
+    13:03:15.076 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7004 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107004,607004,item_107004,n/a,Loyality_off
+    13:03:15.081 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7005 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107005,607005,item_107005,n/a,Loyality_on
+    13:03:15.086 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7006 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107006,607006,item_107006,n/a,Loyality_on
+    13:03:15.093 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7007 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107007,607007,item_107007,n/a,Loyality_on
+    13:03:15.097 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7008 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107008,607008,item_107008,n/a,Loyality_on
+    13:03:15.102 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7009 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107009,607009,item_107009,n/a,Loyality_off
+    13:03:15.107 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7010 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107010,607010,item_107010,n/a,Loyality_on
+    13:03:15.112 WARN c.e.b.RejectedLineRecorder: Отклонена строка 7011 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107011,607011,item_107011,n/a,Loyality_on
+    13:03:15.119 ERROR o.s.batch.core.step.AbstractStep: Encountered an error executing step loadStep in job importProductJob
+    13:03:15.188 INFO o.s.batch.core.step.AbstractStep: Step: [loadStep] executed in 3s577ms
+    13:03:15.188 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 7000
+    13:03:15.204 INFO c.e.b.JobCompletionNotificationListener: Загрузка FAILED: файл file:/data/generated/wh-limit/2026-12-04_2.csv, запуск 5, прочитано 7000, в промежуточную таблицу 7000, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 11, коммитов 14, откатов 1, 3611 мс
+    13:03:15.204 ERROR c.e.b.JobCompletionNotificationListener: Причина остановки: SkipLimitExceededException: Skip limit of '10' exceeded ← NumberFormatException: For input string: "n/a"
+    13:03:15.212 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-limit/2026-12-04_2.csv (версия sha256:48fea193ff03): DATA_ERROR, код выхода 1, HTTP 200 — ошибок в данных больше лимита, остатки не изменены, нужен исправленный файл
   OK   загрузка остановлена, код выхода 1: ошибка данных
-  OK   до остановки зафиксированы 14 чанков по 500: 7 000 строк
+  OK   остатки не изменились: 10 000 строк смены 1, сумма 4982473
+  OK   до остановки в промежуточную таблицу зафиксированы 14 чанков по 500: 7 000 строк
+  OK   шаг применения не запускался
      line |                  rawline                   |                 reason                  | run 
     ------+--------------------------------------------+-----------------------------------------+-----
-     7001 | 107001,607001,item_107001,n/a,Loyality_off | ошибка формата: For input string: "n/a" |   4
-     7002 | 107002,607002,item_107002,n/a,Loyality_off | ошибка формата: For input string: "n/a" |   4
-     7003 | 107003,607003,item_107003,n/a,Loyality_off | ошибка формата: For input string: "n/a" |   4
-     7004 | 107004,607004,item_107004,n/a,Loyality_on  | ошибка формата: For input string: "n/a" |   4
-     7005 | 107005,607005,item_107005,n/a,Loyality_off | ошибка формата: For input string: "n/a" |   4
-     7006 | 107006,607006,item_107006,n/a,Loyality_on  | ошибка формата: For input string: "n/a" |   4
-     7007 | 107007,607007,item_107007,n/a,Loyality_on  | ошибка формата: For input string: "n/a" |   4
-     7008 | 107008,607008,item_107008,n/a,Loyality_off | ошибка формата: For input string: "n/a" |   4
-     7009 | 107009,607009,item_107009,n/a,Loyality_on  | ошибка формата: For input string: "n/a" |   4
-     7010 | 107010,607010,item_107010,n/a,Loyality_off | ошибка формата: For input string: "n/a" |   4
-     7011 | 107011,607011,item_107011,n/a,Loyality_on  | ошибка формата: For input string: "n/a" |   4
+     7001 | 107001,607001,item_107001,n/a,Loyality_on  | ошибка формата: For input string: "n/a" |   5
+     7002 | 107002,607002,item_107002,n/a,Loyality_off | ошибка формата: For input string: "n/a" |   5
+     7003 | 107003,607003,item_107003,n/a,Loyality_off | ошибка формата: For input string: "n/a" |   5
+     7004 | 107004,607004,item_107004,n/a,Loyality_off | ошибка формата: For input string: "n/a" |   5
+     7005 | 107005,607005,item_107005,n/a,Loyality_on  | ошибка формата: For input string: "n/a" |   5
+     7006 | 107006,607006,item_107006,n/a,Loyality_on  | ошибка формата: For input string: "n/a" |   5
+     7007 | 107007,607007,item_107007,n/a,Loyality_on  | ошибка формата: For input string: "n/a" |   5
+     7008 | 107008,607008,item_107008,n/a,Loyality_on  | ошибка формата: For input string: "n/a" |   5
+     7009 | 107009,607009,item_107009,n/a,Loyality_off | ошибка формата: For input string: "n/a" |   5
+     7010 | 107010,607010,item_107010,n/a,Loyality_on  | ошибка формата: For input string: "n/a" |   5
+     7011 | 107011,607011,item_107011,n/a,Loyality_on  | ошибка формата: For input string: "n/a" |   5
     (11 rows)
     
   OK   в products_rejected строки 7001–7011, хотя чанк с ними откатился
   Склад исправил файл и загрузил его под тем же именем:
-  исправлен data/generated/warehouse-10000.csv
-    15:05:37.837 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-    15:05:38.408 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/warehouse-10000.csv, запуск 5, экземпляр задания 5
-    15:05:46.180 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 7s750ms
-    15:05:46.180 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 10000
-    15:05:46.232 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/warehouse-10000.csv, запуск 5, прочитано 10000, записано 10000, отклонённых строк версии файла 0, коммитов 21, откатов 0, 7835 мс
-    15:05:46.243 INFO c.e.b.JobCompletionNotificationListener: Время шага: чтение 894 мс, обработка с поиском лояльности 5161 мс, запись 870 мс
-    15:05:46.259 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/warehouse-10000.csv (версия sha256:4f1c1b5c414d): COMPLETED, код выхода 0, HTTP 200 — загружен
+  исправлен data/generated/wh-limit/2026-12-04_2.csv
+    13:03:24.738 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:03:24.752 INFO c.example.batchprocessing.ImportService: Файл file:/data/generated/wh-limit/2026-12-04_2.csv: склад wh-limit, 2026-12-04, смена 2, версия sha256:cac5d4b50aab
+    13:03:24.868 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/wh-limit/2026-12-04_2.csv, запуск 6, экземпляр задания 6
+    13:03:29.185 INFO o.s.batch.core.step.AbstractStep: Step: [loadStep] executed in 4s257ms
+    13:03:29.185 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 10000
+    13:03:29.471 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-limit, 2026-12-04, смена 2): строк файла 10000, применено 10000, не применено — в остатках отчёт новее: 0, 256 мс
+    13:03:29.480 INFO o.s.batch.core.step.AbstractStep: Step: [applyStep] executed in 275ms
+    13:03:29.496 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/wh-limit/2026-12-04_2.csv, запуск 6, прочитано 10000, в промежуточную таблицу 10000, применено к остаткам 10000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 22, откатов 0, 4633 мс
+    13:03:29.533 INFO c.e.b.JobCompletionNotificationListener: Время шагов: чтение 478 мс, обработка с поиском лояльности 2723 мс, запись в промежуточную таблицу 593 мс, применение к остаткам 256 мс
+    13:03:29.541 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-limit/2026-12-04_2.csv (версия sha256:cac5d4b50aab): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 10000, не применено — в остатках отчёт новее: 0)
   OK   исправленный файл загружен, код выхода 0
   OK   это новая версия файла и новый экземпляр задания
   OK   новая версия прочитана с первой строки: прочитано 10 000
-  OK   в products все 10 000 строк файла
-     run | instance |    version     |  status   | read  | written | skipped | commits | rollbacks |  ms  
-    -----+----------+----------------+-----------+-------+---------+---------+---------+-----------+------
-       4 |        4 | sha256:0da5184 | FAILED    |  7000 |    7000 |      10 |      14 |         1 | 8097
-       5 |        5 | sha256:4f1c1b5 | COMPLETED | 10000 |   10000 |       0 |      21 |         0 | 7836
-    (2 rows)
+  OK   та же дата и смена: остатки обновлены всеми 10 000 строками смены 2, сумма как в файле
+     run | instance |    version     |  status   |   step    | step_status | read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+-------+---------+---------+---------+-----------+---------
+       5 |        5 | sha256:48fea19 | FAILED    | loadStep  | FAILED      |  7000 |    7000 |      10 |      14 |         1 |    3578
+       6 |        6 | sha256:cac5d4b | COMPLETED | loadStep  | COMPLETED   | 10000 |   10000 |       0 |      21 |         0 |    4258
+       6 |        6 | sha256:cac5d4b | COMPLETED | applyStep | COMPLETED   |     0 |   10000 |       0 |       1 |         0 |     276
+    (3 rows)
     
+  Строки остановленной версии остались в промежуточной таблице: 7000
 
-== 6. Временная ошибка БД: другая транзакция держит строку hammer, загрузка ждёт и повторяет чанк
+== 6. Временная ошибка БД: другая транзакция держит строку hammer склада wh-01, применение отчёта ждёт и повторяется
   Первая попытка упала по lock_timeout, транзакция с блокировкой отменена (сеансов: 1). Лог загрузки:
-    15:06:05.938 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-    15:06:06.244 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/report-2026-12-05.csv, запуск 6, экземпляр задания 6
-    15:06:08.628 WARN c.e.b.RetryLoggingListener: Временная ошибка БД, попытка 1: PSQLException: ERROR: canceling statement due to lock timeout
-    15:06:08.632 INFO c.e.batchprocessing.RetryPauseListener: Чанк откатан, блокировки сняты. Пауза 1000 мс перед повтором
-    15:06:10.328 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 4s16ms
-    15:06:10.328 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 1, признак изменён у 1, нет в справочнике 1
-    15:06:10.358 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/report-2026-12-05.csv, запуск 6, прочитано 2, записано 2, отклонённых строк версии файла 0, коммитов 1, откатов 1, 4122 мс
-    15:06:10.369 INFO c.e.b.JobCompletionNotificationListener: Время шага: чтение 82 мс, обработка с поиском лояльности 8 мс, запись 2760 мс
-    15:06:10.387 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/report-2026-12-05.csv (версия sha256:38240af09329): COMPLETED, код выхода 0, HTTP 200 — загружен
+    13:03:41.240 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:03:41.251 INFO c.example.batchprocessing.ImportService: Файл file:/data/wh-01/2026-12-05_1.csv: склад wh-01, 2026-12-05, смена 1, версия sha256:38240af09329
+    13:03:41.385 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/wh-01/2026-12-05_1.csv, запуск 7, экземпляр задания 7
+    13:03:41.868 INFO o.s.batch.core.step.AbstractStep: Step: [loadStep] executed in 420ms
+    13:03:41.869 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 1, признак изменён у 1, нет в справочнике 1
+    13:03:43.946 WARN c.e.batchprocessing.ApplyReportTasklet: Временная ошибка БД при применении отчёта, попытка 1 из 3: PSQLException: ERROR: canceling statement due to lock timeout. Транзакция откатана, пауза 1000 мс
+    13:03:45.370 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-01, 2026-12-05, смена 1): строк файла 2, применено 2, не применено — в остатках отчёт новее: 0, 422 мс
+    13:03:45.382 INFO o.s.batch.core.step.AbstractStep: Step: [applyStep] executed in 3s490ms
+    13:03:45.402 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/wh-01/2026-12-05_1.csv, запуск 7, прочитано 2, в промежуточную таблицу 2, применено к остаткам 2 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 2, откатов 0, 4022 мс
+    13:03:45.406 INFO c.e.b.JobCompletionNotificationListener: Время шагов: чтение 13 мс, обработка с поиском лояльности 4 мс, запись в промежуточную таблицу 284 мс, применение к остаткам 422 мс
+    13:03:45.415 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/wh-01/2026-12-05_1.csv (версия sha256:38240af09329): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 2, не применено — в остатках отчёт новее: 0)
   OK   код выхода 0
-  OK   в логе временная ошибка, затем пауза после отката
+  OK   в логе временная ошибка при применении, затем откат, пауза и применение
   OK   после повтора остаток hammer = 28
-     run | instance |    version     |  status   | read | written | skipped | commits | rollbacks |  ms  
-    -----+----------+----------------+-----------+------+---------+---------+---------+-----------+------
-       6 |        6 | sha256:38240af | COMPLETED |    2 |       2 |       0 |       1 |         1 | 4123
-    (1 row)
+     run | instance |    version     |  status   |   step    | step_status | read | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+------+---------+---------+---------+-----------+---------
+       7 |        7 | sha256:38240af | COMPLETED | loadStep  | COMPLETED   |    2 |       2 |       0 |       1 |         0 |     421
+       7 |        7 | sha256:38240af | COMPLETED | applyStep | COMPLETED   |    0 |       2 |       0 |       1 |         0 |    3490
+    (2 rows)
     
 
 == 7. Жёсткое прерывание: docker kill посреди файла на 100 000 строк, затем повторные запуски
-  docker kill (SIGKILL) после 32500 зафиксированных строк. Запуск остался в JobRepository:
-     run | instance |    version     | status  | read  | written | skipped | commits | rollbacks | ms 
-    -----+----------+----------------+---------+-------+---------+---------+---------+-----------+----
-       7 |        7 | sha256:4eeb20d | STARTED | 32500 |   32500 |       0 |      65 |         0 |   
+  docker kill (SIGKILL) после 31500 строк, зафиксированных в промежуточной таблице. Запуск остался в JobRepository:
+     run | instance |    version     | status  |   step   | step_status | read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+---------+----------+-------------+-------+---------+---------+---------+-----------+---------
+       8 |        8 | sha256:4eeb20d | STARTED | loadStep | STARTED     | 31500 |   31500 |       0 |      63 |         0 |        
     (1 row)
     
+  OK   остатки не тронуты: в products 0 строк файла
   Сразу повторный запуск:
-    15:07:00.612 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-    15:07:00.886 WARN c.example.batchprocessing.ImportService: Файл file:/data/generated/kill-100000.csv загружает запуск 7: последняя фиксация 16 с назад, порог прерванного запуска 60 с
-    15:07:00.887 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/kill-100000.csv (версия sha256:4eeb20d324af): IN_PROGRESS, код выхода 2, HTTP 409 — эту версию файла загружает другой запуск, повторить позже
+    13:04:12.786 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:04:12.871 INFO c.example.batchprocessing.ImportService: Файл file:/data/generated/wh-kill/2026-12-04_1.csv: склад wh-kill, 2026-12-04, смена 1, версия sha256:4eeb20d324af
+    13:04:12.901 WARN c.example.batchprocessing.ImportService: Файл file:/data/generated/wh-kill/2026-12-04_1.csv загружает запуск 8: последняя фиксация 8 с назад, порог прерванного запуска 60 с
+    13:04:12.902 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-kill/2026-12-04_1.csv (версия sha256:4eeb20d324af): IN_PROGRESS, код выхода 2, HTTP 409 — эту версию файла загружает другой запуск, повторить позже
   OK   код выхода 2: запуск ещё считается живым, загрузку не трогаем
   Ждём порог прерванного запуска: 60 с без фиксаций
-    15:08:01.817 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-    15:08:02.046 WARN c.example.batchprocessing.ImportService: Запуск 7 файла file:/data/generated/kill-100000.csv прерван: статус STARTED, фиксаций нет 77 с при пороге 60 с. Помечаю FAILED и продолжаю с последнего коммита
-    15:08:02.317 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/kill-100000.csv, запуск 8, экземпляр задания 7
-    15:08:32.634 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 30s233ms
-    15:08:32.634 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 67500
-    15:08:32.662 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/kill-100000.csv, запуск 8, прочитано 67500, записано 67500, отклонённых строк версии файла 0, коммитов 136, откатов 0, 30349 мс
-    15:08:32.672 INFO c.e.b.JobCompletionNotificationListener: Время шага: чтение 1617 мс, обработка с поиском лояльности 21819 мс, запись 4182 мс
-    15:08:32.685 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/kill-100000.csv (версия sha256:4eeb20d324af): COMPLETED, код выхода 0, HTTP 200 — загружен
+    13:05:15.509 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:05:15.610 INFO c.example.batchprocessing.ImportService: Файл file:/data/generated/wh-kill/2026-12-04_1.csv: склад wh-kill, 2026-12-04, смена 1, версия sha256:4eeb20d324af
+    13:05:15.677 WARN c.example.batchprocessing.ImportService: Запуск 8 файла file:/data/generated/wh-kill/2026-12-04_1.csv прерван: статус STARTED, фиксаций нет 71 с при пороге 60 с. Помечаю FAILED и продолжаю с последнего коммита
+    13:05:15.782 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/wh-kill/2026-12-04_1.csv, запуск 9, экземпляр задания 8
+    13:05:33.269 INFO o.s.batch.core.step.AbstractStep: Step: [loadStep] executed in 17s471ms
+    13:05:33.269 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 68500
+    13:05:36.258 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-kill, 2026-12-04, смена 1): строк файла 100000, применено 100000, не применено — в остатках отчёт новее: 0, 2957 мс
+    13:05:36.273 INFO o.s.batch.core.step.AbstractStep: Step: [applyStep] executed in 2s985ms
+    13:05:36.294 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/wh-kill/2026-12-04_1.csv, запуск 9, прочитано 68500, в промежуточную таблицу 68500, применено к остаткам 100000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 139, откатов 0, 20513 мс
+    13:05:36.302 INFO c.e.b.JobCompletionNotificationListener: Время шагов: чтение 810 мс, обработка с поиском лояльности 12194 мс, запись в промежуточную таблицу 2571 мс, применение к остаткам 2957 мс
+    13:05:36.312 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-kill/2026-12-04_1.csv (версия sha256:4eeb20d324af): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 100000, не применено — в остатках отчёт новее: 0)
   OK   код выхода 0: прерванный запуск помечен FAILED, загрузка продолжена
-  OK   продолжение с последнего коммита: прочитано 100 000 − 32500
-  OK   в products все 100 000 строк файла
-     run | instance |    version     |  status   | read  | written | skipped | commits | rollbacks |  ms   
-    -----+----------+----------------+-----------+-------+---------+---------+---------+-----------+-------
-       7 |        7 | sha256:4eeb20d | FAILED    | 32500 |   32500 |       0 |      65 |         0 | 95379
-       8 |        7 | sha256:4eeb20d | COMPLETED | 67500 |   67500 |       0 |     136 |         0 | 30350
-    (2 rows)
+  OK   продолжение с последнего коммита: прочитано 100 000 − 31500
+  OK   в products все 100 000 строк файла, промежуточная таблица пуста
+     run | instance |    version     |  status   |   step    | step_status | read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+-------+---------+---------+---------+-----------+---------
+       8 |        8 | sha256:4eeb20d | FAILED    | loadStep  | FAILED      | 31500 |   31500 |       0 |      63 |         0 |   81915
+       9 |        8 | sha256:4eeb20d | COMPLETED | loadStep  | COMPLETED   | 68500 |   68500 |       0 |     138 |         0 |   17472
+       9 |        8 | sha256:4eeb20d | COMPLETED | applyStep | COMPLETED   |     0 |  100000 |       0 |       1 |         0 |    2985
+    (3 rows)
     
 
 == 8. Остановка контейнера: docker stop (SIGTERM) посреди файла на 100 000 строк
-    15:09:09.475 WARN c.example.batchprocessing.RunningJobs: Остановка приложения: загрузок в работе 1, новые не принимаю, идущие останавливаю на границе чанка
-    15:09:09.832 INFO c.e.b.JobCompletionNotificationListener: Загрузка STOPPED: файл file:/data/generated/stop-100000.csv, запуск 9, прочитано 33000, записано 33000, отклонённых строк версии файла 0, коммитов 66, откатов 0, 20418 мс
-    15:09:09.893 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/stop-100000.csv (версия sha256:2f18bf9361b0): STOPPED, код выхода 3, HTTP 503 — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
-    15:09:09.922 WARN c.example.batchprocessing.RunningJobs: Загрузки остановлены, продолжение — с последнего коммита
+    13:05:54.879 WARN c.example.batchprocessing.RunningJobs: Остановка приложения: загрузок в работе 1, новые не принимаю, идущие останавливаю на границе чанка или между попытками применения отчёта
+    13:05:55.119 INFO c.e.b.JobCompletionNotificationListener: Загрузка STOPPED: файл file:/data/generated/wh-stop/2026-12-04_1.csv, запуск 10, прочитано 32500, в промежуточную таблицу 32500, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 65, откатов 0, 9687 мс
+    13:05:55.129 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-stop/2026-12-04_1.csv (версия sha256:2f18bf9361b0): STOPPED, код выхода 3, HTTP 503 — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
+    13:05:55.135 WARN c.example.batchprocessing.RunningJobs: Загрузки остановлены, продолжение — с последнего коммита
   OK   загрузка остановилась на границе чанка со статусом STOPPED
-  Код выхода контейнера 143 (SIGTERM), зафиксировано 33000 строк. Повторный запуск:
-    15:09:25.170 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-    15:09:25.480 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/stop-100000.csv, запуск 10, экземпляр задания 8
-    15:09:54.915 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 29s405ms
-    15:09:54.916 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 67000
-    15:09:54.944 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/stop-100000.csv, запуск 10, прочитано 67000, записано 67000, отклонённых строк версии файла 0, коммитов 135, откатов 0, 29475 мс
-    15:09:54.956 INFO c.e.b.JobCompletionNotificationListener: Время шага: чтение 1573 мс, обработка с поиском лояльности 21091 мс, запись 4108 мс
-    15:09:54.969 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/stop-100000.csv (версия sha256:2f18bf9361b0): COMPLETED, код выхода 0, HTTP 200 — загружен
+  OK   остатки не тронуты: в products 0 строк файла
+  Код выхода контейнера 143 (SIGTERM), в промежуточной таблице 32500 строк. Повторный запуск:
+    13:06:03.952 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:06:04.049 INFO c.example.batchprocessing.ImportService: Файл file:/data/generated/wh-stop/2026-12-04_1.csv: склад wh-stop, 2026-12-04, смена 1, версия sha256:2f18bf9361b0
+    13:06:04.168 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/wh-stop/2026-12-04_1.csv, запуск 11, экземпляр задания 9
+    13:06:21.258 INFO o.s.batch.core.step.AbstractStep: Step: [loadStep] executed in 17s30ms
+    13:06:21.258 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 67500
+    13:06:24.170 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-stop, 2026-12-04, смена 1): строк файла 100000, применено 100000, не применено — в остатках отчёт новее: 0, 2878 мс
+    13:06:24.181 INFO o.s.batch.core.step.AbstractStep: Step: [applyStep] executed in 2s901ms
+    13:06:24.199 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/wh-stop/2026-12-04_1.csv, запуск 11, прочитано 67500, в промежуточную таблицу 67500, применено к остаткам 100000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 137, откатов 0, 20036 мс
+    13:06:24.203 INFO c.e.b.JobCompletionNotificationListener: Время шагов: чтение 856 мс, обработка с поиском лояльности 12023 мс, запись в промежуточную таблицу 2458 мс, применение к остаткам 2878 мс
+    13:06:24.212 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-stop/2026-12-04_1.csv (версия sha256:2f18bf9361b0): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 100000, не применено — в остатках отчёт новее: 0)
   OK   код выхода 0, без ожидания порога
-  OK   продолжение с последнего коммита: прочитано 100 000 − 33000
+  OK   продолжение с последнего коммита: прочитано 100 000 − 32500
   OK   в products все 100 000 строк файла
-     run | instance |    version     |  status   | read  | written | skipped | commits | rollbacks |  ms   
-    -----+----------+----------------+-----------+-------+---------+---------+---------+-----------+-------
-       9 |        8 | sha256:2f18bf9 | STOPPED   | 33000 |   33000 |       0 |      66 |         0 | 20418
-      10 |        8 | sha256:2f18bf9 | COMPLETED | 67000 |   67000 |       0 |     135 |         0 | 29475
-    (2 rows)
+     run | instance |    version     |  status   |   step    | step_status | read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+-------+---------+---------+---------+-----------+---------
+      10 |        9 | sha256:2f18bf9 | STOPPED   | loadStep  | STOPPED     | 32500 |   32500 |       0 |      65 |         0 |    9647
+      11 |        9 | sha256:2f18bf9 | COMPLETED | loadStep  | COMPLETED   | 67500 |   67500 |       0 |     136 |         0 |   17031
+      11 |        9 | sha256:2f18bf9 | COMPLETED | applyStep | COMPLETED   |     0 |  100000 |       0 |       1 |         0 |    2901
+    (3 rows)
     
 
 == 9. Обрыв соединения с БД: pg_terminate_backend для всех соединений загрузки посреди файла
-    15:10:30.681 ERROR o.s.batch.core.step.AbstractStep: Encountered an error executing step step1 in job importProductJob
-    15:10:30.770 INFO c.e.b.JobCompletionNotificationListener: Загрузка UNKNOWN: файл file:/data/generated/conn-100000.csv, запуск 11, прочитано 34500, записано 34000, отклонённых строк версии файла 0, коммитов 68, откатов 1, 18648 мс
-    15:10:30.773 ERROR c.e.b.JobCompletionNotificationListener: Причина остановки: TransactionSystemException: JDBC rollback failed ← SQLException: Connection is closed
-    15:10:30.788 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/conn-100000.csv (версия sha256:c349872a65b2): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
+    13:06:43.295 ERROR o.s.batch.core.step.tasklet.TaskletStep: Rolling back with transaction in unknown state
+    13:06:43.298 ERROR o.s.batch.core.step.AbstractStep: Encountered an error executing step loadStep in job importProductJob
+    13:06:43.362 INFO c.e.b.JobCompletionNotificationListener: Загрузка UNKNOWN: файл file:/data/generated/wh-conn/2026-12-04_1.csv, запуск 12, прочитано 35000, в промежуточную таблицу 34500, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 69, откатов 1, 10278 мс
+    13:06:43.363 ERROR c.e.b.JobCompletionNotificationListener: Причина остановки: TransactionSystemException: JDBC rollback failed ← SQLException: Connection is closed
+    13:06:43.372 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-conn/2026-12-04_1.csv (версия sha256:c349872a65b2): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
   OK   соединения закрыты (4), загрузка остановлена, код выхода 3: сбой инфраструктуры
-     run | instance |    version     | status  | read  | written | skipped | commits | rollbacks |  ms   
-    -----+----------+----------------+---------+-------+---------+---------+---------+-----------+-------
-      11 |        9 | sha256:c349872 | UNKNOWN | 34500 |   34000 |       0 |      68 |         1 | 18649
+  OK   остатки не тронуты: в products 0 строк файла
+     run | instance |    version     | status  |   step   | step_status | read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+---------+----------+-------------+-------+---------+---------+---------+-----------+---------
+      12 |       10 | sha256:c349872 | UNKNOWN | loadStep | UNKNOWN     | 35000 |   34500 |       0 |      69 |         1 |   10154
     (1 row)
     
-  Зафиксировано 34000 строк. Повторный запуск:
-    15:10:48.563 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-    15:10:48.862 WARN c.example.batchprocessing.ImportService: Запуск 11 файла file:/data/generated/conn-100000.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
-    15:10:49.224 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/conn-100000.csv, запуск 12, экземпляр задания 9
-    15:11:18.483 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 29s221ms
-    15:11:18.484 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 66000
-    15:11:18.510 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/conn-100000.csv, запуск 12, прочитано 66000, записано 66000, отклонённых строк версии файла 0, коммитов 133, откатов 0, 29337 мс
-    15:11:18.520 INFO c.e.b.JobCompletionNotificationListener: Время шага: чтение 1393 мс, обработка с поиском лояльности 20783 мс, запись 4214 мс
-    15:11:18.537 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/conn-100000.csv (версия sha256:c349872a65b2): COMPLETED, код выхода 0, HTTP 200 — загружен
+  В промежуточной таблице 34500 строк. Повторный запуск:
+    13:06:53.292 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:06:53.381 INFO c.example.batchprocessing.ImportService: Файл file:/data/generated/wh-conn/2026-12-04_1.csv: склад wh-conn, 2026-12-04, смена 1, версия sha256:c349872a65b2
+    13:06:53.406 WARN c.example.batchprocessing.ImportService: Запуск 12 файла file:/data/generated/wh-conn/2026-12-04_1.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
+    13:06:53.504 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/wh-conn/2026-12-04_1.csv, запуск 13, экземпляр задания 10
+    13:07:10.390 INFO o.s.batch.core.step.AbstractStep: Step: [loadStep] executed in 16s873ms
+    13:07:10.391 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 65500
+    13:07:12.902 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-conn, 2026-12-04, смена 1): строк файла 100000, применено 100000, не применено — в остатках отчёт новее: 0, 2478 мс
+    13:07:12.911 INFO o.s.batch.core.step.AbstractStep: Step: [applyStep] executed in 2s497ms
+    13:07:12.926 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/wh-conn/2026-12-04_1.csv, запуск 13, прочитано 65500, в промежуточную таблицу 65500, применено к остаткам 100000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 133, откатов 0, 19424 мс
+    13:07:12.929 INFO c.e.b.JobCompletionNotificationListener: Время шагов: чтение 846 мс, обработка с поиском лояльности 11751 мс, запись в промежуточную таблицу 2417 мс, применение к остаткам 2478 мс
+    13:07:12.937 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-conn/2026-12-04_1.csv (версия sha256:c349872a65b2): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 100000, не применено — в остатках отчёт новее: 0)
   OK   код выхода 0
-  OK   продолжение с последнего коммита: прочитано 100 000 − 34000
+  OK   продолжение с последнего коммита: прочитано 100 000 − 34500
   OK   в products все 100 000 строк файла
-     run | instance |    version     |  status   | read  | written | skipped | commits | rollbacks |  ms   
-    -----+----------+----------------+-----------+-------+---------+---------+---------+-----------+-------
-      11 |        9 | sha256:c349872 | FAILED    | 34500 |   34000 |       0 |      68 |         1 | 18649
-      12 |        9 | sha256:c349872 | COMPLETED | 66000 |   66000 |       0 |     133 |         0 | 29337
-    (2 rows)
+     run | instance |    version     |  status   |   step    | step_status | read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+-------+---------+---------+---------+-----------+---------
+      12 |       10 | sha256:c349872 | FAILED    | loadStep  | FAILED      | 35000 |   34500 |       0 |      69 |         1 |   10154
+      13 |       10 | sha256:c349872 | COMPLETED | loadStep  | COMPLETED   | 65500 |   65500 |       0 |     132 |         0 |   16874
+      13 |       10 | sha256:c349872 | COMPLETED | applyStep | COMPLETED   |     0 |  100000 |       0 |       1 |         0 |    2498
+    (3 rows)
     
 
 == 10. Зависший живой процесс: docker pause дольше 60 с, загрузку перехватывает другой процесс, затем первый оживает
   OK   процесс A поставлен на паузу без незафиксированной записи
-  docker pause процесса A после 23000 зафиксированных строк: процесс жив, транзакция чанка открыта.
+  docker pause процесса A после 23000 строк в промежуточной таблице: процесс жив, транзакция чанка открыта.
   Ждём порог прерванного запуска: 60 с без фиксаций
   Процесс B, например повторная доставка, перехватывает загрузку. Через 10 000 строк его останавливает docker stop:
-    15:13:15.101 WARN c.example.batchprocessing.ImportService: Запуск 13 файла file:/data/generated/pause-100000.csv прерван: статус STARTED, фиксаций нет 80 с при пороге 60 с. Помечаю FAILED и продолжаю с последнего коммита
-    15:13:27.801 INFO c.e.b.JobCompletionNotificationListener: Загрузка STOPPED: файл file:/data/generated/pause-100000.csv, запуск 14, прочитано 12500, записано 12500, отклонённых строк версии файла 0, коммитов 25, откатов 0, 12384 мс
-    15:13:27.826 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/pause-100000.csv (версия sha256:909ffc351794): STOPPED, код выхода 3, HTTP 503 — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
+    13:08:38.548 WARN c.example.batchprocessing.ImportService: Запуск 14 файла file:/data/generated/wh-pause/2026-12-04_1.csv прерван: статус STARTED, фиксаций нет 69 с при пороге 60 с. Помечаю FAILED и продолжаю с последнего коммита
+    13:08:44.256 INFO c.e.b.JobCompletionNotificationListener: Загрузка STOPPED: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 15, прочитано 14000, в промежуточную таблицу 14000, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 28, откатов 0, 5606 мс
+    13:08:44.265 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-pause/2026-12-04_1.csv (версия sha256:909ffc351794): STOPPED, код выхода 3, HTTP 503 — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
   OK   B пометил запуск A как FAILED, продолжил с его последнего коммита и остановлен: STOPPED
   docker unpause: процесс A оживает и пытается зафиксировать свой чанк
-    15:13:36.391 INFO c.e.b.JobCompletionNotificationListener: Загрузка UNKNOWN: файл file:/data/generated/pause-100000.csv, запуск 13, прочитано 23500, записано 23000, отклонённых строк версии файла 0, коммитов 46, откатов 1, 119350 мс
-    15:13:36.425 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/pause-100000.csv (версия sha256:909ffc351794): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
+    13:08:48.878 INFO c.e.b.JobCompletionNotificationListener: Загрузка UNKNOWN: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 14, прочитано 23500, в промежуточную таблицу 23000, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 46, откатов 1, 87089 мс
+    13:08:48.889 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-pause/2026-12-04_1.csv (версия sha256:909ffc351794): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
   OK   в логе A: коммит не прошёл, версия шага уже изменилась (OptimisticLockingFailureException)
   OK   A: код выхода 3, его запуск снова в статусе UNKNOWN, хотя B пометил его FAILED
-  OK   строки чанка A откатились: в products по-прежнему 35500
+  OK   строки чанка A откатились: в промежуточной таблице по-прежнему 37000, в products 0
   Последний запуск — B в статусе STOPPED, более ранний — A в статусе UNKNOWN:
-     run | instance |    version     | status  | read  | written | skipped | commits | rollbacks |   ms   
-    -----+----------+----------------+---------+-------+---------+---------+---------+-----------+--------
-      13 |       10 | sha256:909ffc3 | UNKNOWN | 23000 |   23000 |       0 |      46 |         0 | 119350
-      14 |       10 | sha256:909ffc3 | STOPPED | 12500 |   12500 |       0 |      25 |         0 |  12384
+     run | instance |    version     | status  |   step   | step_status | read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+---------+----------+-------------+-------+---------+---------+---------+-----------+---------
+      14 |       11 | sha256:909ffc3 | UNKNOWN | loadStep | FAILED      | 23000 |   23000 |       0 |      46 |         0 |   76783
+      15 |       11 | sha256:909ffc3 | STOPPED | loadStep | STOPPED     | 14000 |   14000 |       0 |      28 |         0 |    5542
     (2 rows)
     
   Повторная доставка, процесс C:
-    15:14:01.599 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-    15:14:01.807 WARN c.example.batchprocessing.ImportService: Запуск 13 файла file:/data/generated/pause-100000.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
-    15:14:02.017 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/pause-100000.csv, запуск 15, экземпляр задания 10
-    15:14:33.723 INFO o.s.batch.core.step.AbstractStep: Step: [step1] executed in 31s680ms
-    15:14:33.724 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 64500
-    15:14:33.750 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/pause-100000.csv, запуск 15, прочитано 64500, записано 64500, отклонённых строк версии файла 0, коммитов 130, откатов 0, 31738 мс
-    15:14:33.761 INFO c.e.b.JobCompletionNotificationListener: Время шага: чтение 1814 мс, обработка с поиском лояльности 22414 мс, запись 4754 мс
-    15:14:33.774 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/pause-100000.csv (версия sha256:909ffc351794): COMPLETED, код выхода 0, HTTP 200 — загружен
+    13:09:00.205 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:09:00.246 INFO c.example.batchprocessing.ImportService: Файл file:/data/generated/wh-pause/2026-12-04_1.csv: склад wh-pause, 2026-12-04, смена 1, версия sha256:909ffc351794
+    13:09:00.316 WARN c.example.batchprocessing.ImportService: Запуск 14 файла file:/data/generated/wh-pause/2026-12-04_1.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
+    13:09:00.419 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 16, экземпляр задания 11
+    13:09:16.201 INFO o.s.batch.core.step.AbstractStep: Step: [loadStep] executed in 15s769ms
+    13:09:16.202 INFO c.e.b.ProductItemProcessor: Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 63000
+    13:09:18.532 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-pause, 2026-12-04, смена 1): строк файла 100000, применено 100000, не применено — в остатках отчёт новее: 0, 2300 мс
+    13:09:18.541 INFO o.s.batch.core.step.AbstractStep: Step: [applyStep] executed in 2s320ms
+    13:09:18.558 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 16, прочитано 63000, в промежуточную таблицу 63000, применено к остаткам 100000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 128, откатов 0, 18140 мс
+    13:09:18.562 INFO c.e.b.JobCompletionNotificationListener: Время шагов: чтение 698 мс, обработка с поиском лояльности 11170 мс, запись в промежуточную таблицу 2321 мс, применение к остаткам 2300 мс
+    13:09:18.571 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-pause/2026-12-04_1.csv (версия sha256:909ffc351794): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 100000, не применено — в остатках отчёт новее: 0)
   OK   код выхода 0: UNKNOWN у раннего запуска A переведён в FAILED без ручного UPDATE, загрузка продолжена
-  OK   сверка строк: A 23000 + B 12500 + C 64500 = 100 000
+  OK   сверка строк: A 23000 + B 14000 + C 63000 = 100 000
   OK   в products все 100 000 строк файла
-  OK   время окончания, которое A записал сам, при переводе в FAILED не изменилось: 2026-12-03 15:13:36.387561
-     run | instance |    version     |  status   | read  | written | skipped | commits | rollbacks |   ms   
-    -----+----------+----------------+-----------+-------+---------+---------+---------+-----------+--------
-      13 |       10 | sha256:909ffc3 | FAILED    | 23000 |   23000 |       0 |      46 |         0 | 119350
-      14 |       10 | sha256:909ffc3 | STOPPED   | 12500 |   12500 |       0 |      25 |         0 |  12384
-      15 |       10 | sha256:909ffc3 | COMPLETED | 64500 |   64500 |       0 |     130 |         0 |  31738
-    (3 rows)
+  OK   время окончания, которое A записал сам, при переводе в FAILED не изменилось: 2026-12-04 13:08:48.876418
+     run | instance |    version     |  status   |   step    | step_status | read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+-------+---------+---------+---------+-----------+---------
+      14 |       11 | sha256:909ffc3 | FAILED    | loadStep  | FAILED      | 23000 |   23000 |       0 |      46 |         0 |   76783
+      15 |       11 | sha256:909ffc3 | STOPPED   | loadStep  | STOPPED     | 14000 |   14000 |       0 |      28 |         0 |    5542
+      16 |       11 | sha256:909ffc3 | COMPLETED | loadStep  | COMPLETED   | 63000 |   63000 |       0 |     127 |         0 |   15770
+      16 |       11 | sha256:909ffc3 | COMPLETED | applyStep | COMPLETED   |     0 |  100000 |       0 |       1 |         0 |    2321
+    (4 rows)
     
 
 == 11. Режим service (как Cloud Run): push-запросы Pub/Sub, 1 vCPU, 512 МиБ, до 20 загрузок одновременно
   $ docker compose --profile service ps -a
     NAME                      IMAGE                STATUS
-    msa5-task4-app-1          batch-processing     Exited (0) 11 minutes ago
-    msa5-task4-loader-1       batch-processing     Up 20 seconds (healthy)
-    msa5-task4-postgresdb-1   postgres:16-alpine   Up 11 minutes (healthy)
+    msa5-task4-app-1          batch-processing     Exited (0) 7 minutes ago
+    msa5-task4-loader-1       batch-processing     Up 7 seconds (healthy)
+    msa5-task4-postgresdb-1   postgres:16-alpine   Up 7 minutes (healthy)
     Режим service, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-  Другие контейнеры Docker на хосте перед замером: 1662 % одного ядра (ожидание 600 с)
-  20 файлов по 2 000 строк — 20 push-запросов одновременно:
-    200 generated/parallel-2000-01.csv
-    200 generated/parallel-2000-02.csv
-    200 generated/parallel-2000-03.csv
-    200 generated/parallel-2000-04.csv
-    200 generated/parallel-2000-05.csv
-    200 generated/parallel-2000-06.csv
-    200 generated/parallel-2000-07.csv
-    200 generated/parallel-2000-08.csv
-    200 generated/parallel-2000-09.csv
-    200 generated/parallel-2000-10.csv
-    200 generated/parallel-2000-11.csv
-    200 generated/parallel-2000-12.csv
-    200 generated/parallel-2000-13.csv
-    200 generated/parallel-2000-14.csv
-    200 generated/parallel-2000-15.csv
-    200 generated/parallel-2000-16.csv
-    200 generated/parallel-2000-17.csv
-    200 generated/parallel-2000-18.csv
-    200 generated/parallel-2000-19.csv
-    200 generated/parallel-2000-20.csv
+  Другие контейнеры Docker на хосте перед замером: 47 % одного ядра (ожидание 0 с)
+  20 складов по 2 000 строк — 20 push-запросов одновременно:
+    200 generated/wh-par-01/2026-12-04_1.csv
+    200 generated/wh-par-02/2026-12-04_1.csv
+    200 generated/wh-par-03/2026-12-04_1.csv
+    200 generated/wh-par-04/2026-12-04_1.csv
+    200 generated/wh-par-05/2026-12-04_1.csv
+    200 generated/wh-par-06/2026-12-04_1.csv
+    200 generated/wh-par-07/2026-12-04_1.csv
+    200 generated/wh-par-08/2026-12-04_1.csv
+    200 generated/wh-par-09/2026-12-04_1.csv
+    200 generated/wh-par-10/2026-12-04_1.csv
+    200 generated/wh-par-11/2026-12-04_1.csv
+    200 generated/wh-par-12/2026-12-04_1.csv
+    200 generated/wh-par-13/2026-12-04_1.csv
+    200 generated/wh-par-14/2026-12-04_1.csv
+    200 generated/wh-par-15/2026-12-04_1.csv
+    200 generated/wh-par-16/2026-12-04_1.csv
+    200 generated/wh-par-17/2026-12-04_1.csv
+    200 generated/wh-par-18/2026-12-04_1.csv
+    200 generated/wh-par-19/2026-12-04_1.csv
+    200 generated/wh-par-20/2026-12-04_1.csv
   OK   все 20 ответов HTTP 200
   Начало и конец каждой загрузки, мс от первого старта:
-     run |       file       |  status   | start_ms | end_ms |  ms   | running_at_start 
-    -----+------------------+-----------+----------+--------+-------+------------------
-      35 | parallel-2000-09 | COMPLETED |        0 |  23711 | 23711 |                1
-      45 | parallel-2000-11 | COMPLETED |        0 |  23396 | 23395 |                2
-      41 | parallel-2000-17 | COMPLETED |        0 |  23700 | 23699 |                3
-      37 | parallel-2000-13 | COMPLETED |        1 |  23835 | 23834 |                4
-      48 | parallel-2000-06 | COMPLETED |        2 |  23592 | 23590 |                5
-      49 | parallel-2000-16 | COMPLETED |       10 |  23520 | 23511 |                6
-      52 | parallel-2000-07 | COMPLETED |      107 |  23826 | 23719 |                8
-      51 | parallel-2000-01 | COMPLETED |      107 |  22210 | 22104 |                8
-      55 | parallel-2000-10 | COMPLETED |      294 |  23192 | 22897 |                9
-      59 | parallel-2000-03 | COMPLETED |      306 |  22606 | 22299 |               10
-      61 | parallel-2000-05 | COMPLETED |      395 |  23510 | 23115 |               11
-      62 | parallel-2000-08 | COMPLETED |      412 |  23502 | 23091 |               12
-      63 | parallel-2000-15 | COMPLETED |      506 |  23707 | 23201 |               13
-      64 | parallel-2000-19 | COMPLETED |      602 |  23198 | 22595 |               14
-      66 | parallel-2000-12 | COMPLETED |      620 |  23700 | 23079 |               15
-      67 | parallel-2000-18 | COMPLETED |      624 |  23498 | 22874 |               16
-      69 | parallel-2000-02 | COMPLETED |      812 |  23700 | 22887 |               17
-      71 | parallel-2000-14 | COMPLETED |     1106 |  23204 | 22097 |               19
-      70 | parallel-2000-04 | COMPLETED |     1106 |  23302 | 22196 |               19
-      72 | parallel-2000-20 | COMPLETED |     2307 |  23691 | 21384 |               20
+     run | warehouse |  status   | start_ms | end_ms |  ms   | running_at_start 
+    -----+-----------+-----------+----------+--------+-------+------------------
+      31 | wh-par-16 | COMPLETED |        0 |  20925 | 20925 |                1
+      38 | wh-par-20 | COMPLETED |      100 |  20858 | 20758 |                2
+      44 | wh-par-17 | COMPLETED |      201 |  20625 | 20424 |                3
+      52 | wh-par-02 | COMPLETED |      306 |  20922 | 20616 |                4
+      58 | wh-par-11 | COMPLETED |      401 |  20908 | 20506 |                5
+      60 | wh-par-04 | COMPLETED |      411 |  20615 | 20204 |                6
+      61 | wh-par-08 | COMPLETED |      503 |  20922 | 20419 |                7
+      65 | wh-par-19 | COMPLETED |      602 |  20626 | 20023 |                8
+      69 | wh-par-01 | COMPLETED |      703 |  20996 | 20293 |                9
+      71 | wh-par-06 | COMPLETED |      790 |  20922 | 20132 |               10
+      72 | wh-par-14 | COMPLETED |      800 |  20922 | 20122 |               11
+      73 | wh-par-10 | COMPLETED |      898 |  20696 | 19797 |               12
+      75 | wh-par-12 | COMPLETED |     1093 |  20836 | 19742 |               13
+      77 | wh-par-05 | COMPLETED |     1100 |  20696 | 19596 |               14
+      78 | wh-par-15 | COMPLETED |     1301 |  20608 | 19307 |               15
+      81 | wh-par-07 | COMPLETED |     1307 |  20690 | 19383 |               16
+      82 | wh-par-18 | COMPLETED |     1701 |  20990 | 19288 |               17
+      83 | wh-par-03 | COMPLETED |     2298 |  20858 | 18560 |               18
+      85 | wh-par-13 | COMPLETED |     2491 |  20993 | 18502 |               19
+      86 | wh-par-09 | COMPLETED |     3291 |  20890 | 17599 |               20
     (20 rows)
     
   OK   все 20 загрузок COMPLETED
+  OK   в остатках 20 складов по 2 000 строк
   OK   в пике одновременно шло 20 загрузок из 20
   OK   каждая загрузка 2 000 строк короче 30 с
-  Конфликтов SERIALIZABLE при создании запусков, повторены: 39
-  Пик памяти сервиса 254 МиБ при лимите 512 МиБ, пик соединений загрузки с БД 25
-  Другие контейнеры Docker на хосте после замера: 1669 % одного ядра
+  Конфликтов SERIALIZABLE при создании запусков, повторены: 50
+  Пик памяти сервиса 221 МиБ при лимите 512 МиБ, пик соединений загрузки с БД 25
+  Другие контейнеры Docker на хосте после замера: 35 % одного ядра
 
   Два одновременных перезапуска одной прерванной загрузки после обрыва соединения (статус UNKNOWN):
     загрузка в контейнере cli, закрыто соединений: 4
-    код выхода 3, зафиксировано 8500 строк, статус запуска: UNKNOWN
+    код выхода 3, в промежуточной таблице 7000 строк, статус запуска: UNKNOWN
     два push-запроса одного файла одновременно:
-    200 generated/race-conn-20000.csv
-    409 generated/race-conn-20000.csv
+    200 generated/wh-race-conn/2026-12-04_1.csv
+    409 generated/wh-race-conn/2026-12-04_1.csv
   OK   загрузку продолжил один запрос, второй получил 409: ответы 200 и 409
   OK   запуски одной версии файла не пересекались по времени
   OK   в products все 20 000 строк файла
-     run | instance |    version     |  status   | read  | written | skipped | commits | rollbacks |  ms  
-    -----+----------+----------------+-----------+-------+---------+---------+---------+-----------+------
-      73 |       70 | sha256:1dda9d2 | FAILED    |  9000 |    8500 |       0 |      17 |         1 | 9297
-      74 |       70 | sha256:1dda9d2 | COMPLETED | 11500 |   11500 |       0 |      24 |         0 | 8592
-    (2 rows)
+     run | instance |    version     |  status   |   step    | step_status | read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+-------+---------+---------+---------+-----------+---------
+      87 |       82 | sha256:1dda9d2 | FAILED    | loadStep  | FAILED      |  7500 |    7000 |       0 |      14 |         1 |    3866
+      88 |       82 | sha256:1dda9d2 | COMPLETED | loadStep  | COMPLETED   | 13000 |   13000 |       0 |      27 |         0 |    4060
+      88 |       82 | sha256:1dda9d2 | COMPLETED | applyStep | COMPLETED   |     0 |   20000 |       0 |       1 |         0 |     557
+    (3 rows)
     
 
   Два одновременных перезапуска одной прерванной загрузки после SIGTERM (статус STOPPED):
     загрузка в контейнере cli, docker stop
-    код выхода 143, зафиксировано 7500 строк, статус запуска: STOPPED
+    код выхода 143, в промежуточной таблице 7000 строк, статус запуска: STOPPED
     два push-запроса одного файла одновременно:
-    200 generated/race-stop-20000.csv
-    409 generated/race-stop-20000.csv
+    200 generated/wh-race-stop/2026-12-04_1.csv
+    409 generated/wh-race-stop/2026-12-04_1.csv
   OK   загрузку продолжил один запрос, второй получил 409: ответы 200 и 409
   OK   запуски одной версии файла не пересекались по времени
   OK   в products все 20 000 строк файла
-     run | instance |    version     |  status   | read  | written | skipped | commits | rollbacks |  ms  
-    -----+----------+----------------+-----------+-------+---------+---------+---------+-----------+------
-      75 |       71 | sha256:d5d6936 | STOPPED   |  7500 |    7500 |       0 |      15 |         0 | 8780
-      76 |       71 | sha256:d5d6936 | COMPLETED | 12500 |   12500 |       0 |      26 |         0 | 5141
-    (2 rows)
-    
-
-  Лог сервиса по перезапускам (полный — logs/s11-loader.log):
-    15:29:16.217 WARN c.example.batchprocessing.ImportService: Запуск 73 файла file:/data/generated/race-conn-20000.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
-    15:29:16.217 WARN c.example.batchprocessing.ImportService: Запуск 73 файла file:/data/generated/race-conn-20000.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
-    15:29:16.226 WARN c.example.batchprocessing.ImportService: Создание запуска файла file:/data/generated/race-conn-20000.csv пересеклось с параллельным запуском (OptimisticLockingFailureException: Attempt to update step execution id=36 with wrong version (19), where current version is 20), попытка 1 из 5
-    15:29:16.434 WARN c.example.batchprocessing.ImportService: Файл file:/data/generated/race-conn-20000.csv загружает запуск 74 в этом же процессе
-    15:29:16.435 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/race-conn-20000.csv (версия sha256:1dda9d2ee037): IN_PROGRESS, код выхода 2, HTTP 409 — эту версию файла загружает другой запуск, повторить позже
-    15:29:24.902 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/race-conn-20000.csv (версия sha256:1dda9d2ee037): COMPLETED, код выхода 0, HTTP 200 — загружен
-    15:30:02.557 WARN c.example.batchprocessing.ImportService: Создание запуска файла file:/data/generated/race-stop-20000.csv пересеклось с параллельным запуском (PSQLException: ERROR: could not serialize access due to read/write dependencies among transactions), попытка 1 из 5
-    15:30:02.685 WARN c.example.batchprocessing.ImportService: Файл file:/data/generated/race-stop-20000.csv загружает запуск 76 в этом же процессе
-    15:30:02.685 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/race-stop-20000.csv (версия sha256:d5d693648af2): IN_PROGRESS, код выхода 2, HTTP 409 — эту версию файла загружает другой запуск, повторить позже
-    15:30:07.709 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/race-stop-20000.csv (версия sha256:d5d693648af2): COMPLETED, код выхода 0, HTTP 200 — загружен
-
-  Сообщение без objectId:
-  OK   ответ 400: сообщение некорректно, после лимита доставок оно уйдёт в топик недоставленных
-
-  Обрыв всех соединений сервиса с БД (pg_terminate_backend) во время push-запроса:
-    закрыто соединений: 25, зафиксировано строк: 11500. Ответ сервиса (HTTP-код и итог):
-    503 INFRA_ERROR: file:/data/generated/svc-conn-20000.csv — сбой инфраструктуры, повтор продолжит с последнего коммита
-  OK   ответ 503 INFRA_ERROR, запуск в статусе UNKNOWN
-    повторные доставки, как у Pub/Sub, до ответа 200:
-    доставка 2: 503 INFRA_ERROR: file:/data/generated/svc-conn-20000.csv — сбой инфраструктуры, повтор продолжит с последнего коммита
-    доставка 3: 200 COMPLETED: file:/data/generated/svc-conn-20000.csv — загружен
-  OK   доставка ответила 200 и продолжила с последнего коммита: прочитано 20 000 − 11500
-  OK   в products все 20 000 строк файла
-     run | instance |    version     |  status   | read  | written | skipped | commits | rollbacks |  ms  
-    -----+----------+----------------+-----------+-------+---------+---------+---------+-----------+------
-      78 |       72 | sha256:8ee142d | FAILED    | 12000 |   11500 |       0 |      23 |         1 | 5016
-      79 |       72 | sha256:8ee142d | FAILED    |   500 |       0 |       0 |       0 |         1 |  278
-      80 |       72 | sha256:8ee142d | COMPLETED |  8500 |    8500 |       0 |      18 |         0 | 3455
+     run | instance |    version     |  status   |   step    | step_status | read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+-------+---------+---------+---------+-----------+---------
+      89 |       83 | sha256:d5d6936 | STOPPED   | loadStep  | STOPPED     |  7000 |    7000 |       0 |      14 |         0 |    3422
+      90 |       83 | sha256:d5d6936 | COMPLETED | loadStep  | COMPLETED   | 13000 |   13000 |       0 |      27 |         0 |    2852
+      90 |       83 | sha256:d5d6936 | COMPLETED | applyStep | COMPLETED   |     0 |   20000 |       0 |       1 |         0 |     547
     (3 rows)
     
 
+  Лог сервиса по перезапускам (полный — logs/s11-loader.log):
+    13:10:18.868 WARN c.example.batchprocessing.ImportService: Запуск 87 файла file:/data/generated/wh-race-conn/2026-12-04_1.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
+    13:10:18.868 WARN c.example.batchprocessing.ImportService: Запуск 87 файла file:/data/generated/wh-race-conn/2026-12-04_1.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
+    13:10:18.875 WARN c.example.batchprocessing.ImportService: Создание запуска файла file:/data/generated/wh-race-conn/2026-12-04_1.csv пересеклось с параллельным запуском (OptimisticLockingFailureException: Attempt to update step execution id=67 with wrong version (16), where current version is 17), попытка 1 из 10
+    13:10:18.936 WARN c.example.batchprocessing.ImportService: Файл file:/data/generated/wh-race-conn/2026-12-04_1.csv загружает запуск 88 в этом же процессе
+    13:10:18.936 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-race-conn/2026-12-04_1.csv (версия sha256:1dda9d2ee037): IN_PROGRESS, код выхода 2, HTTP 409 — эту версию файла загружает другой запуск, повторить позже
+    13:10:23.591 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-race-conn/2026-12-04_1.csv (версия sha256:1dda9d2ee037): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 20000, не применено — в остатках отчёт новее: 0)
+    13:10:40.520 WARN c.example.batchprocessing.ImportService: Создание запуска файла file:/data/generated/wh-race-stop/2026-12-04_1.csv пересеклось с параллельным запуском (PSQLException: ERROR: could not serialize access due to read/write dependencies among transactions), попытка 1 из 10
+    13:10:40.749 WARN c.example.batchprocessing.ImportService: Файл file:/data/generated/wh-race-stop/2026-12-04_1.csv загружает запуск 90 в этом же процессе
+    13:10:40.749 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-race-stop/2026-12-04_1.csv (версия sha256:d5d693648af2): IN_PROGRESS, код выхода 2, HTTP 409 — эту версию файла загружает другой запуск, повторить позже
+    13:10:43.967 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-race-stop/2026-12-04_1.csv (версия sha256:d5d693648af2): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 20000, не применено — в остатках отчёт новее: 0)
+
+  Сообщение без objectId и файл не по соглашению об имени:
+  OK   ответ 400: сообщение некорректно, после лимита доставок оно уйдёт в топик недоставленных
+    400 BAD_NAME: file:/data/report-2026-12-04.csv — имя файла не по соглашению <склад>/<ГГГГ-ММ-ДД>_<смена>.csv, загрузка не начата
+  OK   файл в корне бакета без склада: ответ 400 BAD_NAME, загрузка не начата
+
+  Обрыв всех соединений сервиса с БД (pg_terminate_backend) во время push-запроса:
+    закрыто соединений: 25, в промежуточной таблице строк: 8000. Ответ сервиса (HTTP-код и итог):
+    503 INFRA_ERROR: file:/data/generated/wh-svc-conn/2026-12-04_1.csv — сбой инфраструктуры, повтор продолжит с последнего коммита
+  OK   ответ 503 INFRA_ERROR, запуск в статусе UNKNOWN
+    повторные доставки, как у Pub/Sub, до ответа 200:
+    доставка 2: 503 INFRA_ERROR: file:/data/generated/wh-svc-conn/2026-12-04_1.csv — сбой инфраструктуры, повтор продолжит с последнего коммита
+    доставка 3: 200 COMPLETED: file:/data/generated/wh-svc-conn/2026-12-04_1.csv — загружен (применено строк 20000, не применено — в остатках отчёт новее: 0)
+  OK   доставка ответила 200 и продолжила с последнего коммита: прочитано 20 000 − 8000
+  OK   в products все 20 000 строк файла
+     run | instance |    version     |  status   |   step    | step_status | read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+-------+---------+---------+---------+-----------+---------
+      92 |       84 | sha256:8ee142d | FAILED    | loadStep  | FAILED      |  8500 |    8000 |       0 |      16 |         1 |    1902
+      93 |       84 | sha256:8ee142d | FAILED    | loadStep  | FAILED      |   500 |       0 |       0 |       0 |         1 |     205
+      94 |       84 | sha256:8ee142d | COMPLETED | loadStep  | COMPLETED   | 12000 |   12000 |       0 |      25 |         0 |    2712
+      94 |       84 | sha256:8ee142d | COMPLETED | applyStep | COMPLETED   |     0 |   20000 |       0 |       1 |         0 |     496
+    (4 rows)
+    
+
   Остановка сервиса (docker stop) во время push-запроса и ещё один запрос во время остановки:
-    загрузка зафиксировала 7000 строк и ждёт строку 467001. docker stop сервиса:
-    запрос файла generated/svc-late-2000.csv во время остановки: 503 SHUTTING_DOWN: file:/data/generated/svc-late-2000.csv — сервис останавливается, загрузка не начата, повторить позже
+    шаг загрузки записал в промежуточную таблицу 20000 строк, применение ждёт строку 467001. docker stop сервиса:
+    запрос файла generated/wh-svc-late/2026-12-04_1.csv, как только пробный запрос получил 503: 503 SHUTTING_DOWN: file:/data/generated/wh-svc-late/2026-12-04_1.csv — сервис останавливается, загрузка не начата, повторить позже
     транзакция со строкой 467001 отменена. Ответ на запрос, во время которого остановили сервис:
-    503 STOPPED: file:/data/generated/svc-stop-20000.csv — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
-    15:30:43.536 WARN c.example.batchprocessing.RunningJobs: Остановка приложения: загрузок в работе 1, новые не принимаю, идущие останавливаю на границе чанка
-    15:30:44.728 WARN c.example.batchprocessing.ImportService: Приложение останавливается, загрузку файла file:/data/generated/svc-late-2000.csv не начинаю
-    15:30:45.590 INFO c.e.b.JobCompletionNotificationListener: Загрузка STOPPED: файл file:/data/generated/svc-stop-20000.csv, запуск 81, прочитано 7500, записано 7500, отклонённых строк версии файла 0, коммитов 15, откатов 1, 6927 мс
-    15:30:45.598 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/svc-stop-20000.csv (версия sha256:6d8563a848b2): STOPPED, код выхода 3, HTTP 503 — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
-    15:30:45.672 WARN c.example.batchprocessing.RunningJobs: Загрузки остановлены, продолжение — с последнего коммита
+    503 STOPPED: file:/data/generated/wh-svc-stop/2026-12-04_1.csv — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
+    13:11:11.711 WARN c.example.batchprocessing.RunningJobs: Остановка приложения: загрузок в работе 1, новые не принимаю, идущие останавливаю на границе чанка или между попытками применения отчёта
+    13:11:11.859 WARN c.example.batchprocessing.ImportService: Приложение останавливается, загрузку файла file:/data/generated/wh-svc-late/2026-12-04_1.csv не начинаю
+    13:11:12.501 WARN c.e.batchprocessing.ApplyReportTasklet: Временная ошибка БД при применении отчёта, попытка 1 из 3: PSQLException: ERROR: canceling statement due to lock timeout. Транзакция откатана, приложение останавливается
+    13:11:12.502 INFO o.s.batch.core.step.AbstractStep: Encountered interruption executing step applyStep in job importProductJob : приложение останавливается, применение отчёта не повторяю
+    13:11:12.514 INFO c.e.b.JobCompletionNotificationListener: Загрузка STOPPED: файл file:/data/generated/wh-svc-stop/2026-12-04_1.csv, запуск 95, прочитано 20000, в промежуточную таблицу 20000, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 41, откатов 1, 7430 мс
+    13:11:12.519 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-svc-stop/2026-12-04_1.csv (версия sha256:6d8563a848b2): STOPPED, код выхода 3, HTTP 503 — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
+    13:11:12.530 WARN c.example.batchprocessing.RunningJobs: Загрузки остановлены, продолжение — с последнего коммита
   OK   запрос во время остановки: ответ 503 SHUTTING_DOWN, загрузка не начата
-  OK   идущая загрузка остановлена на границе чанка: ответ 503 STOPPED, зафиксировано 7500 строк
+  OK   идущая загрузка остановлена между попытками применения: ответ 503 STOPPED
+  OK   остатки склада не тронуты: в products 0 строк файла, в промежуточной таблице все 20 000
     код выхода контейнера сервиса: 143
     сервис запущен снова, повторные доставки обоих сообщений:
-    200 generated/svc-late-2000.csv
-    200 generated/svc-stop-20000.csv
+    200 generated/wh-svc-late/2026-12-04_1.csv
+    200 generated/wh-svc-stop/2026-12-04_1.csv
   OK   оба ответа 200
-  OK   остановленная загрузка продолжена с последнего коммита: прочитано 20 000 − 7500
+  OK   продолжение повторило только применение: шаг загрузки выполнялся один раз, применение — два
   OK   в products все 20 000 строк файла и 2 000 строк второго
-     run | instance |    version     |  status   | read  | written | skipped | commits | rollbacks |  ms   
-    -----+----------+----------------+-----------+-------+---------+---------+---------+-----------+-------
-      81 |       73 | sha256:6d8563a | STOPPED   |  7500 |    7500 |       0 |      15 |         1 |  6927
-      84 |       73 | sha256:6d8563a | COMPLETED | 12500 |   12500 |       0 |      26 |         0 | 13068
-    (2 rows)
+     run | instance |    version     |  status   |   step    | step_status | read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+-------+---------+---------+---------+-----------+---------
+      95 |       85 | sha256:6d8563a | STOPPED   | loadStep  | COMPLETED   | 20000 |   20000 |       0 |      41 |         0 |    5219
+      95 |       85 | sha256:6d8563a | STOPPED   | applyStep | STOPPED     |     0 |       0 |       0 |       0 |         1 |    2171
+      98 |       85 | sha256:6d8563a | COMPLETED | applyStep | COMPLETED   |     0 |   20000 |       0 |       1 |         0 |    1088
+    (3 rows)
     
 
 == 12. Производительность и память в режиме cli: файл 2 000 строк и суточный объём 400 000 строк одним файлом
-  Другие контейнеры Docker на хосте перед замером: 1687 % одного ядра (ожидание 0 с)
+  Другие контейнеры Docker на хосте перед замером: 116 % одного ядра (ожидание 0 с)
   OK   2 000 строк загружены, код выхода 0
-  2 000 строк: задание 3988 мс, контейнер со стартом JVM 13538 мс, пик памяти 136 МиБ
-    15:31:49.262 INFO c.e.b.JobCompletionNotificationListener: Время шага: чтение 836 мс, обработка с поиском лояльности 2248 мс, запись 331 мс
+  2 000 строк: задание 1876 мс, контейнер со стартом JVM 7024 мс, пик памяти 123 МиБ
+    13:11:44.234 INFO c.e.b.JobCompletionNotificationListener: Время шагов: чтение 351 мс, обработка с поиском лояльности 853 мс, запись в промежуточную таблицу 323 мс, применение к остаткам 55 мс
   OK   2 000 строк вместе со стартом контейнера быстрее 30 с
-  Другие контейнеры Docker на хосте перед замером: 1615 % одного ядра (ожидание 0 с)
-    15:34:36.901 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/perf-400000.csv, запуск 86, прочитано 400000, записано 400000, отклонённых строк версии файла 0, коммитов 801, откатов 0, 145485 мс
-    15:34:36.909 INFO c.e.b.JobCompletionNotificationListener: Время шага: чтение 4932 мс, обработка с поиском лояльности 107921 мс, запись 23154 мс
+  Другие контейнеры Docker на хосте перед замером: 171 % одного ядра (ожидание 0 с)
+    13:13:36.720 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-perf-400k, 2026-12-04, смена 1): строк файла 400000, применено 400000, не применено — в остатках отчёт новее: 0, 9630 мс
+    13:13:36.750 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/wh-perf-400k/2026-12-04_1.csv, запуск 100, прочитано 400000, в промежуточную таблицу 400000, применено к остаткам 400000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 802, откатов 0, 97588 мс
+    13:13:36.754 INFO c.e.b.JobCompletionNotificationListener: Время шагов: чтение 2418 мс, обработка с поиском лояльности 65713 мс, запись в промежуточную таблицу 13374 мс, применение к остаткам 9630 мс
   OK   400 000 строк загружены, код выхода 0
-  400 000 строк: контейнер 157076 мс, пик памяти 144 МиБ при лимите 512 МиБ
-  Другие контейнеры Docker на хосте после замера: 1609 % одного ядра
-     run | instance |    version     |  status   |  read  | written | skipped | commits | rollbacks |   ms   
-    -----+----------+----------------+-----------+--------+---------+---------+---------+-----------+--------
-      86 |       76 | sha256:9f6fe0f | COMPLETED | 400000 |  400000 |       0 |     801 |         0 | 145486
-    (1 row)
+  400 000 строк: контейнер 103336 мс, пик памяти 139 МиБ при лимите 512 МиБ
+  Другие контейнеры Docker на хосте после замера: 39 % одного ядра
+     run | instance |    version     |  status   |   step    | step_status |  read  | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+--------+---------+---------+---------+-----------+---------
+     100 |       88 | sha256:9f6fe0f | COMPLETED | loadStep  | COMPLETED   | 400000 |  400000 |       0 |     801 |         0 |   87873
+     100 |       88 | sha256:9f6fe0f | COMPLETED | applyStep | COMPLETED   |      0 |  400000 |       0 |       1 |         0 |    9656
+    (2 rows)
     
 
-Прогон занял 31 мин, из них ожидание свободного CPU 10 мин
+== 13. Ошибок ровно столько, сколько разрешает лимит: склад wh-ten, 2 000 строк, ошибки в строках 1001–1010
+    13:13:52.310 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-ten, 2026-12-04, смена 1): строк файла 1990, применено 1990, не применено — в остатках отчёт новее: 0, 68 мс
+    13:13:52.335 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/wh-ten/2026-12-04_1.csv, запуск 101, прочитано 1990, в промежуточную таблицу 1990, применено к остаткам 1990 (в остатках отчёт новее: 0), отклонённых строк версии файла 10, коммитов 5, откатов 0, 1889 мс
+    13:13:52.379 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-ten/2026-12-04_1.csv (версия sha256:254c96fbfa03): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 1990, не применено — в остатках отчёт новее: 0)
+  OK   код выхода 0, загрузка COMPLETED
+  OK   в products 1 990 верных строк склада wh-ten
+  OK   в products_rejected 10 строк: 1001–1010
+  OK   ошибочных строк в остатках нет
+     run | instance |    version     |  status   |   step    | step_status | read | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+------+---------+---------+---------+-----------+---------
+     101 |       89 | sha256:254c96f | COMPLETED | loadStep  | COMPLETED   | 1990 |    1990 |      10 |       4 |         0 |    1704
+     101 |       89 | sha256:254c96f | COMPLETED | applyStep | COMPLETED   |    0 |    1990 |       0 |       1 |         0 |     127
+    (2 rows)
+    
+
+== 14. Старый отчёт после нового: склад wh-01, в остатках отчёт 2026-12-05 смены 1, приходит отчёт 2026-12-04 смены 2
+     warehouse | productid | productsku | productname | productamount | productdata  | reportdate | shift 
+    -----------+-----------+------------+-------------+---------------+--------------+------------+-------
+     wh-01     |         1 |      20001 | hammer      |            28 | Loyality_on  | 2026-12-05 |     1
+     wh-01     |         2 |      30001 | sink        |            35 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         3 |      40001 | roof_shell  |           250 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         4 |      50001 | priming     |            60 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         5 |      60001 | clapboard   |           118 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         6 |      70001 | brick       |           480 | Loyality_off | 2026-12-05 |     1
+    (6 rows)
+    
+  В файле 2026-12-04_2: hammer 33, brick 490 и новый товар cement 50
+    13:14:02.263 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-01, 2026-12-04, смена 2): строк файла 3, применено 1, не применено — в остатках отчёт новее: 2, 6 мс
+    13:14:02.333 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/wh-01/2026-12-04_2.csv (версия sha256:2b6c9adb9340): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 1, не применено — в остатках отчёт новее: 2)
+  OK   код выхода 0
+  OK   в логе: применена 1 строка, 2 не применены — в остатках отчёт новее
+  OK   hammer 28 и brick 480 из отчёта 2026-12-05 не затёрты
+  OK   cement, которого в остатках не было, добавлен из отчёта 2026-12-04 смены 2
+  Отчёт 2026-12-05 смены 2: hammer 25
+    13:14:10.482 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-01, 2026-12-05, смена 2): строк файла 1, применено 1, не применено — в остатках отчёт новее: 0, 6 мс
+    13:14:10.545 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/wh-01/2026-12-05_2.csv (версия sha256:84002dc799b9): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 1, не применено — в остатках отчёт новее: 0)
+  OK   код выхода 0, вторая смена того же дня новее первой: hammer = 25, смена 2
+     warehouse | productid | productsku | productname | productamount | productdata  | reportdate | shift 
+    -----------+-----------+------------+-------------+---------------+--------------+------------+-------
+     wh-01     |         1 |      20001 | hammer      |            25 | Loyality_on  | 2026-12-05 |     2
+     wh-01     |         2 |      30001 | sink        |            35 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         3 |      40001 | roof_shell  |           250 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         4 |      50001 | priming     |            60 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         5 |      60001 | clapboard   |           118 | Loyality_on  | 2026-12-04 |     1
+     wh-01     |         6 |      70001 | brick       |           480 | Loyality_off | 2026-12-05 |     1
+     wh-01     |         7 |      90001 | cement      |            50 | Loyality_off | 2026-12-04 |     2
+    (7 rows)
+    
+
+== 15. Два склада, одни и те же товары 600001–620000 с разными остатками, загрузки одновременно
+    13:14:26.958 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-north, 2026-12-04, смена 1): строк файла 20000, применено 20000, не применено — в остатках отчёт новее: 0, 471 мс
+    13:14:27.028 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-north/2026-12-04_1.csv (версия sha256:3c6e4194cc86): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 20000, не применено — в остатках отчёт новее: 0)
+    13:14:29.101 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-south, 2026-12-04, смена 1): строк файла 20000, применено 20000, не применено — в остатках отчёт новее: 0, 888 мс
+    13:14:29.140 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-south/2026-12-04_1.csv (версия sha256:1a23b2ab481a): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 20000, не применено — в остатках отчёт новее: 0)
+  OK   обе загрузки завершились с кодом 0
+  OK   загрузки шли одновременно: интервалы пересекаются
+  OK   у каждого товара две строки остатка — по одной на склад: 40 000
+  OK   суммы остатков складов совпадают с файлами: wh-north 10006254, wh-south 9926680
+     warehouse | productid | productsku | productname | productamount | productdata  | reportdate | shift 
+    -----------+-----------+------------+-------------+---------------+--------------+------------+-------
+     wh-north  |    600001 |    1100001 | item_600001 |           379 | Loyality_off | 2026-12-04 |     1
+     wh-south  |    600001 |    1100001 | item_600001 |           420 | Loyality_on  | 2026-12-04 |     1
+     wh-north  |    600002 |    1100002 | item_600002 |            53 | Loyality_on  | 2026-12-04 |     1
+     wh-south  |    600002 |    1100002 | item_600002 |           798 | Loyality_on  | 2026-12-04 |     1
+    (4 rows)
+    
+
+== 16. Повтор применения: отчёт применён, а итог шага в JobRepository не записан. Склад wh-idem, смена 1, затем смена 2
+    13:14:44.179 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-idem/2026-12-04_1.csv (версия sha256:1bd2aee617ae): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 2000, не применено — в остатках отчёт новее: 0)
+  OK   смена 1 применена, код выхода 0: 2 000 строк склада wh-idem
+  Транзакция 1 держит строку 700001 склада wh-idem: применение смены 2 ждёт её и повторяется по lock_timeout
+  Транзакция 2 держит строку шага применения 99 в batch_step_execution: итог шага записать не удастся
+  Транзакция 1 отменена: применение проходит и фиксируется
+    13:14:58.260 WARN c.e.batchprocessing.ApplyReportTasklet: Временная ошибка БД при применении отчёта, попытка 1 из 3: PSQLException: ERROR: canceling statement due to lock timeout. Транзакция откатана, пауза 1000 мс
+    13:14:59.331 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-idem, 2026-12-04, смена 2): строк файла 2000, применено 2000, не применено — в остатках отчёт новее: 0, 69 мс
+    13:15:01.340 ERROR o.s.batch.core.step.tasklet.TaskletStep: JobRepository failure forcing rollback
+    13:15:03.399 INFO c.e.b.JobCompletionNotificationListener: Загрузка UNKNOWN: файл file:/data/generated/wh-idem/2026-12-04_2.csv, запуск 107, прочитано 2000, в промежуточную таблицу 2000, применено к остаткам 2000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 5, откатов 1, 9016 мс
+    13:15:03.400 ERROR c.e.b.JobCompletionNotificationListener: Причина остановки: FatalStepExecutionException: JobRepository failure forcing rollback ← PSQLException: ERROR: canceling statement due to lock timeout
+    13:15:03.408 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-idem/2026-12-04_2.csv (версия sha256:c12e69354928): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
+  OK   код выхода 3, запуск в статусе UNKNOWN: итог применения в JobRepository не записан
+  OK   при этом транзакция применения зафиксирована: 2 000 строк смены 2, сумма как в файле, промежуточная таблица пуста
+     run | instance |    version     | status  |   step    | step_status | read | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+---------+-----------+-------------+------+---------+---------+---------+-----------+---------
+     107 |       95 | sha256:c12e693 | UNKNOWN | loadStep  | COMPLETED   | 2000 |    2000 |       0 |       5 |         0 |    1798
+     107 |       95 | sha256:c12e693 | UNKNOWN | applyStep | STARTED     |    0 |       0 |       0 |       0 |         0 |        
+    (2 rows)
+    
+  Повторная доставка:
+    13:15:16.047 INFO c.example.batchprocessing.StartupInfo: Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+    13:15:16.061 INFO c.example.batchprocessing.ImportService: Файл file:/data/generated/wh-idem/2026-12-04_2.csv: склад wh-idem, 2026-12-04, смена 2, версия sha256:c12e69354928
+    13:15:16.089 WARN c.example.batchprocessing.ImportService: Запуск 107 файла file:/data/generated/wh-idem/2026-12-04_2.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
+    13:15:16.247 INFO c.e.b.JobCompletionNotificationListener: Старт загрузки: файл file:/data/generated/wh-idem/2026-12-04_2.csv, запуск 108, экземпляр задания 95
+    13:15:16.546 INFO c.e.batchprocessing.ApplyReportTasklet: Отчёт применён к остаткам (склад wh-idem, 2026-12-04, смена 2): строк файла 0, применено 0, не применено — в остатках отчёт новее: 0, 63 мс
+    13:15:16.552 INFO o.s.batch.core.step.AbstractStep: Step: [applyStep] executed in 290ms
+    13:15:16.570 INFO c.e.b.JobCompletionNotificationListener: Загрузка COMPLETED: файл file:/data/generated/wh-idem/2026-12-04_2.csv, запуск 108, прочитано 0, в промежуточную таблицу 0, применено к остаткам 0 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 1, откатов 0, 324 мс
+    13:15:16.574 INFO c.e.b.JobCompletionNotificationListener: Время шагов: чтение 0 мс, обработка с поиском лояльности 0 мс, запись в промежуточную таблицу 0 мс, применение к остаткам 63 мс
+    13:15:16.583 INFO c.example.batchprocessing.ImportService: Итог по файлу file:/data/generated/wh-idem/2026-12-04_2.csv (версия sha256:c12e69354928): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 0, не применено — в остатках отчёт новее: 0)
+  OK   код выхода 0: UNKNOWN переведён в FAILED, повторено только применение
+  OK   повтор применения ничего не нашёл: применено строк 0
+  OK   остатки не переписаны: число строк, сумма и время последнего обновления те же
+     run | instance |    version     |  status   |   step    | step_status | read | written | skipped | commits | rollbacks | step_ms 
+    -----+----------+----------------+-----------+-----------+-------------+------+---------+---------+---------+-----------+---------
+     107 |       95 | sha256:c12e693 | FAILED    | loadStep  | COMPLETED   | 2000 |    2000 |       0 |       5 |         0 |    1798
+     107 |       95 | sha256:c12e693 | FAILED    | applyStep | FAILED      |    0 |       0 |       0 |       0 |         0 |   19851
+     108 |       95 | sha256:c12e693 | COMPLETED | applyStep | COMPLETED   |    0 |       0 |       0 |       1 |         0 |     290
+    (3 rows)
+    
+
+Прогон занял 13 мин, из них ожидание свободного CPU 0 мин
 ИТОГ: все проверки OK

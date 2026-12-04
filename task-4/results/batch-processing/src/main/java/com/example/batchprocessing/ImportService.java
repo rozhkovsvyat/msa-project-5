@@ -3,6 +3,9 @@ package com.example.batchprocessing;
 import static com.example.batchprocessing.BatchConfiguration.FILE_VERSION;
 import static com.example.batchprocessing.BatchConfiguration.INPUT_FILE;
 import static com.example.batchprocessing.BatchConfiguration.JOB_NAME;
+import static com.example.batchprocessing.BatchConfiguration.REPORT_DATE;
+import static com.example.batchprocessing.BatchConfiguration.SHIFT;
+import static com.example.batchprocessing.BatchConfiguration.WAREHOUSE;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -30,6 +33,7 @@ import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteExcep
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.repository.JobRestartException;
 import org.springframework.batch.core.step.skip.SkipLimitExceededException;
+import org.springframework.batch.item.ExecutionContext;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.dao.ConcurrencyFailureException;
@@ -39,7 +43,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionException;
 
 /**
- * Загрузка одного файла: версия файла, продолжение прерванного запуска, запуск задания и итог.
+ * Загрузка одного файла: склад, дата и смена из пути, версия файла, продолжение прерванного запуска, запуск задания и итог.
  * Общая часть для режима cli (контейнер на файл) и режима service (push-запросы Pub/Sub).
  */
 @Service
@@ -69,10 +73,15 @@ public class ImportService {
 		this.runningJobs = runningJobs;
 	}
 
-	public record Result(ImportOutcome outcome, String inputFile, String fileVersion) {
+	/** @param detail сколько строк применено к остаткам и сколько нет, потому что в остатках отчёт новее */
+	public record Result(ImportOutcome outcome, String inputFile, String fileVersion, String detail) {
+
+		Result(ImportOutcome outcome, String inputFile, String fileVersion) {
+			this(outcome, inputFile, fileVersion, null);
+		}
 
 		public String summary() {
-			return outcome + ": " + inputFile + " — " + outcome.description();
+			return outcome + ": " + inputFile + " — " + outcome.description() + (detail == null ? "" : " (" + detail + ")");
 		}
 
 	}
@@ -83,6 +92,12 @@ public class ImportService {
 			return finish(new Result(ImportOutcome.SHUTTING_DOWN, inputFile, null));
 		}
 		try {
+			ReportName report = ReportName.parse(inputFile, props.bucketLocation()).orElse(null);
+			if (report == null) {
+				log.error("Имя файла {} не по соглашению {}: склад, дату и смену взять неоткуда", inputFile,
+						ReportName.CONVENTION);
+				return finish(new Result(ImportOutcome.BAD_NAME, inputFile, null));
+			}
 			Resource resource = resourceLoader.getResource(inputFile);
 			String version;
 			try {
@@ -96,10 +111,16 @@ public class ImportService {
 				log.error("Не удалось прочитать файл {}: {}", inputFile, e.toString());
 				return finish(new Result(ImportOutcome.INFRA_ERROR, inputFile, null));
 			}
+			// Экземпляр задания — путь и версия. Склад, дата и смена выводятся из пути и экземпляр не меняют.
 			JobParameters params = new JobParametersBuilder().addString(INPUT_FILE, inputFile, true)
 				.addString(FILE_VERSION, version, true)
+				.addString(WAREHOUSE, report.warehouse(), false)
+				.addString(REPORT_DATE, report.reportDate().toString(), false)
+				.addLong(SHIFT, (long) report.shift(), false)
 				.toJobParameters();
-			return finish(new Result(launch(inputFile, params), inputFile, version));
+			log.info("Файл {}: {}, версия {}", inputFile, report, shortVersion(version));
+			Launch launch = launch(inputFile, params);
+			return finish(new Result(launch.outcome(), inputFile, version, launch.detail()));
 		}
 		finally {
 			runningJobs.leave();
@@ -107,35 +128,45 @@ public class ImportService {
 	}
 
 	private Result finish(Result result) {
-		log.info("Итог по файлу {} (версия {}): {}, код выхода {}, HTTP {} — {}", result.inputFile(),
+		log.info("Итог по файлу {} (версия {}): {}, код выхода {}, HTTP {} — {}{}", result.inputFile(),
 				shortVersion(result.fileVersion()), result.outcome(), result.outcome().exitCode(),
-				result.outcome().httpStatus(), result.outcome().description());
+				result.outcome().httpStatus(), result.outcome().description(),
+				result.detail() == null ? "" : " (" + result.detail() + ")");
 		return result;
 	}
 
-	private ImportOutcome launch(String inputFile, JobParameters params) {
+	private record Launch(ImportOutcome outcome, String detail) {
+
+		Launch(ImportOutcome outcome) {
+			this(outcome, null);
+		}
+
+	}
+
+	private Launch launch(String inputFile, JobParameters params) {
 		for (int attempt = 1;; attempt++) {
 			RunningJobs.resetThread();
 			try {
 				if (!recoverInterrupted(inputFile, params)) {
-					return ImportOutcome.IN_PROGRESS;
+					return new Launch(ImportOutcome.IN_PROGRESS);
 				}
-				return outcomeOf(jobLauncher.run(importProductJob, params));
+				JobExecution execution = jobLauncher.run(importProductJob, params);
+				return new Launch(outcomeOf(execution), detailOf(execution));
 			}
 			catch (JobInstanceAlreadyCompleteException e) {
 				log.warn("Файл {} этой версии уже загружен успешно, повторная загрузка не нужна", inputFile);
-				return ImportOutcome.ALREADY_LOADED;
+				return new Launch(ImportOutcome.ALREADY_LOADED);
 			}
 			catch (JobExecutionAlreadyRunningException e) {
 				log.warn("Файл {} этой версии уже загружает другой запуск", inputFile);
-				return ImportOutcome.IN_PROGRESS;
+				return new Launch(ImportOutcome.IN_PROGRESS);
 			}
 			catch (JobRestartException e) {
 				// Spring Batch отказывает, если UNKNOWN есть у любого запуска экземпляра. Такой статус мог появиться
 				// после проверки: например, ожил процесс, у которого загрузку уже перехватили. Проверяем запуски заново.
 				if (attempt >= props.launchAttempts()) {
 					log.error("Запуск файла {} нельзя продолжить за {} попыток: {}", inputFile, attempt, e.getMessage());
-					return ImportOutcome.INFRA_ERROR;
+					return new Launch(ImportOutcome.INFRA_ERROR);
 				}
 				log.warn("Запуск файла {} нельзя продолжить: {}. Проверяю запуски заново, попытка {} из {}", inputFile,
 						e.getMessage(), attempt, props.launchAttempts());
@@ -146,11 +177,11 @@ public class ImportService {
 			catch (DataAccessException | TransactionException e) {
 				if (RunningJobs.startedInThread() || !isCreateConflict(e)) {
 					log.error("Сбой БД при загрузке файла {}: {}", inputFile, firstLine(e));
-					return ImportOutcome.INFRA_ERROR;
+					return new Launch(ImportOutcome.INFRA_ERROR);
 				}
 				if (attempt >= props.launchAttempts()) {
 					log.warn("Запуск файла {} не создан за {} попыток: {}", inputFile, attempt, firstLine(e));
-					return ImportOutcome.LAUNCH_CONFLICT;
+					return new Launch(ImportOutcome.LAUNCH_CONFLICT);
 				}
 				// SERIALIZABLE при создании запуска: из двух одновременных созданий одно получает 40001
 				// или нарушение уникального ключа. Повторная попытка видит результат другого запуска.
@@ -168,8 +199,9 @@ public class ImportService {
 	 * и у старого запуска: если процесс завис, его загрузку перехватили, а потом он ожил, его коммит не проходит
 	 * и он записывает своему запуску UNKNOWN. Прерванным считается запуск без фиксации чанков дольше staleAfter,
 	 * если он не идёт в этом же процессе. Такие запуски и их шаги помечаются FAILED, после чего задание
-	 * продолжается с последнего коммита. Позиция чтения фиксируется в той же транзакции, что и строки чанка,
-	 * а запись — upsert, поэтому продолжение безопасно.
+	 * продолжается с последнего коммита. Позиция чтения фиксируется в той же транзакции, что и строки чанка
+	 * в промежуточной таблице, а запись туда — upsert, поэтому продолжение безопасно. Если прерван шаг применения,
+	 * продолжение повторяет только его.
 	 * @return false, если файл загружает живой запуск
 	 */
 	private boolean recoverInterrupted(String inputFile, JobParameters params) {
@@ -249,6 +281,16 @@ public class ImportService {
 						: ImportOutcome.INFRA_ERROR;
 			default -> ImportOutcome.INFRA_ERROR;
 		};
+	}
+
+	/** Для применённого отчёта — сколько строк изменило остатки и сколько нет, потому что в остатках отчёт новее. */
+	private static String detailOf(JobExecution execution) {
+		ExecutionContext context = execution.getExecutionContext();
+		if (execution.getStatus() != BatchStatus.COMPLETED || !context.containsKey(ApplyReportTasklet.APPLIED)) {
+			return null;
+		}
+		return "применено строк " + context.getLong(ApplyReportTasklet.APPLIED) + ", не применено — в остатках отчёт новее: "
+				+ context.getLong(ApplyReportTasklet.NOT_NEWER);
 	}
 
 	private static boolean isCreateConflict(Exception e) {

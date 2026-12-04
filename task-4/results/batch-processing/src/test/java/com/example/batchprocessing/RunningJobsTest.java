@@ -20,7 +20,7 @@ class RunningJobsTest {
 	private final JobOperator jobOperator = mock(JobOperator.class);
 
 	private final RunningJobs runningJobs = new RunningJobs(jobOperator, new ImportProperties("service",
-			"classpath:product-data.csv", "file:/data/", 500, 10, 3, Duration.ofSeconds(1), Duration.ofSeconds(60),
+			"file:/data/wh-01/2026-12-03_1.csv", "file:/data/", 500, 10, 3, Duration.ofSeconds(1), Duration.ofSeconds(60),
 			Duration.ofSeconds(8), 5));
 
 	@Test

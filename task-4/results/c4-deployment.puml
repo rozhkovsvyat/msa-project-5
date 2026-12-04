@@ -32,7 +32,7 @@ Deployment_Node(gcp, "Google Cloud, проект TradeWare", "один реги�
     ContainerDb(secret, "Пароль БД", "секрет", "Передаётся в Cloud Run\nпеременной окружения")
   }
   Deployment_Node(sql, "Cloud SQL for PostgreSQL", "HA: основной\nи резервный узел,\nбез публичного IP") {
-    ContainerDb(nom_db, "БД номенклатуры", "PostgreSQL", "products, products_rejected,\nBATCH_*")
+    ContainerDb(nom_db, "БД номенклатуры", "PostgreSQL", "products, products_staging,\nproducts_rejected, BATCH_*")
     ContainerDb(ref_db, "БД справочных данных", "PostgreSQL", "loyality_data")
   }
 }

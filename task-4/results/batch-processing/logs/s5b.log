@@ -1,23 +1,147 @@
  Container msa5-task4-postgresdb-1 Running 
  Container msa5-task4-postgresdb-1 Waiting 
  Container msa5-task4-postgresdb-1 Healthy 
- Container msa5-task4-app-run-2cd76f9c601c Creating 
- Container msa5-task4-app-run-2cd76f9c601c Created 
-2026-12-03T15:05:31.331Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-03T15:05:31.337Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-03T15:05:34.524Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-03T15:05:35.340Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1e8ab90f
-2026-12-03T15:05:35.343Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-03T15:05:37.829Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 8.008 seconds (process running for 9.94)
-2026-12-03T15:05:37.837Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-2026-12-03T15:05:38.363Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/warehouse-10000.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:4f1c1b5c414d86b192aad67148c791d0ed2df8c6f73871ae0589a8ec23853e97, type=class java.lang.String, identifying=true}'}]
-2026-12-03T15:05:38.408Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/warehouse-10000.csv, запуск 5, экземпляр задания 5
-2026-12-03T15:05:38.428Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [step1]
-2026-12-03T15:05:46.180Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [step1] executed in 7s750ms
-2026-12-03T15:05:46.180Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 10000
-2026-12-03T15:05:46.232Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/generated/warehouse-10000.csv, запуск 5, прочитано 10000, записано 10000, отклонённых строк версии файла 0, коммитов 21, откатов 0, 7835 мс
-2026-12-03T15:05:46.243Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шага: чтение 894 мс, обработка с поиском лояльности 5161 мс, запись 870 мс
-2026-12-03T15:05:46.256Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/warehouse-10000.csv, type=class java.lang.String, identifying=true}','fileVersion':'{value=sha256:4f1c1b5c414d86b192aad67148c791d0ed2df8c6f73871ae0589a8ec23853e97, type=class java.lang.String, identifying=true}'}] and the following status: [COMPLETED] in 7s835ms
-2026-12-03T15:05:46.259Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/warehouse-10000.csv (версия sha256:4f1c1b5c414d): COMPLETED, код выхода 0, HTTP 200 — загружен
-2026-12-03T15:05:46.313Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-03T15:05:46.324Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+ Container msa5-task4-app-run-0880c22332fe Creating 
+ Container msa5-task4-app-run-0880c22332fe Created 
+2026-12-04T13:03:08.280Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
+2026-12-04T13:03:08.283Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-04T13:03:09.897Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T13:03:10.313Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@730f9695
+2026-12-04T13:03:10.314Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T13:03:11.415Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.002 seconds (process running for 4.78)
+2026-12-04T13:03:11.418Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
+2026-12-04T13:03:11.488Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-limit/2026-12-04_2.csv: склад wh-limit, 2026-12-04, смена 2, версия sha256:48fea193ff03
+2026-12-04T13:03:11.527Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-limit/2026-12-04_2.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-limit, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:48fea193ff037de2b8b569e7d74707ad638f850198ebeecb3c94d13b55f30325, type=class java.lang.String, identifying=true}','shift':'{value=2, type=class java.lang.Long, identifying=false}'}]
+2026-12-04T13:03:11.599Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-limit/2026-12-04_2.csv, запуск 5, экземпляр задания 5
+2026-12-04T13:03:11.610Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-04T13:03:15.054Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7001 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107001,607001,item_107001,n/a,Loyality_on
+2026-12-04T13:03:15.066Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7002 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107002,607002,item_107002,n/a,Loyality_off
+2026-12-04T13:03:15.071Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7003 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107003,607003,item_107003,n/a,Loyality_off
+2026-12-04T13:03:15.076Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7004 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107004,607004,item_107004,n/a,Loyality_off
+2026-12-04T13:03:15.081Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7005 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107005,607005,item_107005,n/a,Loyality_on
+2026-12-04T13:03:15.086Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7006 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107006,607006,item_107006,n/a,Loyality_on
+2026-12-04T13:03:15.093Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7007 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107007,607007,item_107007,n/a,Loyality_on
+2026-12-04T13:03:15.097Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7008 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107008,607008,item_107008,n/a,Loyality_on
+2026-12-04T13:03:15.102Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7009 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107009,607009,item_107009,n/a,Loyality_off
+2026-12-04T13:03:15.107Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7010 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107010,607010,item_107010,n/a,Loyality_on
+2026-12-04T13:03:15.112Z  WARN 1 --- [           main] c.e.b.RejectedLineRecorder               : Отклонена строка 7011 файла file:/data/generated/wh-limit/2026-12-04_2.csv: ошибка формата: For input string: "n/a" | 107011,607011,item_107011,n/a,Loyality_on
+2026-12-04T13:03:15.119Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error executing step loadStep in job importProductJob
+
+org.springframework.batch.core.step.skip.SkipLimitExceededException: Skip limit of '10' exceeded
+	at com.example.batchprocessing.RejectedLinesSkipPolicy.shouldSkip(RejectedLinesSkipPolicy.java:41) ~[!/:0.0.1-SNAPSHOT]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[na:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.support.DelegatingIntroductionInterceptor.doProceed(DelegatingIntroductionInterceptor.java:137) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.support.DelegatingIntroductionInterceptor.invoke(DelegatingIntroductionInterceptor.java:124) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:728) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at com.example.batchprocessing.RejectedLinesSkipPolicy$$SpringCGLIB$$0.shouldSkip(<generated>) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.batch.core.step.skip.CompositeSkipPolicy.shouldSkip(CompositeSkipPolicy.java:42) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.skip.ExceptionClassifierSkipPolicy.shouldSkip(ExceptionClassifierSkipPolicy.java:65) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.FaultTolerantChunkProvider.shouldSkip(FaultTolerantChunkProvider.java:133) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.FaultTolerantChunkProvider.read(FaultTolerantChunkProvider.java:90) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.SimpleChunkProvider.lambda$provide$0(SimpleChunkProvider.java:132) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.repeat.support.RepeatTemplate.getNextResult(RepeatTemplate.java:369) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.repeat.support.RepeatTemplate.executeInternal(RepeatTemplate.java:206) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.repeat.support.RepeatTemplate.iterate(RepeatTemplate.java:140) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.SimpleChunkProvider.provide(SimpleChunkProvider.java:127) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.ChunkOrientedTasklet.execute(ChunkOrientedTasklet.java:69) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:383) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:307) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140) ~[spring-tx-6.2.8.jar!/:6.2.8]
+	at org.springframework.batch.core.step.tasklet.TaskletStep$2.doInChunkContext(TaskletStep.java:250) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.scope.context.StepContextRepeatCallback.doInIteration(StepContextRepeatCallback.java:82) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.repeat.support.RepeatTemplate.getNextResult(RepeatTemplate.java:369) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.repeat.support.RepeatTemplate.executeInternal(RepeatTemplate.java:206) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.repeat.support.RepeatTemplate.iterate(RepeatTemplate.java:140) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.tasklet.TaskletStep.doExecute(TaskletStep.java:235) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.AbstractStep.execute(AbstractStep.java:230) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.SimpleStepHandler.handleStep(SimpleStepHandler.java:153) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.AbstractJob.handleStep(AbstractJob.java:408) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.SimpleJob.doExecute(SimpleJob.java:127) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.AbstractJob.execute(AbstractJob.java:307) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:153) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:122) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.util.function.ThrowingConsumer.accept(ThrowingConsumer.java:60) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.util.function.ThrowingConsumer$1.accept(ThrowingConsumer.java:86) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:796) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.lambda$callRunners$3(SpringApplication.java:772) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.SortedOps$SizedRefSortingSink.end(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.AbstractPipeline.copyInto(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.AbstractPipeline.evaluate(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.ReferencePipeline.forEach(Unknown Source) ~[na:na]
+	at org.springframework.boot.SpringApplication.callRunners(SpringApplication.java:772) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:325) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1361) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1350) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at com.example.batchprocessing.BatchProcessingApplication.main(BatchProcessingApplication.java:20) ~[!/:0.0.1-SNAPSHOT]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[na:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:102) ~[app.jar:0.0.1-SNAPSHOT]
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[app.jar:0.0.1-SNAPSHOT]
+	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[app.jar:0.0.1-SNAPSHOT]
+Caused by: org.springframework.batch.item.file.FlatFileParseException: Parsing error at line: 7011 in resource=[URL [file:/data/generated/wh-limit/2026-12-04_2.csv]], input=[107011,607011,item_107011,n/a,Loyality_on]
+	at org.springframework.batch.item.file.FlatFileItemReader.doRead(FlatFileItemReader.java:198) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader.read(AbstractItemCountingItemStreamItemReader.java:93) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at jdk.internal.reflect.GeneratedMethodAccessor5.invoke(Unknown Source) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.support.DelegatingIntroductionInterceptor.doProceed(DelegatingIntroductionInterceptor.java:137) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.support.DelegatingIntroductionInterceptor.invoke(DelegatingIntroductionInterceptor.java:124) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:728) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.batch.item.file.FlatFileItemReader$$SpringCGLIB$$0.read(<generated>) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.SimpleChunkProvider.doRead(SimpleChunkProvider.java:108) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.item.FaultTolerantChunkProvider.read(FaultTolerantChunkProvider.java:86) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	... 53 common frames omitted
+Caused by: org.springframework.beans.TypeMismatchException: Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'; For input string: "n/a"
+	at org.springframework.beans.TypeConverterSupport.convertIfNecessary(TypeConverterSupport.java:87) ~[spring-beans-6.2.8.jar!/:6.2.8]
+	at org.springframework.beans.TypeConverterSupport.convertIfNecessary(TypeConverterSupport.java:45) ~[spring-beans-6.2.8.jar!/:6.2.8]
+	at org.springframework.batch.item.file.mapping.RecordFieldSetMapper.mapFieldSet(RecordFieldSetMapper.java:79) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.item.file.mapping.DefaultLineMapper.mapLine(DefaultLineMapper.java:42) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at com.example.batchprocessing.ReportLineMapper.mapLine(ReportLineMapper.java:27) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ReportLineMapper.mapLine(ReportLineMapper.java:12) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.batch.item.file.FlatFileItemReader.doRead(FlatFileItemReader.java:194) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	... 67 common frames omitted
+Caused by: java.lang.NumberFormatException: For input string: "n/a"
+	at java.base/java.lang.NumberFormatException.forInputString(Unknown Source) ~[na:na]
+	at java.base/java.lang.Long.parseLong(Unknown Source) ~[na:na]
+	at java.base/java.lang.Long.valueOf(Unknown Source) ~[na:na]
+	at org.springframework.util.NumberUtils.parseNumber(NumberUtils.java:204) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.beans.propertyeditors.CustomNumberEditor.setAsText(CustomNumberEditor.java:115) ~[spring-beans-6.2.8.jar!/:6.2.8]
+	at org.springframework.beans.TypeConverterDelegate.doConvertTextValue(TypeConverterDelegate.java:439) ~[spring-beans-6.2.8.jar!/:6.2.8]
+	at org.springframework.beans.TypeConverterDelegate.doConvertValue(TypeConverterDelegate.java:412) ~[spring-beans-6.2.8.jar!/:6.2.8]
+	at org.springframework.beans.TypeConverterDelegate.convertIfNecessary(TypeConverterDelegate.java:161) ~[spring-beans-6.2.8.jar!/:6.2.8]
+	at org.springframework.beans.TypeConverterSupport.convertIfNecessary(TypeConverterSupport.java:80) ~[spring-beans-6.2.8.jar!/:6.2.8]
+	... 73 common frames omitted
+
+2026-12-04T13:03:15.188Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 3s577ms
+2026-12-04T13:03:15.188Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 7000
+2026-12-04T13:03:15.204Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка FAILED: файл file:/data/generated/wh-limit/2026-12-04_2.csv, запуск 5, прочитано 7000, в промежуточную таблицу 7000, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 11, коммитов 14, откатов 1, 3611 мс
+2026-12-04T13:03:15.204Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: SkipLimitExceededException: Skip limit of '10' exceeded ← NumberFormatException: For input string: "n/a"
+2026-12-04T13:03:15.211Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-limit/2026-12-04_2.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-limit, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:48fea193ff037de2b8b569e7d74707ad638f850198ebeecb3c94d13b55f30325, type=class java.lang.String, identifying=true}','shift':'{value=2, type=class java.lang.Long, identifying=false}'}] and the following status: [FAILED] in 3s611ms
+2026-12-04T13:03:15.212Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-limit/2026-12-04_2.csv (версия sha256:48fea193ff03): DATA_ERROR, код выхода 1, HTTP 200 — ошибок в данных больше лимита, остатки не изменены, нужен исправленный файл
+2026-12-04T13:03:15.216Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-04T13:03:15.218Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+

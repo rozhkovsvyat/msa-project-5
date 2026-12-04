@@ -9,7 +9,7 @@ x-app: &app
     postgresdb:
       condition: service_healthy
   volumes:
-    # Файлы отчётов: --inputFile=file:/data/<файл>.csv или objectId в push-запросе.
+    # Файлы отчётов: --inputFile=file:/data/<склад>/<ГГГГ-ММ-ДД>_<смена>.csv или objectId в push-запросе.
     - ./data:/data:ro
   # Ресурсы как у экземпляра в облаке: 1 vCPU и 512 МиБ. Расчёт памяти — в ADR.
   cpus: 1.0
@@ -38,7 +38,7 @@ services:
       timeout: 3s
       retries: 30
 
-  # Режим cli: одна загрузка на запуск контейнера. docker compose up загружает product-data.csv.
+  # Режим cli: одна загрузка на запуск контейнера. docker compose up загружает data/wh-01/2026-12-03_1.csv.
   app:
     <<: *app
     environment:
