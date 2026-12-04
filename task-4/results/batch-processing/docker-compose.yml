@@ -38,7 +38,7 @@ services:
       timeout: 3s
       retries: 30
 
-  # Режим cli: одна загрузка на запуск контейнера. docker compose up загружает data/wh-01/2026-12-03_1.csv.
+  # Режим cli: одна загрузка на запуск контейнера. docker compose up загружает data/wh-01/2026-11-30_1.csv.
   app:
     <<: *app
     environment:

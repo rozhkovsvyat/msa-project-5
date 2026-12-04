@@ -145,7 +145,7 @@ overlapping_runs() {
 }
 
 scenario1() {
-  echo; echo "== 1. docker compose up: wh-01/2026-12-03_1.csv (данные шаблона) → признак лояльности из loyality_data → products"
+  echo; echo "== 1. docker compose up: wh-01/2026-11-30_1.csv (данные шаблона) → признак лояльности из loyality_data → products"
   echo "  До первого запуска приложения таблицы создал PostgreSQL по schema-all.sql:"
   echo "  \$ docker compose exec postgresdb psql -c '\\dt'"
   show '\dt'
@@ -163,8 +163,8 @@ scenario1() {
   echo "  После загрузки:"
   show "SELECT $PCOLS FROM products ORDER BY warehouse, productId"
   check "в products 5 строк" [ "$(sql 'SELECT count(*) FROM products')" = 5 ]
-  check "склад wh-01, дата 2026-12-03 и смена 1 взяты из пути файла" \
-    [ "$(sql "SELECT count(*) FROM products WHERE warehouse = 'wh-01' AND reportDate = '2026-12-03' AND shift = 1")" = 5 ]
+  check "склад wh-01, дата 2026-11-30 и смена 1 взяты из пути файла" \
+    [ "$(sql "SELECT count(*) FROM products WHERE warehouse = 'wh-01' AND reportDate = '2026-11-30' AND shift = 1")" = 5 ]
   check "SKU 20001, 30001, 50001: Loyality_off из файла заменён на Loyality_on из справочника" \
     [ "$(sql "SELECT count(*) FROM products WHERE productSku IN (20001, 30001, 50001) AND productData = 'Loyality_on'")" = 3 ]
   check "промежуточная таблица после применения пуста" [ "$(sql 'SELECT count(*) FROM products_staging')" = 0 ]
@@ -184,11 +184,11 @@ scenario2() {
 
 scenario3() {
   echo; echo "== 3. Отчёт склада wh-01 за следующий день: те же товары с новыми остатками и новый товар"
-  run_app s3.log app --inputFile=file:/data/wh-01/2026-12-04_1.csv; local rc=$?
+  run_app s3.log app --inputFile=file:/data/wh-01/2026-12-01_1.csv; local rc=$?
   check "код выхода 0" [ $rc -eq 0 ]
   show "SELECT $PCOLS FROM products ORDER BY warehouse, productId"
-  check "остаток hammer обновлён: 45 → 30, отчёт 2026-12-04 новее отчёта 2026-12-03" \
-    [ "$(sql "SELECT productAmount || '|' || reportDate FROM products WHERE warehouse = 'wh-01' AND productId = 1")" = "30|2026-12-04" ]
+  check "остаток hammer обновлён: 45 → 30, отчёт 2026-12-01 новее отчёта 2026-11-30" \
+    [ "$(sql "SELECT productAmount || '|' || reportDate FROM products WHERE warehouse = 'wh-01' AND productId = 1")" = "30|2026-12-01" ]
   check "добавлен brick, в products 6 строк" [ "$(sql 'SELECT count(*) FROM products')" = 6 ]
 }
 
@@ -243,7 +243,7 @@ scenario6() {
     > logs/s6-lock.log 2>&1 &
   local lock_pid=$!
   sleep 2
-  run_app s6.log app --inputFile=file:/data/wh-01/2026-12-05_1.csv &
+  run_app s6.log app --inputFile=file:/data/wh-01/2026-12-02_1.csv &
   local app_pid=$!
   # Ждём, пока применение встанет за блокировкой, и даём первой попытке упасть по lock_timeout (2 с).
   for _ in $(seq 240); do
@@ -260,7 +260,7 @@ scenario6() {
   check "в логе временная ошибка при применении, затем откат, пауза и применение" \
     awk '/Временная ошибка БД при применении отчёта, попытка 1/ { e = NR } /Отчёт применён к остаткам/ { if (e && NR > e) p = 1 } END { exit !p }' logs/s6.log
   check "после повтора остаток hammer = 28" [ "$(sql "SELECT productAmount FROM products WHERE warehouse = 'wh-01' AND productId = 1")" = 28 ]
-  steps_of file:/data/wh-01/2026-12-05_1.csv
+  steps_of file:/data/wh-01/2026-12-02_1.csv
 }
 
 scenario7() {
@@ -659,20 +659,20 @@ scenario13() {
 }
 
 scenario14() {
-  echo; echo "== 14. Старый отчёт после нового: склад wh-01, в остатках отчёт 2026-12-05 смены 1, приходит отчёт 2026-12-04 смены 2"
+  echo; echo "== 14. Старый отчёт после нового: склад wh-01, в остатках отчёт 2026-12-02 смены 1, приходит отчёт 2026-12-01 смены 2"
   show "SELECT $PCOLS FROM products WHERE warehouse = 'wh-01' ORDER BY productId"
-  local f=file:/data/wh-01/2026-12-04_2.csv
-  echo "  В файле 2026-12-04_2: hammer 33, brick 490 и новый товар cement 50"
+  local f=file:/data/wh-01/2026-12-01_2.csv
+  echo "  В файле 2026-12-01_2: hammer 33, brick 490 и новый товар cement 50"
   run_app s14a.log app --inputFile=$f > /dev/null; local rc=$?; app_lines s14a.log | grep -E 'применён|Итог'
   check "код выхода 0" [ $rc -eq 0 ]
   check "в логе: применена 1 строка, 2 не применены — в остатках отчёт новее" \
     grep -q 'применено строк 1, не применено — в остатках отчёт новее: 2' logs/s14a.log
-  check "hammer 28 и brick 480 из отчёта 2026-12-05 не затёрты" \
-    [ "$(sql "SELECT string_agg(productAmount || '@' || reportDate, ' ' ORDER BY productId) FROM products WHERE warehouse = 'wh-01' AND productId IN (1, 6)")" = "28@2026-12-05 480@2026-12-05" ]
-  check "cement, которого в остатках не было, добавлен из отчёта 2026-12-04 смены 2" \
-    [ "$(sql "SELECT productAmount || '@' || reportDate || '#' || shift FROM products WHERE warehouse = 'wh-01' AND productId = 7")" = "50@2026-12-04#2" ]
-  local f2=file:/data/wh-01/2026-12-05_2.csv
-  echo "  Отчёт 2026-12-05 смены 2: hammer 25"
+  check "hammer 28 и brick 480 из отчёта 2026-12-02 не затёрты" \
+    [ "$(sql "SELECT string_agg(productAmount || '@' || reportDate, ' ' ORDER BY productId) FROM products WHERE warehouse = 'wh-01' AND productId IN (1, 6)")" = "28@2026-12-02 480@2026-12-02" ]
+  check "cement, которого в остатках не было, добавлен из отчёта 2026-12-01 смены 2" \
+    [ "$(sql "SELECT productAmount || '@' || reportDate || '#' || shift FROM products WHERE warehouse = 'wh-01' AND productId = 7")" = "50@2026-12-01#2" ]
+  local f2=file:/data/wh-01/2026-12-02_2.csv
+  echo "  Отчёт 2026-12-02 смены 2: hammer 25"
   run_app s14b.log app --inputFile=$f2 > /dev/null; rc=$?; app_lines s14b.log | grep -E 'применён|Итог'
   check "код выхода 0, вторая смена того же дня новее первой: hammer = 25, смена 2" \
     [ $rc -eq 0 -a "$(sql "SELECT productAmount || '#' || shift FROM products WHERE warehouse = 'wh-01' AND productId = 1")" = "25#2" ]
@@ -748,6 +748,111 @@ scenario16() {
   steps_of $f
 }
 
+scenario17() {
+  echo; echo "== 17. Отчёт с датой позже сегодняшней: склад wh-future, отчёт за завтра, затем тот же отчёт за сегодня"
+  local today tomorrow
+  today=$(sql "SELECT (now() AT TIME ZONE 'Europe/Moscow')::date")
+  tomorrow=$(sql "SELECT (now() AT TIME ZONE 'Europe/Moscow')::date + 1")
+  ./scripts/generate-data.sh future "$today" "$tomorrow" | sed 's/^/  /'
+  local f=file:/data/generated/wh-future/${tomorrow}_1.csv f0=file:/data/generated/wh-future/${today}_1.csv
+  echo "  Сегодня по Москве $today. Режим cli, отчёт за $tomorrow:"
+  run_app s17a.log app --inputFile=$f; local rc=$?
+  check "код выхода 1" [ $rc -eq 1 ]
+  check "итог FUTURE_DATE: дата позже сегодняшней, загрузка не начата" grep -q 'FUTURE_DATE, код выхода 1, HTTP 400' logs/s17a.log
+  check "запуска в JobRepository нет, промежуточная таблица и остатки не тронуты" \
+    [ -z "$(status_of $f 1)" -a "$(staged 800001 800100)" = 0 -a "$(rows 800001 800100)" = 0 ]
+  echo "  Режим service, push-запрос о том же файле:"
+  docker compose --profile service up -d --wait loader > /dev/null 2>&1
+  local resp; resp=$(push_one generated/wh-future/${tomorrow}_1.csv)
+  echo "    $resp"
+  check "ответ 400 FUTURE_DATE: повторные доставки не помогут, после лимита сообщение уйдёт в топик недоставленных" \
+    [ "${resp%%:*}" = "400 FUTURE_DATE" ]
+  docker compose --profile service logs --no-log-prefix loader > logs/s17-loader.log 2>&1
+  docker compose --profile service stop loader > /dev/null 2>&1
+  echo "  Тот же отчёт за сегодня, $today, режим cli:"
+  run_app s17b.log app --inputFile=$f0 > /dev/null; rc=$?; app_lines s17b.log | grep -E 'Файл|применён|Итог'
+  check "код выхода 0: отчёт за сегодня загружен, 100 строк склада wh-future с датой $today" \
+    [ $rc -eq 0 -a "$(sql "SELECT count(*) FROM products WHERE warehouse = 'wh-future' AND reportDate = '$today'")" = 100 ]
+}
+
+# instance_of <файл> — экземпляр задания последнего запуска файла.
+instance_of() {
+  sql "SELECT e.job_instance_id FROM batch_job_execution e JOIN batch_job_execution_params p USING (job_execution_id)
+       WHERE p.parameter_name = 'inputFile' AND p.parameter_value = '$1' ORDER BY e.job_execution_id DESC LIMIT 1"
+}
+
+# age_instance <экземпляр> <дней> — сдвинуть время всех запусков и шагов экземпляра в прошлое. Так выглядит загрузка,
+# к которой давно не возвращались: очистка смотрит на последнее время создания, старта, окончания и фиксации.
+age_instance() {
+  local d="interval '$2 days'"
+  sql "UPDATE batch_step_execution s SET create_time = s.create_time - $d, start_time = s.start_time - $d,
+         end_time = s.end_time - $d, last_updated = s.last_updated - $d
+       FROM batch_job_execution e WHERE e.job_execution_id = s.job_execution_id AND e.job_instance_id = $1" > /dev/null
+  sql "UPDATE batch_job_execution SET create_time = create_time - $d, start_time = start_time - $d,
+         end_time = end_time - $d, last_updated = last_updated - $d WHERE job_instance_id = $1" > /dev/null
+}
+
+# cleanup_call — запрос плановой очистки к сервису, как от Cloud Scheduler; печатает «HTTP-код итог».
+cleanup_call() {
+  docker run --rm --network $NET --entrypoint curl batch-processing -s -w ' %{http_code}' -X POST \
+    http://loader:8080/maintenance/staging-cleanup | awk '{ code = $NF; $NF = ""; sub(/ $/, ""); print code, $0 }'
+}
+
+scenario18() {
+  echo; echo "== 18. Плановая очистка промежуточной таблицы: загрузки без запусков и фиксаций дольше 7 дней удаляются,"
+  echo "   тот же файл после очистки загружается с первой строки"
+  local f=file:/data/generated/wh-abandoned/2026-12-04_1.csv name=msa5-task4-abandoned
+  local fy=file:/data/generated/wh-young/2026-12-04_1.csv
+  start_bg $name $f
+  wait_staged 900001 920000 5000
+  docker kill $name > /dev/null; docker logs $name > logs/s18a.log 2>&1; docker rm $name > /dev/null
+  local done_rows inst; done_rows=$(staged 900001 920000); inst=$(instance_of $f)
+  echo "  Загрузка склада wh-abandoned, 20 000 строк, прервана docker kill после $done_rows строк. Экземпляр задания $inst"
+  echo "  Склад wh-young: 3 000 строк, в строках 2001–2012 остаток не число:"
+  run_app s18b.log app --inputFile=$fy > /dev/null; local rc=$?; app_lines s18b.log | grep -E 'Итог'
+  local yinst; yinst=$(instance_of $fy)
+  check "загрузка wh-young остановлена на лимите ошибок, код выхода 1, в промежуточной таблице 2 000 строк" \
+    [ $rc -eq 1 -a "$(staged 930001 933000)" = 2000 ]
+  echo "  Загрузку wh-abandoned больше никто не продолжит: её запуски сдвинуты на 8 дней назад."
+  echo "  Загрузка wh-young, экземпляр $yinst, — на 6 дней назад, это меньше срока"
+  age_instance $inst 8; age_instance $yinst 6
+  show "SELECT jobInstanceId AS instance, count(*) AS staged_rows FROM products_staging GROUP BY jobInstanceId ORDER BY 1"
+  show "SELECT e.job_instance_id AS instance, e.job_execution_id AS run, e.status, e.exit_code, e.last_updated
+        FROM batch_job_execution e WHERE e.job_instance_id IN ($inst, $yinst) ORDER BY run"
+  local before; before="$(sql "SELECT count(*) || '|' || sum(productAmount) FROM products")|$(sql "SELECT count(*) FROM products_rejected")"
+  docker compose --profile service up -d --wait loader > /dev/null 2>&1
+  echo "  \$ curl -X POST http://loader:8080/maintenance/staging-cleanup   # в облаке запрос раз в сутки шлёт Cloud Scheduler"
+  local resp; resp=$(cleanup_call)
+  echo "    $resp"
+  check "ответ 200: очищена одна загрузка, удалено $done_rows строк" \
+    [ "${resp%%;*}" = "200 очистка промежуточной таблицы: удалено загрузок 1, строк $done_rows, пропущено из-за параллельных запусков 0" ]
+  check "строк загрузки wh-abandoned в промежуточной таблице нет" [ "$(staged 900001 920000)" = 0 ]
+  check "экземпляр $inst и его запуски удалены из JobRepository" \
+    [ "$(sql "SELECT (SELECT count(*) FROM batch_job_instance WHERE job_instance_id = $inst) || '|' || (SELECT count(*) FROM batch_job_execution WHERE job_instance_id = $inst)")" = "0|0" ]
+  check "загрузка wh-young моложе 7 дней не тронута: 2 000 строк, экземпляр $yinst на месте" \
+    [ "$(staged 930001 933000)|$(instance_of $fy)" = "2000|$yinst" ]
+  check "остатки и отклонённые строки не изменились" \
+    [ "$(sql "SELECT count(*) || '|' || sum(productAmount) FROM products")|$(sql "SELECT count(*) FROM products_rejected")" = "$before" ]
+  docker compose --profile service logs --no-log-prefix loader > logs/s18-loader.log 2>&1
+  echo "  Лог сервиса:"
+  app_lines s18-loader.log | grep -E 'Очистка|очистки'
+  echo "  Повторный вызов:"
+  resp=$(cleanup_call)
+  echo "    $resp"
+  check "ответ 200, удалять нечего" \
+    [ "${resp%%;*}" = "200 очистка промежуточной таблицы: удалено загрузок 0, строк 0, пропущено из-за параллельных запусков 0" ]
+  echo "  Тот же файл wh-abandoned снова, например сообщение переотправили из топика недоставленных:"
+  resp=$(push_one generated/wh-abandoned/2026-12-04_1.csv)
+  echo "    $resp"
+  check "ответ 200, новый экземпляр задания $(instance_of $f) вместо $inst, файл прочитан с первой строки: 20 000" \
+    [ "${resp%% *}|$(last_read $f)" = "200|20000" -a "$(instance_of $f)" != "$inst" ]
+  check "в остатках все 20 000 строк файла, сумма как в файле, промежуточная таблица пуста" \
+    [ "$(rows 900001 920000 wh-abandoned)|$(amount_sum wh-abandoned)|$(staged 900001 920000)" = "20000|$(file_sum generated/wh-abandoned/2026-12-04_1.csv)|0" ]
+  steps_of $f
+  docker compose --profile service logs --no-log-prefix loader > logs/s18-loader.log 2>&1
+  docker compose --profile service stop loader > /dev/null 2>&1
+}
+
 echo "Прогон $(date '+%Y-%m-%d %H:%M:%S %z'), $(docker compose version)"
 if [[ $# -gt 0 ]]; then
   "scenario$1"
@@ -755,7 +860,7 @@ else
   docker compose --profile service down -v > /dev/null 2>&1
   docker compose up -d --wait postgresdb 2>&1 | tail -1
   echo "Генерация файлов:"; ./scripts/generate-data.sh
-  for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do "scenario$n"; done
+  for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do "scenario$n"; done
 fi
 echo
 echo "Прогон занял $((($(date +%s) - T0) / 60)) мин, из них ожидание свободного CPU $(((${QUIET_BUDGET:-600} - QUIET_LEFT) / 60)) мин"

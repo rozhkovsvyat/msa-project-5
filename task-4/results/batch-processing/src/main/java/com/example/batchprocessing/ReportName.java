@@ -1,5 +1,6 @@
 package com.example.batchprocessing;
 
+import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -39,6 +40,15 @@ public record ReportName(String warehouse, LocalDate reportDate, int shift) {
 		catch (DateTimeException e) {
 			return Optional.empty();
 		}
+	}
+
+	/**
+	 * Дата отчёта позже сегодняшней в часовом поясе компании (решение владельца 04.12.2026). Отчёт за день, который
+	 * ещё не наступил, — ошибка даты в ERP: из-за правила «старый отчёт не затирает новый» он заблокировал бы обновление
+	 * строк склада настоящими отчётами до этой даты.
+	 */
+	boolean fromFuture(Clock clock) {
+		return reportDate.isAfter(LocalDate.now(clock));
 	}
 
 	@Override

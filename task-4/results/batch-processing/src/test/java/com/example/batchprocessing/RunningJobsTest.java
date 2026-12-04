@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import java.time.Duration;
+import java.time.ZoneId;
 
 import org.junit.jupiter.api.Test;
 
@@ -20,8 +21,8 @@ class RunningJobsTest {
 	private final JobOperator jobOperator = mock(JobOperator.class);
 
 	private final RunningJobs runningJobs = new RunningJobs(jobOperator, new ImportProperties("service",
-			"file:/data/wh-01/2026-12-03_1.csv", "file:/data/", 500, 10, 3, Duration.ofSeconds(1), Duration.ofSeconds(60),
-			Duration.ofSeconds(8), 5));
+			"file:/data/wh-01/2026-11-30_1.csv", "file:/data/", 500, 10, 3, Duration.ofSeconds(1), Duration.ofSeconds(60),
+			Duration.ofSeconds(8), 5, ZoneId.of("Europe/Moscow"), Duration.ofDays(7)));
 
 	@Test
 	void refusesNewImportsAfterStop() {

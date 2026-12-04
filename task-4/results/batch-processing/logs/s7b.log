@@ -1,18 +1,18 @@
  Container msa5-task4-postgresdb-1 Running 
  Container msa5-task4-postgresdb-1 Waiting 
  Container msa5-task4-postgresdb-1 Healthy 
- Container msa5-task4-app-run-b774b8fcb07d Creating 
- Container msa5-task4-app-run-b774b8fcb07d Created 
-2026-12-04T13:04:09.690Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-04T13:04:09.693Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-04T13:04:11.382Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-04T13:04:11.782Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1f7076bc
-2026-12-04T13:04:11.783Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-04T13:04:12.784Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.898 seconds (process running for 4.784)
-2026-12-04T13:04:12.786Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-2026-12-04T13:04:12.871Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-kill/2026-12-04_1.csv: склад wh-kill, 2026-12-04, смена 1, версия sha256:4eeb20d324af
-2026-12-04T13:04:12.901Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-kill/2026-12-04_1.csv загружает запуск 8: последняя фиксация 8 с назад, порог прерванного запуска 60 с
-2026-12-04T13:04:12.902Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-kill/2026-12-04_1.csv (версия sha256:4eeb20d324af): IN_PROGRESS, код выхода 2, HTTP 409 — эту версию файла загружает другой запуск, повторить позже
-2026-12-04T13:04:12.906Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-04T13:04:12.908Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+ Container msa5-task4-app-run-a97d0156d3ac Creating 
+ Container msa5-task4-app-run-a97d0156d3ac Created 
+2026-12-04T16:54:50.800Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
+2026-12-04T16:54:50.803Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-04T16:54:52.394Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T16:54:52.868Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@587a1cfb
+2026-12-04T16:54:52.869Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T16:54:53.997Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.991 seconds (process running for 4.809)
+2026-12-04T16:54:54.000Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-04T16:54:54.106Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-kill/2026-12-04_1.csv: склад wh-kill, 2026-12-04, смена 1, версия sha256:4eeb20d324af
+2026-12-04T16:54:54.172Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-kill/2026-12-04_1.csv загружает запуск 8: последняя фиксация 8 с назад, порог прерванного запуска 60 с
+2026-12-04T16:54:54.173Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-kill/2026-12-04_1.csv (версия sha256:4eeb20d324af): IN_PROGRESS, код выхода 2, HTTP 409 — эту версию файла загружает другой запуск, повторить позже
+2026-12-04T16:54:54.177Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-04T16:54:54.180Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
 

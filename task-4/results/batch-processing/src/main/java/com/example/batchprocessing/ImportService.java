@@ -9,7 +9,9 @@ import static com.example.batchprocessing.BatchConfiguration.WAREHOUSE;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
@@ -43,7 +45,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionException;
 
 /**
- * Загрузка одного файла: склад, дата и смена из пути, версия файла, продолжение прерванного запуска, запуск задания и итог.
+ * Загрузка одного файла: склад, дата и смена из пути, проверка даты, версия файла, продолжение прерванного запуска,
+ * запуск задания и итог.
  * Общая часть для режима cli (контейнер на файл) и режима service (push-запросы Pub/Sub).
  */
 @Service
@@ -63,6 +66,9 @@ public class ImportService {
 
 	private final RunningJobs runningJobs;
 
+	/** Часы в часовом поясе компании: по ним проверяется, что дата отчёта не позже сегодняшней. */
+	private final Clock clock;
+
 	public ImportService(JobLauncher jobLauncher, Job importProductJob, JobRepository jobRepository,
 			ResourceLoader resourceLoader, ImportProperties props, RunningJobs runningJobs) {
 		this.jobLauncher = jobLauncher;
@@ -71,6 +77,7 @@ public class ImportService {
 		this.resourceLoader = resourceLoader;
 		this.props = props;
 		this.runningJobs = runningJobs;
+		this.clock = Clock.system(props.timeZone());
 	}
 
 	/** @param detail сколько строк применено к остаткам и сколько нет, потому что в остатках отчёт новее */
@@ -97,6 +104,11 @@ public class ImportService {
 				log.error("Имя файла {} не по соглашению {}: склад, дату и смену взять неоткуда", inputFile,
 						ReportName.CONVENTION);
 				return finish(new Result(ImportOutcome.BAD_NAME, inputFile, null));
+			}
+			if (report.fromFuture(clock)) {
+				log.error("Дата отчёта {} в пути {} позже сегодняшней ({}, часовой пояс {}): отчёт за день, который ещё не наступил, не загружаю",
+						report.reportDate(), inputFile, LocalDate.now(clock), clock.getZone());
+				return finish(new Result(ImportOutcome.FUTURE_DATE, inputFile, null));
 			}
 			Resource resource = resourceLoader.getResource(inputFile);
 			String version;

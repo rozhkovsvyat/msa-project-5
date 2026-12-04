@@ -1,17 +1,17 @@
  Container msa5-task4-postgresdb-1 Running 
  Container msa5-task4-postgresdb-1 Waiting 
  Container msa5-task4-postgresdb-1 Healthy 
- Container msa5-task4-app-run-3289e45b33d6 Creating 
- Container msa5-task4-app-run-3289e45b33d6 Created 
-2026-12-04T13:02:29.513Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-04T13:02:29.515Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-04T13:02:31.124Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-04T13:02:31.529Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6eb17ec8
-2026-12-04T13:02:31.531Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-04T13:02:32.528Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.809 seconds (process running for 4.648)
-2026-12-04T13:02:32.531Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-2026-12-04T13:02:32.539Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/wh-01/2026-12-03_1.csv: склад wh-01, 2026-12-03, смена 1, версия sha256:b90b4ffffcd2
-2026-12-04T13:02:32.637Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/wh-01/2026-12-03_1.csv этой версии уже загружен успешно, повторная загрузка не нужна
-2026-12-04T13:02:32.637Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/wh-01/2026-12-03_1.csv (версия sha256:b90b4ffffcd2): ALREADY_LOADED, код выхода 0, HTTP 200 — эта версия файла уже загружена
-2026-12-04T13:02:32.641Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-04T13:02:32.643Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+ Container msa5-task4-app-run-3a38f5173d92 Creating 
+ Container msa5-task4-app-run-3a38f5173d92 Created 
+2026-12-04T16:53:13.326Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
+2026-12-04T16:53:13.329Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-04T16:53:14.857Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T16:53:15.264Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7a0ef219
+2026-12-04T16:53:15.265Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T16:53:16.468Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.933 seconds (process running for 4.718)
+2026-12-04T16:53:16.529Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-04T16:53:16.539Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/wh-01/2026-11-30_1.csv: склад wh-01, 2026-11-30, смена 1, версия sha256:b90b4ffffcd2
+2026-12-04T16:53:16.634Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/wh-01/2026-11-30_1.csv этой версии уже загружен успешно, повторная загрузка не нужна
+2026-12-04T16:53:16.634Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/wh-01/2026-11-30_1.csv (версия sha256:b90b4ffffcd2): ALREADY_LOADED, код выхода 0, HTTP 200 — эта версия файла уже загружена
+2026-12-04T16:53:16.638Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-04T16:53:16.640Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

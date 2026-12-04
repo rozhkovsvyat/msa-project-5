@@ -2,12 +2,16 @@ package com.example.batchprocessing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.Test;
 
 /**
- * Склад, дата и смена из пути объекта: {@code <склад>/<ГГГГ-ММ-ДД>_<смена>.csv}.
+ * Склад, дата и смена из пути объекта: {@code <склад>/<ГГГГ-ММ-ДД>_<смена>.csv}. Отчёт с датой позже сегодняшней.
  */
 class ReportNameTest {
 
@@ -45,6 +49,23 @@ class ReportNameTest {
 		assertThat(ReportName.parse("file:/data/WH-01/2026-12-04_1.csv", BUCKET)).isEmpty();
 		assertThat(ReportName.parse("file:/data/wh-01/2026-12-04_1.CSV", BUCKET)).isEmpty();
 		assertThat(ReportName.parse(null, BUCKET)).isEmpty();
+	}
+
+	@Test
+	void reportFromFutureByCompanyTimeZone() {
+		ZoneId moscow = ZoneId.of("Europe/Moscow");
+		ReportName today = new ReportName("wh-01", LocalDate.of(2026, 12, 4), 2);
+		ReportName tomorrow = new ReportName("wh-01", LocalDate.of(2026, 12, 5), 1);
+		ReportName yesterday = new ReportName("wh-01", LocalDate.of(2026, 12, 3), 1);
+		// 23:59:59 по Москве 04.12: завтрашний отчёт ещё из будущего, сегодняшний и вчерашний — нет.
+		Clock beforeMidnight = Clock.fixed(Instant.parse("2026-12-04T20:59:59Z"), moscow);
+		assertThat(tomorrow.fromFuture(beforeMidnight)).isTrue();
+		assertThat(today.fromFuture(beforeMidnight)).isFalse();
+		assertThat(yesterday.fromFuture(beforeMidnight)).isFalse();
+		// Через секунду в Москве уже 05.12, хотя по UTC ещё 04.12: дату считает пояс компании, а не UTC.
+		Clock afterMidnight = Clock.fixed(Instant.parse("2026-12-04T21:00:00Z"), moscow);
+		assertThat(tomorrow.fromFuture(afterMidnight)).isFalse();
+		assertThat(tomorrow.fromFuture(Clock.fixed(Instant.parse("2026-12-04T21:00:00Z"), ZoneOffset.UTC))).isTrue();
 	}
 
 	@Test

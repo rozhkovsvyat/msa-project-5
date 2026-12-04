@@ -18,10 +18,11 @@ title Сервис пакетной загрузки — C3: компонент�
 
 ContainerQueue(pubsub, "Очередь событий", "Google Cloud Pub/Sub", "report-uploaded,\nreport-processed")
 ContainerDb(gcs, "Файловое хранилище", "Google Cloud Storage", "Файлы отчётов")
+Container(scheduler, "Планировщик", "Google Cloud Scheduler", "Раз в сутки — запрос\nочистки промежуточной таблицы")
 
 Container_Boundary(batch, "Сервис пакетной загрузки (Spring Boot 3, Spring Batch 5)") {
   Component(push, "PushController", "Spring MVC", "Приём push-запроса Pub/Sub;\nHTTP-статус ответа:\n200 — подтвердить,\n400, 409 и 503 — доставить ещё раз")
-  Component(service, "ImportService", "Spring", "Склад, дата и смена — из пути\n<склад>/<ГГГГ-ММ-ДД>_<смена>.csv\n(не по соглашению — 400).\nЭкземпляр задания = путь + версия файла.\nПроверяет все запуски экземпляра:\nUNKNOWN и запуск другого процесса\nбез фиксаций дольше 60 с → FAILED →\nпродолжение. Конфликт создания запуска\n(SERIALIZABLE) → повтор")
+  Component(service, "ImportService", "Spring", "Склад, дата и смена — из пути\n<склад>/<ГГГГ-ММ-ДД>_<смена>.csv\n(не по соглашению — 400).\nДата позже сегодняшней\nпо Москве — 400.\nЭкземпляр задания = путь + версия файла.\nПроверяет все запуски экземпляра:\nUNKNOWN и запуск другого процесса\nбез фиксаций дольше 60 с → FAILED →\nпродолжение. Конфликт создания запуска\n(SERIALIZABLE) → повтор")
   Component(running, "RunningJobs", "SmartLifecycle", "SIGTERM: новые загрузки не начинать (503),\nидущие остановить на границе чанка\nили между попытками применения (STOPPED)")
   Component(step, "importProductJob / loadStep", "Spring Batch, chunk 500", "Транзакция на чанк.\nОшибки данных — в products_rejected\n(лимит 10 на версию файла; больше —\nзадание остановлено, остатки не тронуты).\nВременные ошибки БД — повтор чанка,\nпауза после отката")
   Component(apply, "importProductJob / applyStep", "Spring Batch, ApplyReportTasklet", "Весь файл из products_staging\nв products одной транзакцией.\nКлюч — склад + productId; строка\nобновляется, только если отчёт\nне старше (дата, смена).\nПовтор после фиксации ничего не меняет")
@@ -30,6 +31,8 @@ Container_Boundary(batch, "Сервис пакетной загрузки (Sprin
   Component(writer, "stagingWriter", "JdbcBatchItemWriter", "INSERT … ON CONFLICT\n(экземпляр, productId) DO UPDATE")
   Component(rejected, "RejectedLineRecorder", "ItemReadListener,\nItemProcessListener", "Отклонённая строка —\nсразу, отдельной транзакцией")
   Component(done, "JobCompletionNotificationListener", "JobExecutionListener", "Итог загрузки:\nстатус, счётчики, время")
+  Component(maint, "MaintenanceController", "Spring MVC", "POST /maintenance/staging-cleanup:\n200 и итог очистки, 503 — БД недоступна")
+  Component(cleanup, "StagingCleanup", "Spring", "Загрузки без запусков и фиксаций\nдольше 7 дней: строки products_staging\nи экземпляр задания удаляются\nв одной транзакции SERIALIZABLE.\nТот же файл потом грузится\nс первой строки")
   Component(repo, "JobRepository", "Spring Batch, JDBC", "Запуски, статусы, позиция\nчтения в той же транзакции,\nчто и строки чанка")
 }
 
@@ -55,12 +58,17 @@ Rel(apply, nom_db, "DELETE … RETURNING из products_staging,\nupsert в produ
 Rel(rejected, nom_db, "Upsert в products_rejected", "JDBC")
 Rel(repo, nom_db, "BATCH_*", "JDBC")
 Rel(done, pubsub, "Итог в report-processed")
+Rel(scheduler, maint, "Раз в сутки", "HTTPS, OIDC")
+Rel(maint, cleanup, "Очистить")
+Rel(cleanup, repo, "Удаляет экземпляр\nзадания с запусками")
+Rel(cleanup, nom_db, "DELETE из products_staging", "JDBC")
 
 note as poc
   <b>В POC (docker compose)</b>
   файлы — каталог /data, версия — SHA-256 содержимого;
   обе таблицы — в одной базе productsdb;
-  Pub/Sub нет: push-запросы шлёт сценарий;
+  Pub/Sub и Cloud Scheduler нет:
+  push-запросы и запрос очистки шлёт сценарий;
   в режиме cli (контейнер на файл) загрузку
   запускает ImportJobRunner, итог — код выхода.
 end note

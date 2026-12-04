@@ -24,9 +24,9 @@ public class StartupInfo implements ApplicationRunner {
 	@Override
 	public void run(ApplicationArguments args) {
 		Runtime rt = Runtime.getRuntime();
-		log.info("Режим {}, Java {}, куча до {} МиБ, процессоров {}, чанк {}, лимит ошибок на файл {}", props.mode(),
-				Runtime.version(), rt.maxMemory() / (1024 * 1024), rt.availableProcessors(), props.chunkSize(),
-				props.skipLimit());
+		log.info("Режим {}, Java {}, куча до {} МиБ, процессоров {}, чанк {}, лимит ошибок на файл {}, даты отчётов по поясу {}",
+				props.mode(), Runtime.version(), rt.maxMemory() / (1024 * 1024), rt.availableProcessors(), props.chunkSize(),
+				props.skipLimit(), props.timeZone());
 	}
 
 }

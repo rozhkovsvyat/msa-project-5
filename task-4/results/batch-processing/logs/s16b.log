@@ -1,26 +1,25 @@
-2026-12-04T13:14:50.718Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-04T13:14:50.721Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-04T13:14:52.508Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-04T13:14:52.921Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6eb17ec8
-2026-12-04T13:14:52.922Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-04T13:14:54.207Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.306 seconds (process running for 5.189)
-2026-12-04T13:14:54.211Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10
-2026-12-04T13:14:54.223Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-idem/2026-12-04_2.csv: склад wh-idem, 2026-12-04, смена 2, версия sha256:c12e69354928
-2026-12-04T13:14:54.323Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-idem/2026-12-04_2.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-idem, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:c12e693549280d075bfa7a9e42305d20891eb0219a9c334b26ac65abd5c7b40e, type=class java.lang.String, identifying=true}','shift':'{value=2, type=class java.lang.Long, identifying=false}'}]
-2026-12-04T13:14:54.352Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-idem/2026-12-04_2.csv, запуск 107, экземпляр задания 95
-2026-12-04T13:14:54.413Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
-2026-12-04T13:14:56.212Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 1s797ms
-2026-12-04T13:14:56.212Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 2000
-2026-12-04T13:14:56.238Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [applyStep]
-2026-12-04T13:14:58.260Z  WARN 1 --- [           main] c.e.batchprocessing.ApplyReportTasklet   : Временная ошибка БД при применении отчёта, попытка 1 из 3: PSQLException: ERROR: canceling statement due to lock timeout. Транзакция откатана, пауза 1000 мс
-2026-12-04T13:14:59.331Z  INFO 1 --- [           main] c.e.batchprocessing.ApplyReportTasklet   : Отчёт применён к остаткам (склад wh-idem, 2026-12-04, смена 2): строк файла 2000, применено 2000, не применено — в остатках отчёт новее: 0, 69 мс
-2026-12-04T13:15:01.340Z ERROR 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : JobRepository failure forcing rollback
+2026-12-04T17:05:24.410Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
+2026-12-04T17:05:24.413Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-04T17:05:26.006Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T17:05:26.478Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6eb17ec8
+2026-12-04T17:05:26.479Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T17:05:27.701Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.114 seconds (process running for 4.898)
+2026-12-04T17:05:27.704Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-04T17:05:27.716Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-idem/2026-12-04_2.csv: склад wh-idem, 2026-12-04, смена 2, версия sha256:c12e69354928
+2026-12-04T17:05:27.812Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-idem/2026-12-04_2.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-idem, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:c12e693549280d075bfa7a9e42305d20891eb0219a9c334b26ac65abd5c7b40e, type=class java.lang.String, identifying=true}','shift':'{value=2, type=class java.lang.Long, identifying=false}'}]
+2026-12-04T17:05:27.830Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-idem/2026-12-04_2.csv, запуск 96, экземпляр задания 85
+2026-12-04T17:05:27.885Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-04T17:05:29.508Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 1s621ms
+2026-12-04T17:05:29.508Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 2000
+2026-12-04T17:05:29.528Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [applyStep]
+2026-12-04T17:05:31.118Z  INFO 1 --- [           main] c.e.batchprocessing.ApplyReportTasklet   : Отчёт применён к остаткам (склад wh-idem, 2026-12-04, смена 2): строк файла 2000, применено 2000, не применено — в остатках отчёт новее: 0, 1577 мс
+2026-12-04T17:05:33.131Z ERROR 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : JobRepository failure forcing rollback
 
 org.springframework.jdbc.UncategorizedSQLException: PreparedStatementCallback; uncategorized SQLException for SQL [UPDATE BATCH_STEP_EXECUTION
 SET START_TIME = ?, END_TIME = ?, STATUS = ?, COMMIT_COUNT = ?, READ_COUNT = ?, FILTER_COUNT = ?, WRITE_COUNT = ?, EXIT_CODE = ?, EXIT_MESSAGE = ?, VERSION = ?, READ_SKIP_COUNT = ?, PROCESS_SKIP_COUNT = ?, WRITE_SKIP_COUNT = ?, ROLLBACK_COUNT = ?, LAST_UPDATED = ?
 WHERE STEP_EXECUTION_ID = ? AND VERSION = ?
 ]; SQL state [55P03]; error code [0]; ERROR: canceling statement due to lock timeout
-  Where: while updating tuple (3,31) in relation "batch_step_execution"
+  Where: while updating tuple (5,53) in relation "batch_step_execution"
 	at org.springframework.jdbc.core.JdbcTemplate.translateException(JdbcTemplate.java:1557) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:677) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:972) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
@@ -57,8 +56,8 @@ WHERE STEP_EXECUTION_ID = ? AND VERSION = ?
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:153) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:122) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:165) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:134) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -88,7 +87,7 @@ WHERE STEP_EXECUTION_ID = ? AND VERSION = ?
 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[app.jar:0.0.1-SNAPSHOT]
 	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[app.jar:0.0.1-SNAPSHOT]
 Caused by: org.postgresql.util.PSQLException: ERROR: canceling statement due to lock timeout
-  Where: while updating tuple (3,31) in relation "batch_step_execution"
+  Where: while updating tuple (5,53) in relation "batch_step_execution"
 	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2734) ~[postgresql-42.7.7.jar!/:42.7.7]
 	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2421) ~[postgresql-42.7.7.jar!/:42.7.7]
 	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:372) ~[postgresql-42.7.7.jar!/:42.7.7]
@@ -102,8 +101,8 @@ Caused by: org.postgresql.util.PSQLException: ERROR: canceling statement due to 
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:658) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	... 64 common frames omitted
 
-2026-12-04T13:15:01.344Z  INFO 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : Commit failed while step execution data was already updated. Reverting to old version.
-2026-12-04T13:15:01.345Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error executing step applyStep in job importProductJob
+2026-12-04T17:05:33.134Z  INFO 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : Commit failed while step execution data was already updated. Reverting to old version.
+2026-12-04T17:05:33.135Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error executing step applyStep in job importProductJob
 
 org.springframework.batch.core.step.FatalStepExecutionException: JobRepository failure forcing rollback
 	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:442) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
@@ -123,8 +122,8 @@ org.springframework.batch.core.step.FatalStepExecutionException: JobRepository f
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:153) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:122) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:165) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:134) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -157,7 +156,7 @@ Caused by: org.springframework.jdbc.UncategorizedSQLException: PreparedStatement
 SET START_TIME = ?, END_TIME = ?, STATUS = ?, COMMIT_COUNT = ?, READ_COUNT = ?, FILTER_COUNT = ?, WRITE_COUNT = ?, EXIT_CODE = ?, EXIT_MESSAGE = ?, VERSION = ?, READ_SKIP_COUNT = ?, PROCESS_SKIP_COUNT = ?, WRITE_SKIP_COUNT = ?, ROLLBACK_COUNT = ?, LAST_UPDATED = ?
 WHERE STEP_EXECUTION_ID = ? AND VERSION = ?
 ]; SQL state [55P03]; error code [0]; ERROR: canceling statement due to lock timeout
-  Where: while updating tuple (3,31) in relation "batch_step_execution"
+  Where: while updating tuple (5,53) in relation "batch_step_execution"
 	at org.springframework.jdbc.core.JdbcTemplate.translateException(JdbcTemplate.java:1557) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:677) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:972) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
@@ -180,7 +179,7 @@ WHERE STEP_EXECUTION_ID = ? AND VERSION = ?
 	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:435) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	... 46 common frames omitted
 Caused by: org.postgresql.util.PSQLException: ERROR: canceling statement due to lock timeout
-  Where: while updating tuple (3,31) in relation "batch_step_execution"
+  Where: while updating tuple (5,53) in relation "batch_step_execution"
 	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2734) ~[postgresql-42.7.7.jar!/:42.7.7]
 	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2421) ~[postgresql-42.7.7.jar!/:42.7.7]
 	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:372) ~[postgresql-42.7.7.jar!/:42.7.7]
@@ -194,14 +193,14 @@ Caused by: org.postgresql.util.PSQLException: ERROR: canceling statement due to 
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:658) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	... 64 common frames omitted
 
-2026-12-04T13:15:01.346Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [applyStep] executed in 5s107ms
-2026-12-04T13:15:03.352Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error saving batch meta data for step applyStep in job importProductJob. This job is now in an unknown state and should not be restarted.
+2026-12-04T17:05:33.135Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [applyStep] executed in 3s607ms
+2026-12-04T17:05:35.141Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error saving batch meta data for step applyStep in job importProductJob. This job is now in an unknown state and should not be restarted.
 
 org.springframework.jdbc.UncategorizedSQLException: PreparedStatementCallback; uncategorized SQLException for SQL [UPDATE BATCH_STEP_EXECUTION
 SET START_TIME = ?, END_TIME = ?, STATUS = ?, COMMIT_COUNT = ?, READ_COUNT = ?, FILTER_COUNT = ?, WRITE_COUNT = ?, EXIT_CODE = ?, EXIT_MESSAGE = ?, VERSION = ?, READ_SKIP_COUNT = ?, PROCESS_SKIP_COUNT = ?, WRITE_SKIP_COUNT = ?, ROLLBACK_COUNT = ?, LAST_UPDATED = ?
 WHERE STEP_EXECUTION_ID = ? AND VERSION = ?
 ]; SQL state [55P03]; error code [0]; ERROR: canceling statement due to lock timeout
-  Where: while updating tuple (3,31) in relation "batch_step_execution"
+  Where: while updating tuple (5,53) in relation "batch_step_execution"
 	at org.springframework.jdbc.core.JdbcTemplate.translateException(JdbcTemplate.java:1557) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:677) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:972) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
@@ -229,8 +228,8 @@ WHERE STEP_EXECUTION_ID = ? AND VERSION = ?
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:153) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:122) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:165) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:134) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -260,7 +259,7 @@ WHERE STEP_EXECUTION_ID = ? AND VERSION = ?
 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[app.jar:0.0.1-SNAPSHOT]
 	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[app.jar:0.0.1-SNAPSHOT]
 Caused by: org.postgresql.util.PSQLException: ERROR: canceling statement due to lock timeout
-  Where: while updating tuple (3,31) in relation "batch_step_execution"
+  Where: while updating tuple (5,53) in relation "batch_step_execution"
 	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2734) ~[postgresql-42.7.7.jar!/:42.7.7]
 	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2421) ~[postgresql-42.7.7.jar!/:42.7.7]
 	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:372) ~[postgresql-42.7.7.jar!/:42.7.7]
@@ -274,10 +273,10 @@ Caused by: org.postgresql.util.PSQLException: ERROR: canceling statement due to 
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:658) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	... 55 common frames omitted
 
-2026-12-04T13:15:03.399Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка UNKNOWN: файл file:/data/generated/wh-idem/2026-12-04_2.csv, запуск 107, прочитано 2000, в промежуточную таблицу 2000, применено к остаткам 2000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 5, откатов 1, 9016 мс
-2026-12-04T13:15:03.400Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: UncategorizedSQLException: PreparedStatementCallback; uncategorized SQLException for SQL [UPDATE BATCH_STEP_EXECUTION ← PSQLException: ERROR: canceling statement due to lock timeout
-2026-12-04T13:15:03.400Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: FatalStepExecutionException: JobRepository failure forcing rollback ← PSQLException: ERROR: canceling statement due to lock timeout
-2026-12-04T13:15:03.407Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-idem/2026-12-04_2.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-idem, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:c12e693549280d075bfa7a9e42305d20891eb0219a9c334b26ac65abd5c7b40e, type=class java.lang.String, identifying=true}','shift':'{value=2, type=class java.lang.Long, identifying=false}'}] and the following status: [UNKNOWN] in 9s16ms
-2026-12-04T13:15:03.408Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-idem/2026-12-04_2.csv (версия sha256:c12e69354928): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
-2026-12-04T13:15:03.412Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-04T13:15:03.415Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-04T17:05:35.151Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка UNKNOWN: файл file:/data/generated/wh-idem/2026-12-04_2.csv, запуск 96, прочитано 2000, в промежуточную таблицу 2000, применено к остаткам 2000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 5, откатов 1, 7324 мс
+2026-12-04T17:05:35.151Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: UncategorizedSQLException: PreparedStatementCallback; uncategorized SQLException for SQL [UPDATE BATCH_STEP_EXECUTION ← PSQLException: ERROR: canceling statement due to lock timeout
+2026-12-04T17:05:35.152Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: FatalStepExecutionException: JobRepository failure forcing rollback ← PSQLException: ERROR: canceling statement due to lock timeout
+2026-12-04T17:05:35.158Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-idem/2026-12-04_2.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-idem, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:c12e693549280d075bfa7a9e42305d20891eb0219a9c334b26ac65abd5c7b40e, type=class java.lang.String, identifying=true}','shift':'{value=2, type=class java.lang.Long, identifying=false}'}] and the following status: [UNKNOWN] in 7s324ms
+2026-12-04T17:05:35.159Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-idem/2026-12-04_2.csv (версия sha256:c12e69354928): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
+2026-12-04T17:05:35.162Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-04T17:05:35.191Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
