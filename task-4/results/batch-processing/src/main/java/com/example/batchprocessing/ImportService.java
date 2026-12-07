@@ -99,6 +99,11 @@ public class ImportService {
 			return finish(new Result(ImportOutcome.SHUTTING_DOWN, inputFile, null));
 		}
 		try {
+			if (!insideBucket(inputFile)) {
+				log.error("Путь {} содержит недопустимые символы или выходит за пределы бакета {}: загрузку не начинаю",
+						inputFile, props.bucketLocation());
+				return finish(new Result(ImportOutcome.BAD_NAME, inputFile, null));
+			}
 			ReportName report = ReportName.parse(inputFile, props.bucketLocation()).orElse(null);
 			if (report == null) {
 				log.error("Имя файла {} не по соглашению {}: склад, дату и смену взять неоткуда", inputFile,
@@ -137,6 +142,18 @@ public class ImportService {
 		finally {
 			runningJobs.leave();
 		}
+	}
+
+	/**
+	 * Путь внутри бакета (push-запрос и режим cli) проверяется так же, как objectId: белый список и канонический путь.
+	 * Путь вне бакета в режиме cli — явная настройка оператора запуска (аргумент Cloud Run job), его не проверяем.
+	 */
+	private boolean insideBucket(String inputFile) {
+		String bucket = props.bucketLocation();
+		if (inputFile == null || bucket == null || bucket.isEmpty() || !inputFile.startsWith(bucket)) {
+			return true;
+		}
+		return ObjectIds.isValid(inputFile.substring(bucket.length()), bucket);
 	}
 
 	private Result finish(Result result) {

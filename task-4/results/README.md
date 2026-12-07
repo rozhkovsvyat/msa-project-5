@@ -117,7 +117,7 @@
 
 ```bash
 cd task-4/results/batch-processing
-docker compose build                              # сборка jar, 27 тестов, образ batch-processing
+docker compose build                              # сборка jar, 27 тестов (+20 после ревью 08.12), образ batch-processing
 docker compose up -d app                          # база и загрузка data/wh-01/2026-11-30_1.csv (product-data.csv шаблона)
 docker compose logs app                           # лог загрузки
 docker compose exec postgresdb psql -U postgres -d productsdb -c 'SELECT * FROM products'
@@ -248,3 +248,4 @@ docker compose --profile service down -v          # остановить и уд
 - Таблицы создаются скриптами при старте. В облаке нужны миграции (ADR, Р12).
 - Spring Boot 3.5.3 и Spring Batch 5.2 из шаблона, открытая поддержка этих веток закончилась 30.06.2026 (ADR, Р11).
 - Пароли в `.env` и `application.properties` — только для локального запуска.
+- Путь файла из push-запроса и режима cli проверяется белым списком сегментов и каноническим путём внутри бакета (`ObjectIds`). Это закрывает обход через `%2e%2e`, найденный ревью 08.12.2026.

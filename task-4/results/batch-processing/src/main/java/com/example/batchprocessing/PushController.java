@@ -47,7 +47,8 @@ public class PushController {
 	public ResponseEntity<String> push(@RequestBody PushRequest request) {
 		PushMessage message = request.message();
 		String objectId = message == null || message.attributes() == null ? null : message.attributes().get("objectId");
-		if (objectId == null || objectId.isBlank() || objectId.contains("..") || objectId.startsWith("/")) {
+		// Белый список и канонический путь внутри бакета (ObjectIds): закрывает и обход через %2e%2e.
+		if (!ObjectIds.isValid(objectId, props.bucketLocation())) {
 			// Ответ 400: Pub/Sub доставит сообщение ещё раз, после лимита доставок оно уйдёт в топик недоставленных сообщений.
 			log.error("Сообщение {} без корректного objectId", message == null ? null : message.messageId());
 			return ResponseEntity.badRequest().body("нет корректного objectId");
