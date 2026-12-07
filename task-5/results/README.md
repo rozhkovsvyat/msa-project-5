@@ -227,6 +227,7 @@ Prometheus-агент не может собрать метрики сервис
 - Режим `cli` метрик не отдаёт: процесс живёт около 7 с, pull его не поймает. Для Cloud Run job — Pushgateway или OTLP ([ADR-005](ADR-005-metrics.md#режим-cli)). Логи `cli` собираются (сценарий 8).
 - Безопасность Elastic, Prometheus и Alertmanager на стенде выключена, порты только на `127.0.0.1` ([ADR-007](ADR-007-logging.md#безопасность-стенда)).
 - Filebeat читает `docker.sock` от root ([ADR-007](ADR-007-logging.md#безопасность-стенда)).
+- Путь файла из push-запроса и режима cli проверяется белым списком сегментов и каноническим путём внутри бакета (`ObjectIds`). Это закрывает обход через `%2e%2e`, найденный ревью 08.12.2026.
 - `ImportJobSlow` считает среднее время на 2 000 строк, а не p95 длительности задания: так записано Н1, а длительность зависит от размера файла ([ADR-006](ADR-006-alerting.md#почему-в-медленно-не-p95-длительности-задания)).
 - Медленную загрузку на стенде делает триггер в БД (20 мс на строку промежуточной таблицы): на машине разработчика 2 000 строк идут около секунды.
 
@@ -259,4 +260,4 @@ Prometheus-агент не может собрать метрики сервис
 | [23](screenshots/23-kibana-ilm-policies.png) | Политики ILM `batch-app-7d` и `batch-errors-30d` |
 | [24](screenshots/24-grafana-dashboard-alerts-firing.png) | Дашборд Grafana, когда горят `ImportJobFailed` и `ImportJobSlow`: таблица тревог и отметки firing на графиках |
 | [25](screenshots/25-promtool-amtool.png) | `promtool test rules` (13 случаев), `promtool check rules`, `amtool check-config` |
-| [26](screenshots/26-build-tests.png) | Тесты Gradle в сборке образа: 36 тестов прошли |
+| [26](screenshots/26-build-tests.png) | Тесты Gradle в сборке образа: 36 тестов прошли (+20 тестов после ревью 08.12, скриншот не переснят) |
