@@ -29,13 +29,21 @@ groups:
           runbook: "README.md, раздел «Что делать по тревоге»: ImportJobFailed"
 
       # 2. Загрузка медленнее цели Н1: в среднем дольше 30 с на 2 000 строк. Считается по сумме длительности успешных
-      #    заданий и числу прочитанных ими строк, поэтому большой файл (400 000 строк идут ~98 с) тревоги не даёт,
+      #    заданий и числу прочитанных ими строк, поэтому большой файл (400 000 строк идут ~1,5 мин) тревоги не даёт,
       #    если скорость в норме. for: 5m — короткий всплеск тревоги не даёт.
+      #    Условие «за 15 минут прочитано не меньше 2 000 строк»: у каждого задания есть постоянные затраты
+      #    (JobRepository, два шага, SERIALIZABLE) ~0,3 с, и маленький файл на 5 строк в пересчёте на 2 000 строк дал бы
+      #    ~115 с — ложную тревогу. Оно же убирает деление на ноль, когда строк не было (пустой файл, повтор только
+      #    шага применения).
       - alert: ImportJobSlow
         expr: |
-          2000 * sum(increase(spring_batch_job_seconds_sum{spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}[15m]))
-            / sum(increase(import_rows_read_total[15m]))
-          > 30
+          (
+            2000 * sum(increase(spring_batch_job_seconds_sum{spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}[15m]))
+              / sum(increase(import_rows_read_total[15m]))
+            > 30
+          )
+          and on ()
+          sum(increase(import_rows_read_total[15m])) >= 2000
         for: 5m
         labels:
           severity: warning

@@ -166,6 +166,13 @@ public class ImportService {
 			Launch launch = launch(inputFile, params);
 			return finish(new Result(launch.outcome(), inputFile, version, launch.detail()));
 		}
+		catch (RuntimeException e) {
+			// Неожиданная ошибка (не БД и не транзакция — их разбирает launch) не должна пройти мимо итога: без этого
+			// не было бы ни строки итога, ни import_outcomes_total, и тревога ImportJobFailed промолчала бы. INFRA_ERROR —
+			// ответ 503, Pub/Sub повторит доставку.
+			log.error("Неожиданная ошибка при загрузке файла {}", inputFile, e);
+			return finish(new Result(ImportOutcome.INFRA_ERROR, inputFile, null));
+		}
 		finally {
 			runningJobs.leave();
 		}

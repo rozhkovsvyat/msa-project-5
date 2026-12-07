@@ -1,6 +1,6 @@
 # Задание 5. Мониторинг, оповещения и логи сервиса пакетной загрузки
 
-Сервис из задания 4 загружает CSV-отчёты складов об остатках. Здесь к нему добавлены метрики, тревоги с письмами и централизованные логи. Всё поднимается одним `docker compose up` локально и переносится в облако без переделки приложения.
+Сервис из [задания 4](https://github.com/rozhkovsvyat/msa-project-5/tree/task-4) (ветка `task-4`, публикуется вместе со сдачей) загружает CSV-отчёты складов об остатках. Здесь к нему добавлены метрики, тревоги с письмами и централизованные логи. Всё поднимается одним `docker compose up` локально и переносится в облако без переделки приложения.
 
 | Что | Где |
 |---|---|
@@ -25,7 +25,7 @@
 
 - Метрики разбиты на четыре группы. Бизнес: исходы загрузок, время на 2 000 строк, строки, последняя успешная загрузка склада. RED по HTTP-запросам Pub/Sub. USE по CPU, памяти, пулу соединений и потокам. Доступность. У каждой метрики — зачем она и пример PromQL ([METRICS.md](METRICS.md)).
 - Данные логов — поля ECS и свои поля `import.*`, по которым ищут файл, склад и исход ([METRICS.md](METRICS.md#данные-логов), [ADR-007](ADR-007-logging.md)).
-- Диаграмма — [c4-container-to-be.png](c4-container-to-be.png): сервис загрузки, агент, основной Prometheus, Alertmanager, почта, Grafana, Filebeat, Logstash, Elasticsearch, Kibana. Для каждого — что он делает и какой компонент GCP встаёт на его место в облаке. Развёртывание стенда в Docker — [c4-deployment.png](c4-deployment.png).
+- Диаграмма — [c4-container-to-be.png](c4-container-to-be.png): сервис загрузки, агент, основной Prometheus, Alertmanager, почта, Grafana, Filebeat, Logstash, Elasticsearch, Kibana. Для каждого — что он делает и какой компонент GCP встаёт на его место в облаке (строка «В GCP: …» в описании контейнера). Развёртывание стенда в Docker — [c4-deployment.png](c4-deployment.png).
 
 ### Развернуть Prometheus, Grafana и ELK в Docker Compose
 
@@ -50,11 +50,11 @@
   - `ImportJobFailed` (critical, дежурному) — отчёт не применён к остаткам;
   - `ImportJobSlow` (warning, команде) — нарушено Н1 «в среднем до 30 с на 2 000 строк».
 - Третья, `LoaderDown`, — сервис недоступен.
-- Письма уходят в Mailpit. Каждая тревога в прогоне прошла путь pending → firing → письмо → resolved → письмо RESOLVED.
+- Письма уходят в Mailpit. `ImportJobSlow` и `LoaderDown` в прогоне прошли путь pending → firing → письмо → resolved → письмо RESOLVED. У `ImportJobFailed` нет `for`, она сразу firing → письмо → resolved → письмо RESOLVED.
 
 ### Централизованное логирование с ELK, логи в Kibana
 
-- Logstash разбирает строки, отсеивает DEBUG, ставит `event.outcome` и `import.action` («что делать человеку») и раскладывает строки по двум потокам данных: `batch-errors` (30 дней) и `batch-app` (7 дней).
+- Logstash разбирает строки, отсеивает DEBUG, ставит `event.outcome` и `import.action` («что делать человеку») и раскладывает строки по двум потокам данных: `batch-errors` (WARN, ERROR и итоги неуспешных загрузок — 30 дней) и `batch-app` (остальное — 7 дней).
 - Шаблоны, ILM и объекты Kibana ставятся сами.
 - В Kibana есть представление данных «Логи сервиса загрузки» (`batch-*`), поиски «Итоги загрузок файлов» и «Логи сервиса загрузки», дашборд «Логи сервиса загрузки отчётов» (скриншоты 18–23).
 
@@ -87,14 +87,14 @@
 | `prometheus` | 87 МиБ | 400 МиБ |
 | `alertmanager` | 32 МиБ | 100 МиБ |
 | `mailpit` | 33 МиБ | 100 МиБ |
-| `grafana` | 260 МиБ | 300 МиБ |
-| `elasticsearch` | 1 188 МиБ | 1 200 МиБ |
+| `grafana` | 260 МиБ | 384 МиБ |
+| `elasticsearch` | 1 188 МиБ | 1 536 МиБ |
 | `logstash` | 696 МиБ | 768 МиБ |
 | `filebeat` | 55 МиБ | 200 МиБ |
-| `kibana` | 1 069 МиБ | 1 200 МиБ |
+| `kibana` | 1 069 МиБ | 1 400 МиБ |
 | **Всего** | **около 3,9 ГБ** | |
 
-Elasticsearch занимает почти весь лимит: куча 512 МБ, остальное — память вне кучи и кэш файлов индекса, который ядро отдаёт по требованию. Grafana и Kibana близко к лимиту. Если стенд будет жить дольше или данных станет больше, лимиты этих трёх сервисов надо поднять первыми.
+У Elasticsearch куча 512 МБ, остальное — память вне кучи и кэш файлов индекса, который ядро отдаёт по требованию. Лимит 1,5 ГБ оставляет запас: при лимите 1,2 ГБ сервис стоял у самого края. Лимиты Grafana и Kibana подняты по той же причине. Если стенд будет жить дольше или данных станет больше, лимиты этих трёх сервисов надо поднимать первыми.
 
 ### Как запустить
 
@@ -105,7 +105,7 @@ cd task-5/results/batch-processing
 cp .env.example .env                 # задать свои пароли
 docker compose up -d --build         # сборка образа с тестами, стенд поднимается около минуты
 ./scripts/generate-data.sh           # файлы отчётов для сценариев → data/generated/ (в git не входят)
-./run-scenarios.sh 2>&1 | tee run-scenarios.log   # около 20 минут: тревоги ждут свои окна
+./run-scenarios.sh 2>&1 | tee run-scenarios.log   # около 35 минут: тревоги ждут свои окна
 ```
 
 Отдельно:
@@ -129,7 +129,7 @@ docker compose --profile cli down -v
 
 | № | Сценарий | Что произошло |
 |---|---|---|
-| 1 | Стенд поднят с нуля (`down -v`, `up -d`) | 11 контейнеров работают, `es-setup` и `kibana-setup` завершились с кодом 0. У агента обе цели `up`: сервис загрузки и сам агент. В основном Prometheus 182 ряда сервиса с меткой `collector="prometheus-agent"`. Три правила тревог, health `ok`. Все 11 исходов и ряды таймера Spring Batch для `COMPLETED` и `FAILED` есть с нулём ещё до первой загрузки (скриншоты 01–04) |
+| 1 | Стенд поднят с нуля (`down -v`, `up -d`) | 11 контейнеров работают, `es-setup` и `kibana-setup` завершились с кодом 0. У агента обе цели `up`: сервис загрузки и сам агент. В основном Prometheus 182 ряда сервиса с меткой `collector="prometheus-agent"`. Три правила тревог, health `ok`. Все 11 исходов, ряды таймера задания и шагов `loadStep`, `applyStep` для `COMPLETED` и `FAILED` есть с нулём ещё до первой загрузки (скриншоты 01–04) |
 | 2 | Медленная загрузка: БД замедлена триггером на 20 мс на строку промежуточной таблицы, файл `wh-slow` на 2 000 строк | Загрузка шла 42 с и завершилась COMPLETED. Spring Batch записал задание в заранее созданный ряд: ряд успешных заданий один, значение 1. Среднее на 2 000 строк — 42,1 с при пороге 30 с. Через 11 с `ImportJobSlow` в pending, ждёт `for: 5m` (05) |
 | 3 | Файл `wh-bad` с 12 ошибочными строками при лимите 10 и файл `wh-01/report.csv` с путём не по соглашению | Исходы DATA_ERROR (HTTP 200) и BAD_NAME (HTTP 400). `ImportJobFailed` в firing через 20 с, без `for` (06). Обе ошибки — одна группа в Alertmanager и одно письмо дежурному `[FIRING:2] critical: ImportJobFailed` (07, 08) |
 | 4 | `ImportJobSlow` держится 5 минут | Firing через 5 минут после pending (09). Через 61 с (`group_wait` маршрута warning — 1 минута) письмо `[FIRING:1] warning: ImportJobSlow` команде `batch-team@`, а не дежурному (10, 11). Дашборд Grafana в этот момент — 24 |
@@ -184,7 +184,7 @@ Prometheus-агент не может собрать метрики сервис
 | Наружу открыты `env`, `beans`, `mappings`, `health` с `show-details=always` | По `env` видны настройки и пароли | Открыты только `health`, `info`, `prometheus` |
 | `SimpleMeterRegistry` вручную в глобальном реестре (задание 4) | Метрики Spring Batch не попадали бы в Prometheus | Убран, Spring Boot сам добавляет реестр Prometheus |
 | Источник данных Grafana без `uid`, дашборд ссылается на `PBFA97CFB590B2093` | Панели дашборда «datasource not found» | `uid: prometheus-main` в источнике и в каждой панели |
-| Дашборд из одной панели — CPU процесса | Ни задания, ни ошибок, ни HTTP на нём не видно | Дашборд на 23 панели: бизнес, RED, USE, тревоги, всё через `rate`/`increase` |
+| Дашборд из одной панели — CPU процесса | Ни задания, ни ошибок, ни HTTP на нём не видно | Дашборд из 19 панелей в 4 рядах: бизнес, RED, USE, тревоги. Счётчики — через `rate`/`increase`, гистограммы — через `histogram_quantile`; CPU, куча и пул соединений — gauge, они показаны как есть |
 | `app` зависит от несуществующего сервиса `filebeat1` | `docker compose up` падал сразу | Зависимости по `condition: service_healthy` |
 | `openjdk:24-slim`, в образ копируется заранее собранный jar | Образы `openjdk` устарели и не обновляются, Java 24 — не LTS, а проект собирается под Java 17 | `eclipse-temurin:17-jre`, сборка с тестами внутри Dockerfile (задание 4) |
 | Filebeat 7.17, вход `type: docker` с `ids: "*"` | Читал логи всех контейнеров хоста. Вход `docker` устарел, в 9.0 выключен | Filebeat 9.6.0, `filestream` с парсером `container`, только контейнеры проекта с меткой |
@@ -207,15 +207,16 @@ Prometheus-агент не может собрать метрики сервис
 | Файл | Изменение |
 |---|---|
 | [build.gradle](batch-processing/build.gradle) | `spring-boot-starter-actuator`, `micrometer-registry-prometheus` |
-| [application.properties](batch-processing/src/main/resources/application.properties) | `spring.application.name=batch-processing`, `logging.structured.format.console=ecs`, `logging.structured.ecs.service.environment=poc-local`, `spring.main.banner-mode=off`, открытые эндпоинты, общий тег `application`, границы гистограмм `spring.batch.job` и `http.server.requests` |
+| [application.properties](batch-processing/src/main/resources/application.properties) | `spring.application.name=batch-processing`, `logging.structured.format.console=ecs`, `logging.structured.ecs.service.environment=poc-local`, `spring.main.banner-mode=off`, открытые эндпоинты, общий тег `application`, границы гистограмм `spring.batch.job` (5…600 с) и `http.server.requests` (50 мс…300 с); пароль БД убран — только из окружения |
 | [application-service.properties](batch-processing/src/main/resources/application-service.properties) | `server.tomcat.mbeanregistry.enabled=true` — метрики потоков Tomcat |
 | [BatchProcessingApplication.java](batch-processing/src/main/java/com/example/batchprocessing/BatchProcessingApplication.java) | Убран `SimpleMeterRegistry` |
-| [ImportMetrics.java](batch-processing/src/main/java/com/example/batchprocessing/ImportMetrics.java) | Новый: исходы, строки, отклонённые строки, последняя успешная загрузка склада; заранее созданные ряды таймера Spring Batch |
+| [ImportMetrics.java](batch-processing/src/main/java/com/example/batchprocessing/ImportMetrics.java) | Новый: исходы, строки, отклонённые строки, последняя успешная загрузка склада; заранее созданные ряды таймеров Spring Batch — задания и шагов `loadStep`, `applyStep` |
 | [BatchConfiguration.java](batch-processing/src/main/java/com/example/batchprocessing/BatchConfiguration.java) | `BatchObservabilityBeanPostProcessor` — таймеры `spring.batch.job` и `spring.batch.step`; `ImportMetrics` в `RejectedLineRecorder` |
-| [ImportService.java](batch-processing/src/main/java/com/example/batchprocessing/ImportService.java) | MDC `import.file`, `import.warehouse`, `import.report_date`, `import.shift`; итог по файлу с `import.outcome` и `import.http_status`; метрики исхода и строк |
+| [ImportService.java](batch-processing/src/main/java/com/example/batchprocessing/ImportService.java) | MDC `import.file`, `import.warehouse`, `import.report_date`, `import.shift`; итог по файлу с `import.outcome` и `import.http_status`; метрики исхода и строк; неожиданное исключение — итог `INFRA_ERROR`, а не HTTP 500 без итога |
 | [JobCompletionNotificationListener.java](batch-processing/src/main/java/com/example/batchprocessing/JobCompletionNotificationListener.java) | Итог задания парами ключ-значение: `import.job_status`, `import.rows_*`, `event.duration` |
 | [RejectedLineRecorder.java](batch-processing/src/main/java/com/example/batchprocessing/RejectedLineRecorder.java) | Счётчик отклонённых строк |
-| [ImportMetricsTest.java](batch-processing/src/test/java/com/example/batchprocessing/ImportMetricsTest.java) | Новый, 5 тестов. Всего тестов 32, все прошли ([logs/build.log](batch-processing/logs/build.log)) |
+| [ImportMetricsTest.java](batch-processing/src/test/java/com/example/batchprocessing/ImportMetricsTest.java) | Новый, 6 тестов: в том числе ряды задания и шагов Spring Batch с нулём |
+| [ImportServiceUnexpectedErrorTest.java](batch-processing/src/test/java/com/example/batchprocessing/ImportServiceUnexpectedErrorTest.java) | Новый: неожиданное исключение даёт итог `INFRA_ERROR` и счётчик исхода. Всего тестов 34, все прошли ([logs/build.log](batch-processing/logs/build.log)) |
 
 ## Ограничения
 
@@ -231,14 +232,14 @@ Prometheus-агент не может собрать метрики сервис
 |---|---|
 | [01](screenshots/01-agent-targets.png) | Цели Prometheus-агента: сервис загрузки и сам агент — up |
 | [02](screenshots/02-prometheus-targets.png) | Цели основного Prometheus: сам Prometheus и Alertmanager |
-| [03](screenshots/03-prometheus-remote-write.png) | Remote write: в основном Prometheus ряды сервиса с метками `collector` и `env` от агента, `up` = 1 |
+| [03](screenshots/03-prometheus-remote-write.png) | Remote write: в основном Prometheus ряды сервиса с метками `collector` и `env` от агента (снято после загрузок, поэтому рядов больше, чем в сценарии 1), `up` = 1 |
 | [04](screenshots/04-prometheus-rules.png) | Правила тревог: три правила, health ok |
 | [05](screenshots/05-prometheus-importjobslow-pending.png) | `ImportJobSlow` в pending, ждёт `for: 5m` |
 | [06](screenshots/06-prometheus-importjobfailed-firing.png) | `ImportJobFailed` firing по исходам DATA_ERROR и BAD_NAME |
 | [07](screenshots/07-alertmanager-importjobfailed-group.png) | Alertmanager: группа `ImportJobFailed` у получателя `oncall` |
 | [08](screenshots/08-mailpit-importjobfailed-firing.png) | Письмо `[FIRING:2] critical: ImportJobFailed` в Mailpit |
 | [09](screenshots/09-prometheus-importjobslow-firing.png) | `ImportJobSlow` firing |
-| [10](screenshots/10-alertmanager-two-receivers.png) | Alertmanager: тревоги у двух получателей — `oncall` и `batch-team` |
+| [10](screenshots/10-alertmanager-two-receivers.png) | Alertmanager: тревога `ImportJobSlow` у получателя `batch-team`. Тревоги получателя `oncall` — на скриншоте 13 |
 | [11](screenshots/11-mailpit-importjobslow-firing.png) | Письмо `[FIRING:1] warning: ImportJobSlow` команде |
 | [12](screenshots/12-mailpit-importjobfailed-resolved.png) | Письмо `[RESOLVED] critical: ImportJobFailed` |
 | [13](screenshots/13-prometheus-loaderdown-firing.png) | `LoaderDown` firing |
@@ -253,5 +254,5 @@ Prometheus-агент не может собрать метрики сервис
 | [22](screenshots/22-kibana-index-templates.png) | Шаблоны индексов `batch-app` и `batch-errors` |
 | [23](screenshots/23-kibana-ilm-policies.png) | Политики ILM `batch-app-7d` и `batch-errors-30d` |
 | [24](screenshots/24-grafana-dashboard-alerts-firing.png) | Дашборд Grafana, когда горят `ImportJobFailed` и `ImportJobSlow`: таблица тревог и отметки firing на графиках |
-| [25](screenshots/25-promtool-amtool.png) | `promtool test rules` (11 случаев), `promtool check rules`, `amtool check-config` |
-| [26](screenshots/26-build-tests.png) | Тесты Gradle в сборке образа: 32 теста прошли |
+| [25](screenshots/25-promtool-amtool.png) | `promtool test rules` (13 случаев), `promtool check rules`, `amtool check-config` |
+| [26](screenshots/26-build-tests.png) | Тесты Gradle в сборке образа: 34 теста прошли |

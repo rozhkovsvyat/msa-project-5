@@ -27,15 +27,19 @@ import org.springframework.stereotype.Component;
  * строка может быть отклонена ещё раз).</li>
  * <li>{@code import_last_success_timestamp_seconds{warehouse}} — время последней успешной загрузки склада. Складов
  * десятки, поэтому лейбл допустим; путь файла и id запуска в лейблы не идут.</li>
- * <li>Ряды таймера Spring Batch {@code spring_batch_job_seconds{spring_batch_job_status}} для успешных и упавших
- * заданий создаются при старте с нулём — по той же причине, что и исходы (см. {@link #jobTimer}).</li>
+ * <li>Ряды таймеров Spring Batch {@code spring_batch_job_seconds{spring_batch_job_status}} и
+ * {@code spring_batch_step_seconds{spring_batch_step_name, spring_batch_step_status}} для успешных и упавших заданий
+ * и шагов создаются при старте с нулём — по той же причине, что и исходы (см. {@link #jobTimer}, {@link #stepTimer}).</li>
  * </ul>
  */
 @Component
 public class ImportMetrics {
 
-	/** Статусы заданий, для которых ряд таймера Spring Batch создаётся при старте: успех — для ImportJobSlow, сбой — для дашборда. */
+	/** Статусы заданий и шагов, для которых ряд таймера Spring Batch создаётся при старте: успех — для ImportJobSlow, сбой — для дашборда. */
 	static final List<String> JOB_TIMER_STATUSES = List.of("COMPLETED", "FAILED");
+
+	/** Шаги задания (BatchConfiguration): ряды их таймеров нужны панели «Среднее время шагов» с первого задания. */
+	static final List<String> STEP_NAMES = List.of("loadStep", "applyStep");
 
 	private final MeterRegistry registry;
 
@@ -76,6 +80,9 @@ public class ImportMetrics {
 			.register(registry);
 		for (String status : JOB_TIMER_STATUSES) {
 			jobTimer(registry, status);
+			for (String step : STEP_NAMES) {
+				stepTimer(registry, step, status);
+			}
 		}
 	}
 
@@ -90,6 +97,20 @@ public class ImportMetrics {
 		return Timer.builder("spring.batch.job")
 			.tag("spring.batch.job.name", BatchConfiguration.JOB_NAME)
 			.tag("spring.batch.job.status", status)
+			.tag("error", "none")
+			.register(registry);
+	}
+
+	/**
+	 * То же для шага: без этого первый шаг после старта появлялся бы в {@code spring_batch_step_seconds} сразу
+	 * со своей длительностью, и rate() на дашборде его не видел бы. Теги — как у DefaultBatchStepObservationConvention
+	 * Spring Batch 5.2: имя шага, имя задания, код ExitStatus шага; плюс {@code error} = {@code none} от Micrometer.
+	 */
+	static Timer stepTimer(MeterRegistry registry, String step, String status) {
+		return Timer.builder("spring.batch.step")
+			.tag("spring.batch.step.name", step)
+			.tag("spring.batch.step.job.name", BatchConfiguration.JOB_NAME)
+			.tag("spring.batch.step.status", status)
 			.tag("error", "none")
 			.register(registry);
 	}

@@ -15,10 +15,14 @@ import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.JobInstance;
 import org.springframework.batch.core.JobParameters;
+import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.core.observability.BatchJobContext;
 import org.springframework.batch.core.observability.BatchJobObservation;
 import org.springframework.batch.core.observability.BatchMetrics;
+import org.springframework.batch.core.observability.BatchStepContext;
+import org.springframework.batch.core.observability.BatchStepObservation;
 import org.springframework.batch.core.observability.DefaultBatchJobObservationConvention;
+import org.springframework.batch.core.observability.DefaultBatchStepObservationConvention;
 
 class ImportMetricsTest {
 
@@ -80,6 +84,37 @@ class ImportMetricsTest {
 		assertThat(registry.get("spring.batch.job").timers()).hasSize(ImportMetrics.JOB_TIMER_STATUSES.size());
 		assertThat(registry.get("spring.batch.job").tag("spring.batch.job.status", "COMPLETED").timer().count())
 			.isEqualTo(1);
+	}
+
+	@Test
+	void springBatchStepTimersExistWithZeroAndSpringBatchWritesIntoTheSameSeries() {
+		// Панель «Среднее время шагов» считает rate(): ряды шагов нужны с нулём до первого задания, и Spring Batch
+		// должен писать в них же. Иначе первый шаг после старта на дашборде не виден.
+		for (String step : ImportMetrics.STEP_NAMES) {
+			for (String status : ImportMetrics.JOB_TIMER_STATUSES) {
+				assertThat(registry.get("spring.batch.step").tag("spring.batch.step.name", step)
+					.tag("spring.batch.step.status", status).timer().count()).isZero();
+			}
+		}
+
+		// Так же, как AbstractStep.execute(): наблюдение шага с соглашением Spring Batch и обработчиком Micrometer.
+		ObservationRegistry observations = ObservationRegistry.create();
+		observations.observationConfig().observationHandler(new DefaultMeterObservationHandler(registry));
+		JobExecution jobExecution = new JobExecution(new JobInstance(1L, BatchConfiguration.JOB_NAME), 1L,
+				new JobParameters());
+		StepExecution stepExecution = new StepExecution("loadStep", jobExecution);
+		Observation observation = BatchMetrics
+			.createObservation(BatchStepObservation.BATCH_STEP_OBSERVATION.getName(),
+					new BatchStepContext(stepExecution), observations)
+			.observationConvention(new DefaultBatchStepObservationConvention())
+			.start();
+		stepExecution.setExitStatus(ExitStatus.COMPLETED);
+		observation.stop();
+
+		assertThat(registry.get("spring.batch.step").timers())
+			.hasSize(ImportMetrics.STEP_NAMES.size() * ImportMetrics.JOB_TIMER_STATUSES.size());
+		assertThat(registry.get("spring.batch.step").tag("spring.batch.step.name", "loadStep")
+			.tag("spring.batch.step.status", "COMPLETED").timer().count()).isEqualTo(1);
 	}
 
 	@Test

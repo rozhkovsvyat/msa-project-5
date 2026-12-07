@@ -330,7 +330,7 @@
             "stacking": {
               "mode": "normal"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"
@@ -434,7 +434,7 @@
       "type": "table",
       "id": 5,
       "title": "Последняя успешная загрузка склада, минут назад",
-      "description": "time() − import_last_success_timestamp_seconds: сколько минут назад у склада был успешно применён отчёт. Сверху — склады, которые молчат дольше всех.",
+      "description": "time() − max_over_time(import_last_success_timestamp_seconds[7d]): сколько минут назад у склада был успешно применён отчёт. max_over_time за 7 дней — чтобы склад не пропадал из таблицы после рестарта сервиса (значение живёт в памяти процесса). Сверху — склады, которые молчат дольше всех.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-main"
@@ -451,7 +451,7 @@
             "type": "prometheus",
             "uid": "prometheus-main"
           },
-          "expr": "(time() - max by (warehouse) (import_last_success_timestamp_seconds{instance=~\"$instance\"})) / 60",
+          "expr": "(time() - max by (warehouse) (max_over_time(import_last_success_timestamp_seconds{instance=~\"$instance\"}[7d]))) / 60",
           "format": "table",
           "instant": true,
           "range": false,
@@ -534,7 +534,7 @@
       "type": "timeseries",
       "id": 6,
       "title": "Среднее время на 2 000 строк (цель Н1 — до 30 с)",
-      "description": "Сумма длительности успешных заданий за 15 мин × 2 000 / прочитанные ими строки. По этому же выражению считается тревога ImportJobSlow (порог 30 с — красная линия).",
+      "description": "Сумма длительности успешных заданий за 15 мин × 2 000 / прочитанные строки — только когда за 15 мин прочитано не меньше 2 000 строк (у каждого задания постоянные затраты ~0,3 с, маленький файл в пересчёте дал бы ложные 100+ с). По этому же выражению считается тревога ImportJobSlow (порог 30 с — красная линия).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-main"
@@ -551,7 +551,7 @@
             "type": "prometheus",
             "uid": "prometheus-main"
           },
-          "expr": "2000 * sum(increase(spring_batch_job_seconds_sum{spring_batch_job_name=\"importProductJob\", spring_batch_job_status=\"COMPLETED\", instance=~\"$instance\"}[15m])) / sum(increase(import_rows_read_total{instance=~\"$instance\"}[15m]))",
+          "expr": "(2000 * sum(increase(spring_batch_job_seconds_sum{spring_batch_job_name=\"importProductJob\", spring_batch_job_status=\"COMPLETED\", instance=~\"$instance\"}[15m])) / sum(increase(import_rows_read_total{instance=~\"$instance\"}[15m]))) and on () sum(increase(import_rows_read_total{instance=~\"$instance\"}[15m])) >= 2000",
           "legendFormat": "с на 2 000 строк",
           "range": true,
           "refId": "A"
@@ -568,7 +568,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "line+area"
@@ -606,7 +606,7 @@
       "type": "timeseries",
       "id": 7,
       "title": "Длительность задания: p95 и максимум",
-      "description": "p95 — по гистограмме spring_batch_job_seconds с границами 10, 30 и 60 с (грубая оценка между границами); максимум — spring_batch_job_seconds_max. Длительность зависит от размера файла: 400 000 строк идут ~98 с, и это норма.",
+      "description": "p95 — по гистограмме spring_batch_job_seconds с границами 5, 10, 30, 60, 120, 300 и 600 с (оценка внутри корзины линейная); максимум — spring_batch_job_seconds_max. Длительность зависит от размера файла: 400 000 строк идут ~1,5 мин, и это норма.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-main"
@@ -650,7 +650,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"
@@ -738,7 +738,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"
@@ -822,7 +822,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"
@@ -903,7 +903,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"
@@ -936,8 +936,8 @@
     {
       "type": "timeseries",
       "id": 12,
-      "title": "Errors — ответы не 2xx",
-      "description": "Для push-подписки Pub/Sub любой ответ не 2xx — повторная доставка: 400 — ошибка в сообщении или пути, 409 — файл уже грузится, 503 — сбой, повтор продолжит с последнего коммита.",
+      "title": "Errors — ответы не 2xx на push",
+      "description": "import_outcomes_total по исходам, на которые /pubsub/push отвечает не 2xx: BAD_NAME и FUTURE_DATE — 400, IN_PROGRESS — 409, INFRA_ERROR, LAUNCH_CONFLICT, SHUTTING_DOWN и STOPPED — 503. Для подписки Pub/Sub любой ответ не 2xx — повторная доставка. Счётчик исходов создаётся при старте с нулём, поэтому первый же ответ 400 после рестарта виден; ряд http_server_requests со статусом 400 появляется только с первой ошибкой, и rate() её не видит.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-main"
@@ -954,8 +954,8 @@
             "type": "prometheus",
             "uid": "prometheus-main"
           },
-          "expr": "sum by (uri, status) (rate(http_server_requests_seconds_count{status!~\"2..\", uri!~\"/actuator.*|/ready\", instance=~\"$instance\"}[$__rate_interval]))",
-          "legendFormat": "{{uri}} {{status}}",
+          "expr": "sum by (outcome) (rate(import_outcomes_total{outcome=~\"BAD_NAME|FUTURE_DATE|IN_PROGRESS|INFRA_ERROR|LAUNCH_CONFLICT|SHUTTING_DOWN|STOPPED\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "{{outcome}}",
           "range": true,
           "refId": "A"
         }
@@ -971,7 +971,7 @@
             "stacking": {
               "mode": "normal"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"
@@ -1005,7 +1005,7 @@
       "type": "timeseries",
       "id": 13,
       "title": "Duration — p95 и среднее",
-      "description": "p95 по гистограмме http_server_requests_seconds (границы 50 мс … 30 с) и среднее. Загрузка идёт в потоке запроса, поэтому время ответа ≈ время загрузки файла.",
+      "description": "p95 по гистограмме http_server_requests_seconds (границы 50 мс … 300 с) и среднее. Загрузка идёт в потоке запроса, поэтому время ответа ≈ время загрузки файла.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-main"
@@ -1049,7 +1049,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"
@@ -1130,7 +1130,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"
@@ -1199,7 +1199,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "line+area"
@@ -1292,7 +1292,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"
@@ -1404,7 +1404,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"
@@ -1491,7 +1491,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"
@@ -1569,7 +1569,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"
@@ -1585,7 +1585,44 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^up "
+            },
+            "properties": [
+              {
+                "id": "custom.lineInterpolation",
+                "value": "stepAfter"
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "сбор, с"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1712,7 +1749,7 @@
             "stacking": {
               "mode": "none"
             },
-            "spanNulls": true,
+            "spanNulls": false,
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "off"

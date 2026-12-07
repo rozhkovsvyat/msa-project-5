@@ -4,7 +4,7 @@
 
 ## С чего начинали
 
-Сервис из задания 4 загружает CSV-отчёты складов об остатках в таблицу `products`. Что важно бизнесу (ADR-004):
+Сервис из [задания 4](https://github.com/rozhkovsvyat/msa-project-5/tree/task-4) (ветка `task-4`, публикуется вместе со сдачей) загружает CSV-отчёты складов об остатках в таблицу `products`. Что важно бизнесу ([ADR-004](https://github.com/rozhkovsvyat/msa-project-5/blob/task-4/task-4/results/ADR-004-spring-batch-etl.md)):
 - отчёт применён к остаткам. Если нет — остатки неверны, пока склад не пришлёт исправленный файл;
 - отчёт на 2 000 строк обрабатывается в среднем до 30 с (Н1);
 - в пиковый час 100–150 загрузок, на экземпляр — до 20 одновременно.
@@ -21,11 +21,11 @@
 | Метрика | Тип | Метки | Откуда | Зачем | Пример PromQL |
 |---|---|---|---|---|---|
 | `import_outcomes_total` | счётчик | `outcome` (11 значений) | свой, [ImportMetrics](batch-processing/src/main/java/com/example/batchprocessing/ImportMetrics.java) | Главная метрика: сколько файлов чем закончилось. Видны и исходы, которые возникают до запуска задания (`BAD_NAME`, `FUTURE_DATE`, `FILE_NOT_FOUND`), — у Spring Batch их нет. По ней тревога `ImportJobFailed` | `sum by (outcome) (increase(import_outcomes_total[24h]))` |
-| `spring_batch_job_seconds` | гистограмма, границы 10, 30, 60 с | `spring_batch_job_name`, `spring_batch_job_status` | Spring Batch | Длительность задания. Граница 30 с — Н1: доля загрузок дольше 30 с | `histogram_quantile(0.95, sum by (le) (rate(spring_batch_job_seconds_bucket{spring_batch_job_status="COMPLETED"}[15m])))` |
-| `import_rows_read_total` | счётчик | — | свой | Строки, прочитанные успешными загрузками. Вместе с суммой длительности даёт среднее время на 2 000 строк — это и есть Н1. По нему тревога `ImportJobSlow` | `2000 * sum(increase(spring_batch_job_seconds_sum{spring_batch_job_status="COMPLETED"}[15m])) / sum(increase(import_rows_read_total[15m]))` |
+| `spring_batch_job_seconds` | гистограмма, границы 5, 10, 30, 60, 120, 300, 600 с | `spring_batch_job_name`, `spring_batch_job_status` | Spring Batch | Длительность задания: p95 на дашборде. Граница 30 с — Н1, по ней видна доля заданий дольше 30 с (`le="30"`) | `histogram_quantile(0.95, sum by (le) (rate(spring_batch_job_seconds_bucket{spring_batch_job_status="COMPLETED"}[15m])))` |
+| `import_rows_read_total` | счётчик | — | свой | Строки, прочитанные успешными загрузками. Вместе с суммой длительности даёт среднее время на 2 000 строк — это и есть Н1. По нему тревога `ImportJobSlow` | `(2000 * sum(increase(spring_batch_job_seconds_sum{spring_batch_job_status="COMPLETED"}[15m])) / sum(increase(import_rows_read_total[15m]))) and on () sum(increase(import_rows_read_total[15m])) >= 2000` — только при ≥ 2 000 строк за 15 мин (ADR-006) |
 | `import_rows_applied_total` | счётчик | — | свой | Сколько строк изменили остатки. Строки, где в остатках отчёт новее, прочитаны, но не применены | `rate(import_rows_applied_total[5m]) * 60` |
 | `import_rejected_lines_total` | счётчик | — | свой | Отклонённые строки: ошибка формата или проверки. Рост — склад шлёт кривые файлы | `rate(import_rejected_lines_total[5m]) * 60` |
-| `import_last_success_timestamp_seconds` | gauge | `warehouse` | свой | Когда у склада последний раз применился отчёт. Склад молчит сутки — повод позвонить | `(time() - import_last_success_timestamp_seconds) / 3600` |
+| `import_last_success_timestamp_seconds` | gauge | `warehouse` | свой | Когда у склада последний раз применился отчёт. Склад молчит сутки — повод позвонить. Значение живёт в памяти процесса, поэтому в запросе `max_over_time` за 7 дней: склад не пропадает после рестарта | `(time() - max by (warehouse) (max_over_time(import_last_success_timestamp_seconds[7d]))) / 3600` |
 | `spring_batch_job_active_seconds_count` | gauge (long task timer) | `spring_batch_job_name` | Spring Batch | Сколько заданий идёт сейчас. Близко к 20 — экземпляр на пределе | `sum(spring_batch_job_active_seconds_count)` |
 | `spring_batch_step_seconds` | таймер | `spring_batch_step_name`, `spring_batch_step_status` | Spring Batch | Время шагов `loadStep` и `applyStep`. Показывает, где задержка, когда сработала `ImportJobSlow` | `sum by (spring_batch_step_name) (rate(spring_batch_step_seconds_sum[5m])) / sum by (spring_batch_step_name) (rate(spring_batch_step_seconds_count[5m]))` |
 
@@ -34,7 +34,7 @@
 - статус задания `FAILED` не говорит, что делать. Исход `DATA_ERROR` — нужен новый файл от склада, `INFRA_ERROR` — Pub/Sub повторит сам;
 - строк и складов в таймерах Spring Batch нет, а Н1 — про время на 2 000 строк.
 
-Ряды `import_outcomes_total` для всех 11 исходов и ряды таймера `spring_batch_job_seconds` для `COMPLETED` и `FAILED` создаются при старте с нулём. Иначе ряд появлялся бы сразу со значением первого события, и `increase()` в тревоге его не видел бы. Подробно — ADR-006.
+Ряды `import_outcomes_total` для всех 11 исходов, ряды таймера `spring_batch_job_seconds` для `COMPLETED` и `FAILED` и ряды `spring_batch_step_seconds` для `loadStep` и `applyStep` создаются при старте с нулём. Иначе ряд появлялся бы сразу со значением первого события, и `increase()` в тревоге его не видел бы. Подробно — ADR-006.
 
 Метрики Spring Batch, которые собираются, но на дашборд не вынесены: `spring_batch_item_read_seconds`, `spring_batch_item_process_seconds`, `spring_batch_chunk_write_seconds`. Они нужны для разбора медленной загрузки вглубь, их можно открыть в Explore.
 
@@ -45,10 +45,10 @@
 | | Метрика | PromQL |
 |---|---|---|
 | **R**ate | `http_server_requests_seconds_count` | `sum by (uri) (rate(http_server_requests_seconds_count{uri!~"/actuator.*\|/ready"}[5m]))` |
-| **E**rrors | то же, `status!~"2.."` | `sum by (uri, status) (rate(http_server_requests_seconds_count{status!~"2..", uri!~"/actuator.*\|/ready"}[5m]))` |
-| **D**uration | `http_server_requests_seconds_bucket`, границы 50 мс, 100 мс, 500 мс, 1 с, 5 с, 30 с | `histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_bucket[5m])))` |
+| **E**rrors | `import_outcomes_total` по исходам с ответом не 2xx: `BAD_NAME`, `FUTURE_DATE` — 400, `IN_PROGRESS` — 409, `INFRA_ERROR`, `LAUNCH_CONFLICT`, `SHUTTING_DOWN`, `STOPPED` — 503 | `sum by (outcome) (rate(import_outcomes_total{outcome=~"BAD_NAME\|FUTURE_DATE\|IN_PROGRESS\|INFRA_ERROR\|LAUNCH_CONFLICT\|SHUTTING_DOWN\|STOPPED"}[5m]))`. Почему не `http_server_requests_seconds_count{status!~"2.."}`: ряд со статусом 400 появляется только с первой ошибкой и сразу равен 1, `rate()` первую ошибку после рестарта не видит; счётчик исходов создан при старте с нулём |
+| **D**uration | `http_server_requests_seconds_bucket`, границы 50 мс, 100 мс, 500 мс, 1 с, 5 с, 30 с, 60 с, 120 с, 300 с | `histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_bucket[5m])))` |
 
-Загрузка идёт в потоке запроса, поэтому время ответа близко ко времени загрузки файла. Границы до 30 с — под Н1.
+Загрузка идёт в потоке запроса, поэтому время ответа близко ко времени загрузки файла. Граница 30 с — под Н1, верхние до 300 с — под большие файлы.
 
 ## USE: ресурсы экземпляра
 
@@ -96,13 +96,13 @@
 
 ## Дашборд «Загрузка отчётов об остатках — Spring Batch»
 
-Ставится сам при старте Grafana (provisioning), папка «Загрузка отчётов». Источник данных — основной Prometheus с явным `uid: prometheus-main`. Переменная `instance` — экземпляр сервиса. Счётчики показаны через `rate()` и `increase()`, а не сырыми значениями: сырой счётчик обнуляется при рестарте. На графиках два вида отметок: тревоги в состоянии firing и рестарты сервиса.
+Ставится сам при старте Grafana (provisioning), папка «Загрузка отчётов». Источник данных — основной Prometheus с явным `uid: prometheus-main`. Переменная `instance` — экземпляр сервиса. Счётчики показаны через `rate()` и `increase()`, а не сырыми значениями: сырой счётчик обнуляется при рестарте. Гистограммы — через `histogram_quantile`, gauge (CPU, куча, пул соединений, `up`) — как есть. Пропуски данных (сервис лежал) на графиках видны разрывом, а не соединены линией. На графиках два вида отметок: тревоги в состоянии firing и рестарты сервиса.
 
 | Ряд | Панели |
 |---|---|
 | Загрузки отчётов — то, что важно бизнесу | исходы за 24 ч (красные — отчёт не применён); исходы в минуту; идёт загрузок сейчас; последняя успешная загрузка склада; среднее время на 2 000 строк с линией 30 с; p95 и максимум длительности задания; строки в минуту (прочитано, применено, отклонено); среднее время шагов |
 | HTTP: запросы на запуск загрузки (RED) | запросов в секунду; ответы не 2xx; p95 и среднее время ответа |
-| Ресурсы экземпляра (USE) | CPU; куча; пул соединений с БД; потоки Tomcat; паузы сборщика мусора; `up` и время сбора |
+| Ресурсы экземпляра (USE) | CPU; куча; пул соединений с БД; потоки Tomcat; паузы сборщика мусора; `up` и время сбора (время сбора — на правой оси, в секундах) |
 | Тревоги | тревоги сейчас (ряд `ALERTS`); история тревог за выбранный период |
 
 ## Данные логов
@@ -111,9 +111,9 @@
 
 | Поле | Где | Пример |
 |---|---|---|
-| `@timestamp`, `log.level`, `log.logger`, `message` | каждая строка | `INFO`, `c.e.b.ImportService` |
+| `@timestamp`, `log.level`, `log.logger`, `message` | каждая строка | `INFO`, `com.example.batchprocessing.ImportService` |
 | `service.name`, `service.version`, `service.environment` | каждая строка | `batch-processing`, `poc-local` |
-| `import.file`, `import.warehouse`, `import.report_date`, `import.shift` | все строки загрузки одного файла (MDC) | `generated/wh-bad/2026-12-05_1.csv`, `wh-bad`, `2026-12-05`, `1` |
+| `import.file`, `import.warehouse`, `import.report_date`, `import.shift` | все строки загрузки одного файла (MDC) | `file:/data/generated/wh-bad/2026-12-05_1.csv`, `wh-bad`, `2026-12-05`, `1` |
 | `import.outcome`, `import.http_status` | итог по файлу | `DATA_ERROR`, `200` |
 | `event.outcome`, `import.action` | итог по файлу, ставит Logstash | `failure`, «запросить у склада исправленный файл» |
 | `import.job_status`, `import.job_execution_id`, `import.rows_read`, `import.rows_applied`, `import.rows_rejected`, `event.duration` | итог задания | `COMPLETED`, `2000`, `1990`, `10`, длительность в наносекундах |
@@ -121,4 +121,4 @@
 | `container.name` | каждая строка, ставит Filebeat | `msa5-task5-loader-1` |
 | `trace.id`, `span.id`, `url.path`, `http.*` | задание 6 | разметка уже есть |
 
-Строки WARN, ERROR и неразобранные хранятся 30 дней (`batch-errors`), остальные — 7 дней (`batch-app`), DEBUG в Elasticsearch не попадает.
+Строки WARN, ERROR, неразобранные и итоги неуспешных загрузок хранятся 30 дней (`batch-errors`), остальные — 7 дней (`batch-app`), DEBUG в Elasticsearch не попадает.

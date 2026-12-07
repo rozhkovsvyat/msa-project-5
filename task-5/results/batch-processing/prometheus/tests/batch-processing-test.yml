@@ -139,6 +139,30 @@ tests:
         alertname: ImportJobSlow
         exp_alerts: []
 
+  - name: маленький быстрый файл — 5 строк за 0,3 с тревоги не дают (в пересчёте было бы 120 с на 2 000 строк)
+    interval: 1m
+    input_series:
+      - series: 'spring_batch_job_seconds_sum{job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}'
+        values: '0 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3'
+      - series: 'import_rows_read_total{job="batch-processing"}'
+        values: '0 5 5 5 5 5 5 5 5 5 5 5 5 5 5'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ImportJobSlow
+        exp_alerts: []
+
+  - name: строк не было — повтор шага применения без чтения (0 строк) тревоги не даёт, деления на ноль нет
+    interval: 1m
+    input_series:
+      - series: 'spring_batch_job_seconds_sum{job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}'
+        values: '0+0.2x20'
+      - series: 'import_rows_read_total{job="batch-processing"}'
+        values: '0x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ImportJobSlow
+        exp_alerts: []
+
   - name: упавшие задания в скорость не входят — долгий FAILED тревоги не даёт
     interval: 1m
     input_series:

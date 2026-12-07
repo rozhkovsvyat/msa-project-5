@@ -3,13 +3,13 @@
 ### **Название задачи:** как сервис пакетной загрузки отчётов (задание 4) отдаёт метрики и как они попадают в Prometheus
 ### **Автор:** Святослав Рожков
 ### **Дата:** 07.12.2026
-### **Статус:** предложено. Вариант выбран владельцем 07.12.2026: «Prometheus Agent», JMX Exporter не используем.
+### **Статус:** принято. Вариант выбран владельцем 07.12.2026: «Prometheus Agent», JMX Exporter не используем.
 
 Какие метрики собираем и почему — [METRICS.md](METRICS.md). Тревоги — [ADR-006](ADR-006-alerting.md), логи — [ADR-007](ADR-007-logging.md). Схема — [c4-container-to-be.png](c4-container-to-be.png).
 
 ### **Контекст**
 
-Сервис из задания 4 работает в двух режимах:
+Сервис из [задания 4](https://github.com/rozhkovsvyat/msa-project-5/tree/task-4) (ветка `task-4`, публикуется вместе со сдачей) работает в двух режимах:
 - `service` — долгоживущий процесс с HTTP: принимает push-запросы Pub/Sub (`POST /pubsub/push`), в облаке это Cloud Run service. Загрузки идут в потоке запроса, на экземпляр — до 20 одновременно;
 - `cli` — один файл на запуск контейнера, процесс живёт около 7 с (Cloud Run job для редких больших файлов).
 
@@ -41,9 +41,9 @@ loader:8080/actuator/prometheus ──pull 15 с──▶ prometheus-agent ─�
 Что сделано в приложении:
 1. Зависимости `spring-boot-starter-actuator` и `micrometer-registry-prometheus` ([build.gradle](batch-processing/build.gradle)).
 2. Наружу открыты только `health`, `info`, `prometheus`. Шаблон открывал ещё `env`, `beans`, `mappings` — по ним видны настройки и пароли.
-3. Гистограмма длительности задания с границами 10, 30 и 60 с: граница 30 с — требование Н1 «отчёт на 2 000 строк в среднем до 30 с». Гистограмма HTTP-запросов с границами 50 мс…30 с ([application.properties](batch-processing/src/main/resources/application.properties)).
+3. Гистограмма длительности задания с границами 5, 10, 30, 60, 120, 300 и 600 с: граница 30 с — требование Н1 «отчёт на 2 000 строк в среднем до 30 с», верхняя — чтобы p95 большого файла (~1,5 мин) не упирался в последнюю корзину. Гистограмма HTTP-запросов с границами 50 мс…300 с: загрузка идёт в потоке запроса ([application.properties](batch-processing/src/main/resources/application.properties)).
 4. Пост-процессор `BatchObservabilityBeanPostProcessor` ([BatchConfiguration.java](batch-processing/src/main/java/com/example/batchprocessing/BatchConfiguration.java)). Таймеры `spring.batch.job` и `spring.batch.step` Spring Batch 5.2 создаёт только через Micrometer Observation. Без пост-процессора задание получает пустой реестр наблюдений, и этих таймеров нет. Автонастройка Spring Boot 3.5 его не регистрирует: в `spring-boot-autoconfigure-3.5.3` и в `BatchRegistrar` Spring Batch 5.2.2 ссылок на него нет. На стенде после добавления появились `spring_batch_job_seconds_*` и `spring_batch_step_seconds_*` с тегом статуса.
-5. Свои метрики — то, чего нет в Spring Batch ([ImportMetrics.java](batch-processing/src/main/java/com/example/batchprocessing/ImportMetrics.java)): исходы файлов `import_outcomes_total{outcome}`, прочитанные, применённые и отклонённые строки, время последней успешной загрузки склада. Все исходы создаются при старте с нулём. Так же заранее создаются ряды таймера Spring Batch для успешных и упавших заданий: иначе первое задание после старта не попало бы в `increase()` тревоги (почему — [ADR-006](ADR-006-alerting.md)).
+5. Свои метрики — то, чего нет в Spring Batch ([ImportMetrics.java](batch-processing/src/main/java/com/example/batchprocessing/ImportMetrics.java)): исходы файлов `import_outcomes_total{outcome}`, прочитанные, применённые и отклонённые строки, время последней успешной загрузки склада. Все исходы создаются при старте с нулём. Так же заранее создаются ряды таймеров Spring Batch для успешных и упавших заданий и шагов `loadStep`, `applyStep`: иначе первое задание после старта не попало бы в `increase()` тревоги и в `rate()` панели времени шагов (почему — [ADR-006](ADR-006-alerting.md)).
 6. Убран `SimpleMeterRegistry`, который задание 4 вручную добавляло в глобальный реестр. Теперь Spring Boot сам добавляет туда реестр Prometheus, и таймеры Spring Batch попадают в `/actuator/prometheus`.
 7. Общий тег `application=batch-processing`.
 

@@ -5,7 +5,8 @@
 #   ./scripts/generate-data.sh
 #   ./run-scenarios.sh 2>&1 | tee run-scenarios.log
 # Нужны bash, curl, awk и Docker Compose. Проверено на Git Bash 5 (Windows 11) и Docker Compose v5.5.1.
-# Прогон идёт около 20 минут: тревоги ждут свои окна (for, increase за 5 и 15 минут, group_interval Alertmanager).
+# Прогон идёт около 35 минут: тревоги ждут свои окна (for, increase за 5 и 15 минут, group_interval Alertmanager),
+# сценарий 10 ждёт два group_interval получателя batch-team.
 # Метрики смотрим promtool в контейнере Prometheus, тревоги в Alertmanager — через его API, письма — через API Mailpit.
 set -uo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash на Windows не должен переписывать пути вида /data/...
@@ -20,7 +21,8 @@ AM=http://127.0.0.1:19093
 MAIL=http://127.0.0.1:18025
 ES=http://127.0.0.1:19200
 LS=http://127.0.0.1:19600
-PER2000='2000 * sum(increase(spring_batch_job_seconds_sum{spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}[15m])) / sum(increase(import_rows_read_total[15m]))'
+# То же выражение, что в тревоге ImportJobSlow: среднее время на 2 000 строк, только если за 15 минут прочитано ≥ 2 000 строк.
+PER2000='(2000 * sum(increase(spring_batch_job_seconds_sum{spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}[15m])) / sum(increase(import_rows_read_total[15m]))) and on () sum(increase(import_rows_read_total[15m])) >= 2000'
 
 ok() { echo "  OK   $*"; }
 fail() { echo "  FAIL $*"; FAILS=$((FAILS + 1)); }
@@ -94,7 +96,9 @@ am_state_is() { am_alerts | grep -Eq "^ +$1 .* $2\$"; }
 
 # ---------------------------------------------------------------------------------------------------------------------
 step "1. Стенд: агент собирает метрики сервиса, основной Prometheus получает их по remote write"
-docker compose ps --format '    {{.Service}}: {{.Image}} — {{.Status}}' | sort
+# -a: видны и одноразовые es-setup и kibana-setup — у них должен быть «Exited (0)».
+docker compose ps -a --format '    {{.Service}}: {{.Image}} — {{.Status}}' | sort
+check "es-setup и kibana-setup завершились с кодом 0" bash -c "[ \"\$(docker compose ps -a --format '{{.Service}} {{.ExitCode}}' | grep -cE '^(es-setup|kibana-setup) 0\$')\" = 2 ]"
 say "цели Prometheus-агента ($AGENT/targets):"
 curl -s "$AGENT/api/v1/targets?state=active" | awk 'BEGIN { RS = "\\{\"discoveredLabels\":" } NR > 1 {
     u = ""; h = "";
@@ -112,6 +116,9 @@ say "до первой загрузки все исходы уже есть с �
 promq 'import_outcomes_total'
 say "и ряды таймера Spring Batch для успешных и упавших заданий — тоже с нулём (иначе ImportJobSlow не увидит первое задание):"
 promq 'spring_batch_job_seconds_count'
+say "и ряды шагов loadStep и applyStep (иначе панель «Среднее время шагов» не увидит первый шаг):"
+promq 'spring_batch_step_seconds_count'
+check "до первой загрузки есть 4 ряда шагов с нулём" bash -c "docker compose exec -T prometheus promtool query instant http://localhost:9090 'count(spring_batch_step_seconds_count{job=\"batch-processing\"} == 0) == 4' | grep -q '=>'"
 
 # ---------------------------------------------------------------------------------------------------------------------
 step "2. Медленная загрузка: БД замедлена триггером (20 мс на строку промежуточной таблицы) → ImportJobSlow, warning"
@@ -193,7 +200,9 @@ promq 'import_outcomes_total{outcome=~"COMPLETED|DATA_ERROR|BAD_NAME"}'
 promq 'import_rows_read_total'
 promq 'import_rows_applied_total'
 promq 'import_rejected_lines_total'
-promq '(time() - import_last_success_timestamp_seconds) / 60'
+say "последняя успешная загрузка склада, минут назад (как в панели: max_over_time за 7 дней — склад не пропадает после рестарта):"
+promq '(time() - max by (warehouse) (max_over_time(import_last_success_timestamp_seconds[7d]))) / 60'
+check "склад wh-slow (успех до рестарта в сценарии 6) по-прежнему виден" bash -c "docker compose exec -T prometheus promtool query instant http://localhost:9090 'max by (warehouse) (max_over_time(import_last_success_timestamp_seconds{warehouse=\"wh-slow\"}[7d]))' | grep -q '=>'"
 wait_for 420 "письмо [RESOLVED] warning: ImportJobSlow" mail_has 'batch-team@tradeware.local +\[RESOLVED\] warning: ImportJobSlow'
 say "все письма прогона:"
 mails
@@ -221,8 +230,10 @@ curl -s "$ES/.ds-batch-*/_ilm/explain?filter_path=indices.*.policy,indices.*.pha
 say "уровни строк по потокам:"
 curl -s "$ES/batch-*/_search?size=0&filter_path=aggregations.s.buckets.key,aggregations.s.buckets.l.buckets" -H 'Content-Type: application/json' \
   -d '{"aggs":{"s":{"terms":{"field":"_index"},"aggs":{"l":{"terms":{"field":"log.level"}}}}}}' | sed 's/^/    /'; echo
-check "в batch-errors только WARN и ERROR" test "$(es_count 'NOT log.level:(WARN OR ERROR)' batch-errors)" = 0
-check "в batch-app нет WARN и ERROR" test "$(es_count 'log.level:(WARN OR ERROR)' batch-app)" = 0
+check "в batch-errors только WARN, ERROR и итоги неуспешных загрузок и заданий" \
+  test "$(es_count 'NOT (log.level:(WARN OR ERROR) OR event.outcome:failure OR import.job_status:(FAILED OR STOPPED OR UNKNOWN OR ABANDONED))' batch-errors)" = 0
+check "в batch-app нет WARN, ERROR и неуспешных итогов" test "$(es_count 'log.level:(WARN OR ERROR) OR event.outcome:failure' batch-app)" = 0
+check "итог DATA_ERROR (уровень INFO) лежит в batch-errors — хранится 30 дней" test "$(es_count 'import.outcome:DATA_ERROR' batch-errors)" -ge 1
 say "строка итога DATA_ERROR: поля import.* из MDC и пар ключ-значение, event.outcome и import.action — от Logstash:"
 curl -s "$ES/batch-*/_search?q=import.outcome:DATA_ERROR&size=1&filter_path=hits.hits._index,hits.hits._source.import,hits.hits._source.event,hits.hits._source.log" | sed 's/^/    /'; echo
 check "Logstash проставил event.outcome=failure и import.action для DATA_ERROR" \
@@ -249,6 +260,55 @@ check "поиск по url.path, http.request.method, http.response.status_code 
 check "типы полей: trace.id, url.path, labels.check — keyword, http.response.status_code — long" bash -c \
   "curl -s '$ES/batch-app/_field_caps?fields=trace.id,url.path,labels.check,http.response.status_code' | grep -q '\"trace.id\":{\"keyword\"' && curl -s '$ES/batch-app/_field_caps?fields=url.path' | grep -q '\"url.path\":{\"keyword\"' && curl -s '$ES/batch-app/_field_caps?fields=labels.check' | grep -q '\"labels.check\":{\"keyword\"' && curl -s '$ES/batch-app/_field_caps?fields=http.response.status_code' | grep -q '\"http.response.status_code\":{\"long\"'"
 curl -s -XPOST "$ES/batch-app/_delete_by_query?refresh=true&q=service.name:mapping-check&filter_path=deleted" | sed 's/^/    проверочный документ удалён: /'; echo
+
+# ---------------------------------------------------------------------------------------------------------------------
+step "9. Ручной запуск из README: docker compose run --rm app — контейнер живёт секунды и сразу удаляется"
+RUN_OUT=$(mktemp)
+docker compose run --rm -T app --inputFile=file:/data/wh-01/2026-12-02_1.csv > "$RUN_OUT" 2>/dev/null
+RUN_LINES=$(grep -c '^{' "$RUN_OUT")
+rm -f "$RUN_OUT"
+say "строк JSON в выводе контейнера: $RUN_LINES"
+rm_shipped() {
+  curl -s -XPOST "$ES/batch-*/_refresh" > /dev/null
+  [ "$(es_count 'container.name:msa5-task5-app-run-*')" = "$RUN_LINES" ]
+}
+wait_for 90 "все $RUN_LINES строк удалённого контейнера дошли до Elasticsearch" rm_shipped
+say "в Elasticsearch строк от контейнеров msa5-task5-app-run-*: $(es_count 'container.name:msa5-task5-app-run-*')"
+
+# ---------------------------------------------------------------------------------------------------------------------
+step "10. Alertmanager: приходит ли RESOLVED, если тревога решилась, пока её подавлял LoaderDown"
+# Синтетические тревоги через API Alertmanager с отдельным service — свои группы, настоящие тревоги не задеты.
+am_post() { # am_post <alertname> <severity> <endsAt>
+  curl -s -XPOST "$AM/api/v2/alerts" -H 'Content-Type: application/json' -d "[{\"labels\":{\"alertname\":\"$1\",\"service\":\"inhibit-check\",\"severity\":\"$2\"},\"annotations\":{\"summary\":\"синтетическая проверка подавления\"},\"startsAt\":\"$START\",\"endsAt\":\"$3\"}]" > /dev/null
+}
+START=$(date -u +%Y-%m-%dT%H:%M:%SZ); LATER=$(date -u -d '+40 min' +%Y-%m-%dT%H:%M:%SZ)
+am_post ImportJobSlow warning "$LATER"
+wait_for 150 "письмо [FIRING:1] warning: ImportJobSlow (inhibit-check) — до подавления" mail_has 'batch-team@tradeware.local +\[FIRING:1\] warning: ImportJobSlow \(inhibit-check\)'
+am_post LoaderDown critical "$LATER"
+wait_for 60 "ImportJobSlow (inhibit-check) подавлена LoaderDown" am_state_is 'ImportJobSlow' suppressed
+am_post ImportJobSlow warning "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+say "ImportJobSlow решена, пока подавлена; ждём group_interval получателя batch-team (5 мин) с запасом — 6 мин"
+sleep 360
+if mail_has 'batch-team@tradeware.local +\[RESOLVED\] warning: ImportJobSlow \(inhibit-check\)'; then
+  say "НАБЛЮДЕНИЕ: письмо RESOLVED для подавленной тревоги пришло"
+else
+  say "НАБЛЮДЕНИЕ: письма RESOLVED для подавленной тревоги нет"
+fi
+am_post LoaderDown critical "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+wait_for 150 "письмо [RESOLVED] critical: LoaderDown (inhibit-check)" mail_has 'oncall@tradeware.local +\[RESOLVED\] critical: LoaderDown \(inhibit-check\)'
+say "подавление снято; ждём ещё 6 мин — придёт ли RESOLVED для ImportJobSlow после снятия подавления"
+sleep 360
+if mail_has 'batch-team@tradeware.local +\[RESOLVED\] warning: ImportJobSlow \(inhibit-check\)'; then
+  say "НАБЛЮДЕНИЕ: письмо RESOLVED для ImportJobSlow пришло после снятия подавления"
+else
+  say "НАБЛЮДЕНИЕ: письма RESOLVED для ImportJobSlow нет и после снятия подавления"
+fi
+mails | grep 'inhibit-check'
+
+# ---------------------------------------------------------------------------------------------------------------------
+step "11. Состояние стенда и память контейнеров"
+docker compose ps -a --format '    {{.Service}}: {{.Status}}' | sort
+docker stats --no-stream --format '    {{.Name}}: {{.MemUsage}} ({{.MemPerc}})' $(docker compose ps -q) | sort
 
 echo
 echo "ИТОГ: проверок не прошло — $FAILS, прогон $(( ($(date +%s) - T0) / 60 )) мин"

@@ -188,7 +188,8 @@ services:
       timeout: 3s
       retries: 30
     restart: unless-stopped
-    mem_limit: 300m
+    # В прогоне при лимите 300 МиБ было занято 87 % — лимит с запасом.
+    mem_limit: 384m
 
   # --- Логи: Filebeat → Logstash → Elasticsearch → Kibana (ADR-007) ---
 
@@ -212,7 +213,8 @@ services:
       timeout: 5s
       retries: 60
     restart: unless-stopped
-    mem_limit: 1200m
+    # Куча 512 МиБ плюс кэш файлов Lucene: при лимите 1200 МиБ в прогоне было занято 99 %, поэтому лимит с запасом.
+    mem_limit: 1536m
 
   # Разовая настройка Elasticsearch до первого события: политики хранения (ILM), явный маппинг, шаблоны потоков данных.
   es-setup:
@@ -271,6 +273,12 @@ services:
     depends_on:
       logstash:
         condition: service_healthy
+    healthcheck:
+      # Filebeat жив и достучался до Logstash (TCP и протокол Beats на logstash:5044).
+      test: ["CMD", "filebeat", "test", "output", "--strict.perms=false"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
     restart: unless-stopped
     mem_limit: 200m
 
@@ -292,7 +300,8 @@ services:
       timeout: 5s
       retries: 60
     restart: unless-stopped
-    mem_limit: 1200m
+    # В прогоне при лимите 1200 МиБ было занято 89 % — лимит с запасом.
+    mem_limit: 1400m
 
   # Разовая настройка Kibana: представление данных (data view) для логов загрузчика и дашборд.
   kibana-setup:
