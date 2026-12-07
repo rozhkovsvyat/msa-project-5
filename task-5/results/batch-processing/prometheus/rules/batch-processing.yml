@@ -1,0 +1,68 @@
+# Правила тревог сервиса загрузки отчётов. Считает основной Prometheus, уведомляет Alertmanager.
+# Обоснование — ADR-006 и METRICS.md. Проверка: promtool test rules prometheus/tests/batch-processing-test.yml
+groups:
+  - name: batch-processing
+    rules:
+      # 1. Отчёт не применён к остаткам. Ошибки данных и пути (DATA_ERROR, BAD_NAME, FUTURE_DATE, FILE_NOT_FOUND) сами
+      #    не исправятся: нужен исправленный файл от склада, поэтому тревога — с первой же ошибки, без for.
+      #    Сбой инфраструктуры (INFRA_ERROR) Pub/Sub повторит сам, поэтому тревога — когда сбоев 3 и больше за 10 минут.
+      #    Счётчик import_outcomes_total создаётся при старте со всеми исходами и нулём, поэтому increase() видит
+      #    и первую ошибку после рестарта.
+      - alert: ImportJobFailed
+        expr: |
+          sum by (outcome) (
+            increase(import_outcomes_total{outcome=~"DATA_ERROR|BAD_NAME|FUTURE_DATE|FILE_NOT_FOUND"}[5m])
+          ) > 0
+          or
+          sum by (outcome) (
+            increase(import_outcomes_total{outcome="INFRA_ERROR"}[10m])
+          ) >= 3
+        labels:
+          severity: critical
+          service: batch-processing
+          team: warehouse-integration
+        annotations:
+          summary: "Отчёт склада не применён к остаткам: {{ $labels.outcome }}"
+          description: >-
+            За последние минуты загрузок с исходом {{ $labels.outcome }}: {{ $value | printf "%.0f" }}.
+            Остатки по этим отчётам не изменились. Файл и причина — в Kibana: import.outcome : "{{ $labels.outcome }}".
+          runbook: "README.md, раздел «Что делать по тревоге»: ImportJobFailed"
+
+      # 2. Загрузка медленнее цели Н1: в среднем дольше 30 с на 2 000 строк. Считается по сумме длительности успешных
+      #    заданий и числу прочитанных ими строк, поэтому большой файл (400 000 строк идут ~98 с) тревоги не даёт,
+      #    если скорость в норме. for: 5m — короткий всплеск тревоги не даёт.
+      - alert: ImportJobSlow
+        expr: |
+          2000 * sum(increase(spring_batch_job_seconds_sum{spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}[15m]))
+            / sum(increase(import_rows_read_total[15m]))
+          > 30
+        for: 5m
+        labels:
+          severity: warning
+          service: batch-processing
+          team: warehouse-integration
+        annotations:
+          summary: "Загрузка отчётов медленнее цели: {{ $value | printf \"%.1f\" }} с на 2 000 строк при цели 30 с"
+          description: >-
+            Среднее время загрузки за 15 минут — {{ $value | printf "%.1f" }} с на 2 000 строк.
+            Смотрите в Grafana время шагов (чтение, обработка, запись, применение) и насыщенность пула соединений.
+          runbook: "README.md, раздел «Что делать по тревоге»: ImportJobSlow"
+
+      # 3. Сервис загрузки недоступен для сбора метрик: экземпляр упал или его нет. absent() — на случай, когда пропал
+      #    сам ряд up (например, остановлен агент). Push-запросы в это время копятся в подписке Pub/Sub.
+      - alert: LoaderDown
+        expr: |
+          up{job="batch-processing"} == 0
+          or
+          absent(up{job="batch-processing"})
+        for: 1m
+        labels:
+          severity: critical
+          service: batch-processing
+          team: warehouse-integration
+        annotations:
+          summary: "Сервис загрузки отчётов недоступен"
+          description: >-
+            Prometheus-агент не может собрать метрики сервиса загрузки дольше минуты.
+            Новые отчёты не загружаются, сообщения ждут в подписке Pub/Sub до 7 дней.
+          runbook: "README.md, раздел «Что делать по тревоге»: LoaderDown"

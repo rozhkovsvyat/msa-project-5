@@ -1,0 +1,12 @@
+apiVersion: 1
+
+# Дашборды из файлов: после docker compose down -v и up они на месте без ручных шагов.
+providers:
+  - name: batch-processing
+    orgId: 1
+    folder: "Загрузка отчётов"
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

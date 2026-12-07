@@ -1,0 +1,36 @@
+$ promtool test rules prometheus/tests/batch-processing-test.yml
+Processing test file: /p/tests/batch-processing-test.yml
+  SUCCESS
+
+(код выхода 0)
+
+$ promtool test rules --junit=report.xml prometheus/tests/batch-processing-test.yml   # случаи из отчёта JUnit
+  случаев: 11, не прошло: 0, ошибок: 0
+  OK   ошибка данных — тревога с первой ошибки, через 5 минут без новых ошибок — решено
+  OK   успешные и повторные загрузки тревоги не дают
+  OK   первая ошибка после рестарта сервиса — счётчик начат с нуля, тревога есть
+  OK   сбой инфраструктуры — два сбоя за 10 минут тревоги не дают (Pub/Sub повторит сам)
+  OK   сбой инфраструктуры — три сбоя за 10 минут дают тревогу
+  OK   40 с на 2 000 строк — тревога после 5 минут (for)
+  OK   большой файл в норме — 400 000 строк за 98 с тревоги не дают
+  OK   упавшие задания в скорость не входят — долгий FAILED тревоги не даёт
+  OK   сервис упал — тревога через минуту, поднялся — решено
+  OK   ряда up нет совсем (остановлен агент) — тревога по absent()
+  OK   сервис работает — тревоги нет
+
+$ promtool check rules prometheus/rules/batch-processing.yml
+Checking /p/rules/batch-processing.yml
+  SUCCESS: 3 rules found
+
+(код выхода 0)
+
+$ amtool check-config alertmanager/alertmanager.yml
+Checking '/a/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 1 inhibit rules
+ - 2 receivers
+ - 0 templates
+
+(код выхода 0)
