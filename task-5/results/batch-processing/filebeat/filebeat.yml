@@ -25,6 +25,12 @@ filebeat.autodiscover:
                 - container:
                     stream: all
                     format: docker
+              # docker compose run --rm app: контейнер живёт секунды, и Docker удаляет файл лога сразу после выхода.
+              # По умолчанию файл ищется раз в 10 с, а при удалении чтение прекращается — строки такого запуска терялись.
+              # Ищем раз в секунду и дочитываем удалённый файл до конца: его держит открытым сам Filebeat.
+              # Вход закрывает autodiscover через минуту после остановки контейнера (cleanup_timeout).
+              prospector.scanner.check_interval: 1s
+              close.on_state_change.removed: false
 
 output.logstash:
   hosts: ["logstash:5044"]
@@ -32,6 +38,11 @@ output.logstash:
 # Шаблоны индексов и ILM ставит es-setup, а не Filebeat: вывод идёт в Logstash.
 setup.template.enabled: false
 setup.ilm.enabled: false
+
+# HTTP-эндпоинт со статистикой — только внутри контейнера, для healthcheck.
+http.enabled: true
+http.host: localhost
+http.port: 5066
 
 logging.level: info
 logging.metrics.enabled: false

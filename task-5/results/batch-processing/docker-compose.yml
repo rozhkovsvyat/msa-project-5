@@ -274,10 +274,12 @@ services:
       logstash:
         condition: service_healthy
     healthcheck:
-      # Filebeat жив и достучался до Logstash (TCP и протокол Beats на logstash:5044).
-      test: ["CMD", "filebeat", "test", "output", "--strict.perms=false"]
+      # Filebeat запущен и отвечает на своём HTTP-эндпоинте (localhost:5066, см. filebeat.yml). Прежняя проверка
+      # `filebeat test output` запускала второй процесс Filebeat: ~8 с при таймауте 10 с, и через несколько часов
+      # стенд показывал unhealthy. Доставку строк до Elasticsearch проверяет run-scenarios.sh (шаги 8 и 9).
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:5066/"]
       interval: 15s
-      timeout: 10s
+      timeout: 5s
       retries: 20
     restart: unless-stopped
     mem_limit: 200m

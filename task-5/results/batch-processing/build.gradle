@@ -35,6 +35,8 @@ dependencies {
 	runtimeOnly 'org.postgresql:postgresql'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.batch:spring-batch-test'
+	// реестр Prometheus в тестах: он, в отличие от простого, отвергает метры с одним именем и разными тегами
+	testImplementation 'io.micrometer:micrometer-registry-prometheus'
 }
 
 // Один исполняемый jar в build/libs: обычный jar с суффиксом -plain не собирается.

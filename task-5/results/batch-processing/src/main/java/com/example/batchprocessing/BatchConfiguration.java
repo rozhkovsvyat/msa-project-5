@@ -2,10 +2,11 @@ package com.example.batchprocessing;
 
 import javax.sql.DataSource;
 
+import io.micrometer.core.instrument.config.MeterFilter;
+
 import org.springframework.batch.core.ItemReadListener;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
-import org.springframework.batch.core.configuration.annotation.BatchObservabilityBeanPostProcessor;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.job.DefaultJobParametersValidator;
 import org.springframework.batch.core.job.builder.JobBuilder;
@@ -53,13 +54,20 @@ public class BatchConfiguration {
 	public static final String SHIFT = "shift";
 
 	/**
-	 * Задание и шаги получают ObservationRegistry из контекста. Без этого Spring Batch наблюдает их через пустой реестр
-	 * и таймеров spring.batch.job и spring.batch.step нет: они создаются только через Micrometer Observation, а автонастройка
-	 * Spring Boot 3.5 этот пост-процессор не регистрирует. Задание 6 через тот же реестр получит спаны задания и шагов.
+	 * Таймеры spring.batch.job и spring.batch.step создаются только через Micrometer Observation. ObservationRegistry
+	 * из контекста заданию и шагам передаёт BatchObservabilityBeanPostProcessor — его регистрирует автонастройка actuator
+	 * (BatchObservationAutoConfiguration), свой бин не нужен.
+	 * <p>
+	 * Spring Batch 5.2 в AbstractJob.execute сам создаёт long task timer spring.batch.job.active с тегом
+	 * spring.batch.job.active.name, а следом обработчик наблюдений Micrometer создаёт второй с тем же именем и тегами
+	 * наблюдения (spring.batch.job.name, spring.batch.job.status). Реестр Prometheus требует у одного имени один набор
+	 * тегов и отвергает второй с WARN «The meter (spring.batch.job.active) registration has failed». Фильтр заранее
+	 * убирает дубль обработчика, остаётся таймер самого Spring Batch.
 	 */
 	@Bean
-	static BatchObservabilityBeanPostProcessor batchObservabilityBeanPostProcessor() {
-		return new BatchObservabilityBeanPostProcessor();
+	static MeterFilter springBatchJobActiveDuplicateFilter() {
+		return MeterFilter.deny(id -> "spring.batch.job.active".equals(id.getName())
+				&& id.getTag("spring.batch.job.active.name") == null);
 	}
 
 	/** Extract: строки отчёта склада с номером и исходным текстом. Ресурс — из параметра задания. */

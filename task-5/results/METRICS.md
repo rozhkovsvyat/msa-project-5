@@ -26,7 +26,7 @@
 | `import_rows_applied_total` | счётчик | — | свой | Сколько строк изменили остатки. Строки, где в остатках отчёт новее, прочитаны, но не применены | `rate(import_rows_applied_total[5m]) * 60` |
 | `import_rejected_lines_total` | счётчик | — | свой | Отклонённые строки: ошибка формата или проверки. Рост — склад шлёт кривые файлы | `rate(import_rejected_lines_total[5m]) * 60` |
 | `import_last_success_timestamp_seconds` | gauge | `warehouse` | свой | Когда у склада последний раз применился отчёт. Склад молчит сутки — повод позвонить. Значение живёт в памяти процесса, поэтому в запросе `max_over_time` за 7 дней: склад не пропадает после рестарта | `(time() - max by (warehouse) (max_over_time(import_last_success_timestamp_seconds[7d]))) / 3600` |
-| `spring_batch_job_active_seconds_count` | gauge (long task timer) | `spring_batch_job_name` | Spring Batch | Сколько заданий идёт сейчас. Близко к 20 — экземпляр на пределе | `sum(spring_batch_job_active_seconds_count)` |
+| `spring_batch_job_active_seconds_count` | gauge (long task timer) | `spring_batch_job_active_name` | Spring Batch | Сколько заданий идёт сейчас. Близко к 20 — экземпляр на пределе | `sum(spring_batch_job_active_seconds_count)` |
 | `spring_batch_step_seconds` | таймер | `spring_batch_step_name`, `spring_batch_step_status` | Spring Batch | Время шагов `loadStep` и `applyStep`. Показывает, где задержка, когда сработала `ImportJobSlow` | `sum by (spring_batch_step_name) (rate(spring_batch_step_seconds_sum[5m])) / sum by (spring_batch_step_name) (rate(spring_batch_step_seconds_count[5m]))` |
 
 Почему свои метрики, если у Spring Batch есть таймеры:
