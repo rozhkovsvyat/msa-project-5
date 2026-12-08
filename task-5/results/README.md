@@ -222,7 +222,8 @@ Prometheus-агент не может собрать метрики сервис
 | [RejectedLineRecorder.java](batch-processing/src/main/java/com/example/batchprocessing/RejectedLineRecorder.java) | Счётчик отклонённых строк |
 | [ImportMetricsTest.java](batch-processing/src/test/java/com/example/batchprocessing/ImportMetricsTest.java) | Новый, 6 тестов: в том числе ряды задания и шагов Spring Batch с нулём |
 | [ImportServiceUnexpectedErrorTest.java](batch-processing/src/test/java/com/example/batchprocessing/ImportServiceUnexpectedErrorTest.java) | Новый: неожиданное исключение даёт итог `INFRA_ERROR` и счётчик исхода |
-| [SpringBatchPrometheusMetersTest.java](batch-processing/src/test/java/com/example/batchprocessing/SpringBatchPrometheusMetersTest.java) | Новый: метры Spring Batch в реестре Prometheus. Без фильтра воспроизводится WARN о `spring.batch.job.active`, с фильтром все метры регистрируются. Всего тестов 36, все прошли ([logs/build.log](batch-processing/logs/build.log)) |
+| [SpringBatchPrometheusMetersTest.java](batch-processing/src/test/java/com/example/batchprocessing/SpringBatchPrometheusMetersTest.java) | Новый: метры Spring Batch в реестре Prometheus. Без фильтра воспроизводится WARN о `spring.batch.job.active`, с фильтром все метры регистрируются. На прогоне стенда тестов 36, все прошли ([logs/build.log](batch-processing/logs/build.log)) |
+| [ObjectIds.java](batch-processing/src/main/java/com/example/batchprocessing/ObjectIds.java), [ObjectIdsTest.java](batch-processing/src/test/java/com/example/batchprocessing/ObjectIdsTest.java), [ImportServicePathTest.java](batch-processing/src/test/java/com/example/batchprocessing/ImportServicePathTest.java) | Ревью 08.12: проверка пути файла белым списком и каноническим путём внутри бакета, +20 тестов. Всего тестов 56, все прошли; стенд после этой правки не перезапускался |
 
 ## Ограничения
 
