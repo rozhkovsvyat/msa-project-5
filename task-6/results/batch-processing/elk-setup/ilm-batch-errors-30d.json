@@ -1,0 +1,23 @@
+{
+  "policy": {
+    "_meta": {
+      "description": "WARN, ERROR и неразобранные строки сервиса загрузки: новый индекс потока раз в сутки или при 10 ГБ на шард, удаление через 30 дней (ADR-007)"
+    },
+    "phases": {
+      "hot": {
+        "actions": {
+          "rollover": {
+            "max_age": "1d",
+            "max_primary_shard_size": "10gb"
+          }
+        }
+      },
+      "delete": {
+        "min_age": "30d",
+        "actions": {
+          "delete": {}
+        }
+      }
+    }
+  }
+}

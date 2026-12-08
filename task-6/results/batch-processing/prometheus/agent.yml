@@ -1,0 +1,27 @@
+# Prometheus в режиме агента (--agent): собирает метрики сервиса загрузки и пересылает их в основной Prometheus.
+# В облаке на этом месте — сборщик рядом с сервисом (например, Managed Service for Prometheus в GCP), хранилище отдельно.
+# В режиме агента разрешены только scrape_configs и remote_write: правил, тревог и запросов здесь нет (ADR-005).
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  # Метки уходят вместе с каждым рядом: по ним в основном Prometheus видно, откуда пришли данные.
+  external_labels:
+    collector: prometheus-agent
+    env: poc-local
+
+scrape_configs:
+  # Сервис загрузки: Spring Boot Actuator, реестр Micrometer Prometheus. Адрес — имя сервиса в сети compose,
+  # а не host.docker.internal:8080, как в шаблоне (порт 8080 хоста на этом ПК занят чужим сервисом).
+  - job_name: batch-processing
+    metrics_path: /actuator/prometheus
+    # Метку application ставит само приложение (management.metrics.tags.application).
+    static_configs:
+      - targets: ["loader:8080"]
+
+  # Сам агент: сколько рядов собрано и отправлено, отстаёт ли пересылка.
+  - job_name: prometheus-agent
+    static_configs:
+      - targets: ["localhost:9090"]
+
+remote_write:
+  - url: http://prometheus:9090/api/v1/write

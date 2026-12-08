@@ -1,0 +1,3 @@
+batch-processing | import-product-job | edf51329d768aad2 | - | 326 мс | -
+batch-processing | load-step | 6ed044d9351c8b44 | edf51329d768aad2 | 195 мс | -
+batch-processing | apply-step | 5983eecece85d9c7 | edf51329d768aad2 | 71 мс | -

@@ -1,0 +1,13 @@
+$ curl -i -X POST http://127.0.0.1:18080/imports -H 'traceparent: 00-e321c1c0a1c8231d5e7603e28fd270da-bbd84be03887e513-01' -H 'Content-Type: application/json' -d '{"objectId":"wh-02/2026-12-04_1.csv"}'
+HTTP/1.1 200 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 08 Dec 2026 07:47:30 GMT
+
+{"outcome":"ALREADY_LOADED","objectId":"wh-02/2026-12-04_1.csv","fileVersion":"sha256:20506f369d0544d9ce0d090a94a020d77fb1e646773192e90fd6785868292953","description":"эта версия файла уже загружена","detail":null,"traceId":"e321c1c0a1c8231d5e7603e28fd270da"}
+
+$ docker compose logs --no-log-prefix loader | grep e321c1c0a1c8231d5e7603e28fd270da   # строки сервиса этой трассы (сжато jq)
+INFO | ImportsController | trace.id e321c1c0… | span.id b0982f5428a88713 | POST /imports | Запрос на загрузку файла wh-02/2026-12-04_1.csv
+INFO | ImportService | trace.id e321c1c0… | span.id b0982f5428a88713 | POST /imports | Файл file:/data/wh-02/2026-12-04_1.csv: склад wh-02, 2026-12-04, смена 1, версия sha256:20
+WARN | ImportService | trace.id e321c1c0… | span.id b0982f5428a88713 | POST /imports | Файл file:/data/wh-02/2026-12-04_1.csv этой версии уже загружен успешно, повторная загрузк
+INFO | ImportService | trace.id e321c1c0… | span.id b0982f5428a88713 | POST /imports | Итог по файлу file:/data/wh-02/2026-12-04_1.csv (версия sha256:20506f369d05): ALREADY_LOAD

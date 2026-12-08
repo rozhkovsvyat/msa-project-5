@@ -1,0 +1,25 @@
+$ promtool check rules prometheus/rules/batch-processing.yml
+Checking /p/rules/batch-processing.yml
+  SUCCESS: 3 rules found
+
+
+(код выхода 0)
+
+$ promtool test rules prometheus/tests/batch-processing-test.yml
+Processing test file: /p/tests/batch-processing-test.yml
+  SUCCESS
+
+
+(код выхода 0)
+
+$ amtool check-config alertmanager/alertmanager.yml
+Checking '/a/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 1 inhibit rules
+ - 2 receivers
+ - 0 templates
+
+
+(код выхода 0)

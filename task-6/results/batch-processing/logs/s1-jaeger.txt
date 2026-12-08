@@ -1,0 +1,5 @@
+import-client | POST /imports | 8f392c563d9aa54c | - | 755 мс | -
+batch-processing | apply-step | 161b9526811ffb8c | 2e7dd1047a9ed047 | 46 мс | -
+batch-processing | load-step | e28ba83601beadef | 2e7dd1047a9ed047 | 220 мс | -
+batch-processing | import-product-job | 2e7dd1047a9ed047 | ee6c9879e1fd9cf3 | 456 мс | -
+batch-processing | http post /imports | ee6c9879e1fd9cf3 | 8f392c563d9aa54c | 677 мс | -
