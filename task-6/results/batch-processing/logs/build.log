@@ -1,0 +1,101 @@
+$ ./gradlew clean test   # JDK 21, Spring Boot 3.5.3, Windows 11
+
+ApplyReportTaskletTest           тестов  3, не прошло 0, ошибок 0, пропущено 0  (0.421 с)
+    OK   givesUpAfterRetryLimitAttempts()
+    OK   stopsRetryingWhenApplicationStops()
+    OK   retriesTransientErrorAndStoresCounts()
+ExceptionTranslationTest         тестов  4, не прошло 0, ошибок 0, пропущено 0  (0.019 с)
+    OK   connectionLossIsNotTransient()
+    OK   lockTimeoutIsTransientWithPostgresCodes()
+    OK   defaultJdbcTemplateTranslatorDoesNotMarkLockTimeoutTransient()
+    OK   deadlockIsTransientWithPostgresCodes()
+ImportMetricsTest                тестов  6, не прошло 0, ошибок 0, пропущено 0  (0.043 с)
+    OK   outcomeIncrementsOnlyItsSeries()
+    OK   springBatchStepTimersExistWithZeroAndSpringBatchWritesIntoTheSameSeries()
+    OK   appliedAddsRowsAndSetsLastSuccessPerWarehouse()
+    OK   springBatchJobTimerExistsWithZeroAndSpringBatchWritesIntoTheSameSeries()
+    OK   everyOutcomeExistsWithZeroBeforeFirstImport()
+    OK   rejectedLinesCount()
+ImportOutcomeTest                тестов 11, не прошло 0, ошибок 0, пропущено 0  (0.018 с)
+    OK   COMPLETED
+    OK   ALREADY_LOADED
+    OK   DATA_ERROR
+    OK   FILE_NOT_FOUND
+    OK   BAD_NAME
+    OK   FUTURE_DATE
+    OK   IN_PROGRESS
+    OK   INFRA_ERROR
+    OK   LAUNCH_CONFLICT
+    OK   SHUTTING_DOWN
+    OK   STOPPED
+ImportPropertiesTest             тестов  2, не прошло 0, ошибок 0, пропущено 0  (0.115 с)
+    OK   timeZoneAndRetentionFromProperties()
+    OK   defaultsAreMoscowAndSevenDays()
+ImportServicePathTest            тестов  3, не прошло 0, ошибок 0, пропущено 0  (0.238 с)
+    OK   [1] inputFile=file:/data/%2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv
+    OK   [2] inputFile=file:/data/wh-01/../../etc/wh-01/2026-11-30_1.csv
+    OK   [3] inputFile=file:/data/wh-01\2026-11-30_1.csv
+ImportServiceUnexpectedErrorTest тестов  1, не прошло 0, ошибок 0, пропущено 0  (0.012 с)
+    OK   unexpectedRuntimeExceptionEndsAsInfraErrorAndIsCounted()
+ImportsHttpMetersTest            тестов  1, не прошло 0, ошибок 0, пропущено 0  (1.173 с)
+    OK   errorSeriesStartAtZeroAndCountRealResponses()
+ImportsTracingLogTest            тестов  4, не прошло 0, ошибок 0, пропущено 0  (0.228 с)
+    OK   pathParametersDoNotLeakIntoUrlPath(CapturedOutput)
+    OK   logLineCarriesClientTraceIdOwnSpanIdAndUri(CapturedOutput)
+    OK   outcomeMapsToApiStatusNotToPubSubStatus()
+    OK   objectIdOutsideBucketIsRejectedWithoutImport()
+ObjectIdsTest                    тестов 17, не прошло 0, ошибок 0, пропущено 0  (0.044 с)
+    OK   nonFileBucketReliesOnWhitelistOnly()
+    OK   [1] objectId=wh-01/2026-11-30_1.csv
+    OK   [2] objectId=generated/wh-big/2026-12-06_1.csv
+    OK   rejectsTooLongObjectId()
+    OK   rejectsSymlinkLeadingOutsideBucket(Path)
+    OK   [1] objectId=null
+    OK   [2] objectId=
+    OK   [3] objectId=%2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv
+    OK   [4] objectId=wh-01/../x
+    OK   [5] objectId=/abs
+    OK   [6] objectId=a\b
+    OK   [7] objectId= 
+    OK   [8] objectId=./wh-01/x.csv
+    OK   [9] objectId=wh-01//x.csv
+    OK   [10] objectId=wh-01/
+    OK   [11] objectId=wh-01/%2e%2e/x.csv
+    OK   [12] objectId=wh 01/2026-11-30_1.csv
+OtlpExportTest                   тестов  1, не прошло 0, ошибок 0, пропущено 0  (0.367 с)
+    OK   importsSpanGoesToCollectorUnderClientSpanAndServiceEndpointsDoNot()
+ProductItemProcessorTest         тестов  7, не прошло 0, ошибок 0, пропущено 0  (0.006 с)
+    OK   rejectsNegativeAmount()
+    OK   rejectsTooLongName()
+    OK   keepsFileValueWhenSkuIsNotInReference()
+    OK   rejectsMissingSku()
+    OK   takesLoyalityFromReference()
+    OK   referenceCanSwitchLoyalityOff()
+    OK   rejectsUnknownLoyalityValue()
+ReportLineMapperTest             тестов  3, не прошло 0, ошибок 0, пропущено 0  (0.005 с)
+    OK   failsOnWrongNumberOfFields()
+    OK   fileVersionDependsOnContent()
+    OK   keepsLineNumberAndRawLine()
+ReportNameTest                   тестов  6, не прошло 0, ошибок 0, пропущено 0  (0.005 с)
+    OK   warehouseIsTheLastDirectory()
+    OK   impossibleDateIsRejected()
+    OK   fileInBucketRootHasNoWarehouse()
+    OK   nameNotByConventionIsRejected()
+    OK   reportFromFutureByCompanyTimeZone()
+    OK   warehouseDateAndShiftFromPath()
+RequestLogContextFilterTest      тестов  3, не прошло 0, ошибок 0, пропущено 0  (0.013 с)
+    OK   pathAndMethodAreInMdcDuringRequestAndRemovedAfter()
+    OK   keysAreRemovedEvenWhenRequestFails()
+    OK   pathParametersAreNotInUrlPath()
+RunningJobsTest                  тестов  2, не прошло 0, ошибок 0, пропущено 0  (0.305 с)
+    OK   stopsRunningJobAndWaitsForItsResult()
+    OK   refusesNewImportsAfterStop()
+SpringBatchPrometheusMetersTest  тестов  2, не прошло 0, ошибок 0, пропущено 0  (0.028 с)
+    OK   withFilterAllSpringBatchMetersRegisterAndJobActiveTimerIsSpringBatchOwn()
+    OK   withoutFilterPrometheusRejectsSecondJobActiveTimer()
+UnsampledTraceLogTest            тестов  3, не прошло 0, ошибок 0, пропущено 0  (0.052 с)
+    OK   clientFlag01IsSampledEvenAtZeroProbability(CapturedOutput)
+    OK   clientFlag00IsNotSampledButLogHasClientTraceId(CapturedOutput)
+    OK   withoutTraceparentRequestIsNotSampledButLogHasIds(CapturedOutput)
+
+ИТОГО: тестов 79, не прошло 0, пропущено 0. BUILD SUCCESSFUL

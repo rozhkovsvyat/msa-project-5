@@ -1,0 +1,54 @@
+# Alertmanager: группировка, маршруты по severity, письма в Mailpit (ADR-006).
+# Проверка: docker compose exec alertmanager amtool check-config /etc/alertmanager/alertmanager.yml
+global:
+  # Mailpit — почтовый сервер-ловушка стенда: SMTP без входа и TLS, письма видны в веб-интерфейсе.
+  # В облаке здесь корпоративный SMTP или другой получатель; пароль — через smtp_auth_password_file, не в этом файле.
+  smtp_smarthost: mailpit:1025
+  smtp_from: alertmanager@tradeware.local
+  smtp_require_tls: false
+  resolve_timeout: 5m
+
+route:
+  receiver: batch-team
+  # Тревоги одного правила и сервиса приходят одним письмом: например, DATA_ERROR и BAD_NAME в одном письме.
+  group_by: [alertname, service]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+  routes:
+    # Отчёт не применён или сервис недоступен — дежурному сразу, повтор раз в час, пока не решено.
+    - matchers:
+        - severity="critical"
+      receiver: oncall
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 1h
+    # Медленная загрузка — команде интеграции складов, без спешки.
+    - matchers:
+        - severity="warning"
+      receiver: batch-team
+      group_wait: 1m
+      group_interval: 5m
+      repeat_interval: 12h
+
+# Пока сервис недоступен, тревоги об ошибках и медленных загрузках этого сервиса не шлём: причина уже известна.
+inhibit_rules:
+  - source_matchers:
+      - alertname="LoaderDown"
+    target_matchers:
+      - alertname=~"ImportJobFailed|ImportJobSlow"
+    equal: [service]
+
+receivers:
+  - name: oncall
+    email_configs:
+      - to: oncall@tradeware.local
+        send_resolved: true
+        headers:
+          Subject: '[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] critical: {{ .GroupLabels.alertname }} ({{ .GroupLabels.service }})'
+  - name: batch-team
+    email_configs:
+      - to: batch-team@tradeware.local
+        send_resolved: true
+        headers:
+          Subject: '[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.severity }}: {{ .GroupLabels.alertname }} ({{ .GroupLabels.service }})'
