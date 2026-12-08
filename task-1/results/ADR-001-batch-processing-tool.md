@@ -110,15 +110,25 @@
 
 ## Сравнение
 
-| Критерий | Airflow | Spring Batch | Spring Batch + SCDF | K8s CronJob | Spark | Glue + Step Functions | Dagster / Prefect |
-|---|---|---|---|---|---|---|---|
-| К1 интеграции | готовые провайдеры для всех четырёх | свой код | свой код | свой код | Kafka и JDBC встроены, оркестрации нет | AWS — да, BigQuery — свой код | интеграции есть, меньше готовых |
-| К2 ветвления и события | да | внутри Job | да | нет | нет | да (EventBridge) | да |
-| К3 fallback, retry, email | из коробки | retry/skip, письма — свой код | частично | только перезапуск пода | нет | retry/catch, письма через SNS | да |
-| К4 мониторинг | UI + StatsD/OTel | Micrometer, без UI | UI | только kubectl и логи | Spark UI одного задания | консоль AWS | UI |
-| К5 локально → облако | compose → Composer, MWAA, Helm | да | да | да | да | только AWS | да |
-| К7 без привязки к облаку | да | да | да | да | да | нет | да |
-| Открытая лицензия и развитие | Apache 2.0, развивается | Apache 2.0, развивается | open source остановлен в 2025 | да | да | закрытый сервис | open core |
+| Вариант | К1 интеграции | К2 ветвления и события | К3 fallback, retry, email |
+|---|---|---|---|
+| Airflow | готовые провайдеры для всех четырёх | да | из коробки |
+| Spring Batch | свой код | внутри Job | retry/skip, письма — свой код |
+| Spring Batch + SCDF | свой код | да | частично |
+| K8s CronJob | свой код | нет | только перезапуск пода |
+| Spark | Kafka и JDBC встроены, оркестрации нет | нет | нет |
+| Glue + Step Functions | AWS — да, BigQuery — свой код | да (EventBridge) | retry/catch, письма через SNS |
+| Dagster / Prefect | интеграции есть, меньше готовых | да | да |
+
+| Вариант | К4 мониторинг | К5 локально → облако | К7 без привязки к облаку | Открытая лицензия и развитие |
+|---|---|---|---|---|
+| Airflow | UI + StatsD/OTel | compose → Composer, MWAA, Helm | да | Apache 2.0, развивается |
+| Spring Batch | Micrometer, без UI | да | да | Apache 2.0, развивается |
+| Spring Batch + SCDF | UI | да | да | open source остановлен в 2025 |
+| K8s CronJob | только kubectl и логи | да | да | да |
+| Spark | Spark UI одного задания | да | да | да |
+| Glue + Step Functions | консоль AWS | только AWS | нет | закрытый сервис |
+| Dagster / Prefect | UI | да | да | open core |
 
 ## Решение
 

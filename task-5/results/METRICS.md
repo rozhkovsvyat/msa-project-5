@@ -18,16 +18,51 @@
 
 ## Бизнес-метрики: загрузки отчётов
 
-| Метрика | Тип | Метки | Откуда | Зачем | Пример PromQL |
-|---|---|---|---|---|---|
-| `import_outcomes_total` | счётчик | `outcome` (11 значений) | свой, [ImportMetrics](batch-processing/src/main/java/com/example/batchprocessing/ImportMetrics.java) | Главная метрика: сколько файлов чем закончилось. Видны и исходы, которые возникают до запуска задания (`BAD_NAME`, `FUTURE_DATE`, `FILE_NOT_FOUND`), — у Spring Batch их нет. По ней тревога `ImportJobFailed` | `sum by (outcome) (increase(import_outcomes_total[24h]))` |
-| `spring_batch_job_seconds` | гистограмма, границы 5, 10, 30, 60, 120, 300, 600 с | `spring_batch_job_name`, `spring_batch_job_status` | Spring Batch | Длительность задания: p95 на дашборде. Граница 30 с — Н1, по ней видна доля заданий дольше 30 с (`le="30"`) | `histogram_quantile(0.95, sum by (le) (rate(spring_batch_job_seconds_bucket{spring_batch_job_status="COMPLETED"}[15m])))` |
-| `import_rows_read_total` | счётчик | — | свой | Строки, прочитанные успешными загрузками. Вместе с суммой длительности даёт среднее время на 2 000 строк — это и есть Н1. По нему тревога `ImportJobSlow` | `(2000 * sum(increase(spring_batch_job_seconds_sum{spring_batch_job_status="COMPLETED"}[15m])) / sum(increase(import_rows_read_total[15m]))) and on () sum(increase(import_rows_read_total[15m])) >= 2000` — только при ≥ 2 000 строк за 15 мин (ADR-006) |
-| `import_rows_applied_total` | счётчик | — | свой | Сколько строк изменили остатки. Строки, где в остатках отчёт новее, прочитаны, но не применены | `rate(import_rows_applied_total[5m]) * 60` |
-| `import_rejected_lines_total` | счётчик | — | свой | Отклонённые строки: ошибка формата или проверки. Рост — склад шлёт кривые файлы | `rate(import_rejected_lines_total[5m]) * 60` |
-| `import_last_success_timestamp_seconds` | gauge | `warehouse` | свой | Когда у склада последний раз применился отчёт. Склад молчит сутки — повод позвонить. Значение живёт в памяти процесса, поэтому в запросе `max_over_time` за 7 дней: склад не пропадает после рестарта | `(time() - max by (warehouse) (max_over_time(import_last_success_timestamp_seconds[7d]))) / 3600` |
-| `spring_batch_job_active_seconds_count` | gauge (long task timer) | `spring_batch_job_active_name` | Spring Batch | Сколько заданий идёт сейчас. Близко к 20 — экземпляр на пределе | `sum(spring_batch_job_active_seconds_count)` |
-| `spring_batch_step_seconds` | таймер | `spring_batch_step_name`, `spring_batch_step_status` | Spring Batch | Время шагов `loadStep` и `applyStep`. Показывает, где задержка, когда сработала `ImportJobSlow` | `sum by (spring_batch_step_name) (rate(spring_batch_step_seconds_sum[5m])) / sum by (spring_batch_step_name) (rate(spring_batch_step_seconds_count[5m]))` |
+Под именем метрики — тип, метки и откуда она: «свой» — счётчик сервиса в [ImportMetrics](batch-processing/src/main/java/com/example/batchprocessing/ImportMetrics.java), «Spring Batch» — стандартная метрика фреймворка.
+
+| Метрика | Зачем |
+|---|---|
+| `import_outcomes_total`<br>счётчик, метка `outcome` (11 значений), свой | Главная метрика: сколько файлов чем закончилось. Видны и исходы, которые возникают до запуска задания (`BAD_NAME`, `FUTURE_DATE`, `FILE_NOT_FOUND`), — у Spring Batch их нет. По ней тревога `ImportJobFailed` |
+| `spring_batch_job_seconds`<br>гистограмма, границы 5, 10, 30, 60, 120, 300, 600 с, метки `spring_batch_job_name` и `spring_batch_job_status`, Spring Batch | Длительность задания: p95 на дашборде. Граница 30 с — Н1, по ней видна доля заданий дольше 30 с (`le="30"`) |
+| `import_rows_read_total`<br>счётчик без меток, свой | Строки, прочитанные успешными загрузками. Вместе с суммой длительности даёт среднее время на 2 000 строк — это и есть Н1. По нему тревога `ImportJobSlow` |
+| `import_rows_applied_total`<br>счётчик без меток, свой | Сколько строк изменили остатки. Строки, где в остатках отчёт новее, прочитаны, но не применены |
+| `import_rejected_lines_total`<br>счётчик без меток, свой | Отклонённые строки: ошибка формата или проверки. Рост — склад шлёт кривые файлы |
+| `import_last_success_timestamp_seconds`<br>gauge, метка `warehouse`, свой | Когда у склада последний раз применился отчёт. Склад молчит сутки — повод позвонить. Значение живёт в памяти процесса, поэтому в запросе `max_over_time` за 7 дней: склад не пропадает после рестарта |
+| `spring_batch_job_active_seconds_count`<br>gauge (long task timer), метка `spring_batch_job_active_name`, Spring Batch | Сколько заданий идёт сейчас. Близко к 20 — экземпляр на пределе |
+| `spring_batch_step_seconds`<br>таймер, метки `spring_batch_step_name` и `spring_batch_step_status`, Spring Batch | Время шагов `loadStep` и `applyStep`. Показывает, где задержка, когда сработала `ImportJobSlow` |
+
+Примеры запросов PromQL, в том же порядке:
+
+```promql
+# исходы за сутки
+sum by (outcome) (increase(import_outcomes_total[24h]))
+
+# p95 длительности успешного задания
+histogram_quantile(0.95, sum by (le) (rate(spring_batch_job_seconds_bucket{spring_batch_job_status="COMPLETED"}[15m])))
+
+# среднее время на 2 000 строк (Н1) — только при ≥ 2 000 строк за 15 мин (ADR-006)
+(
+  2000 * sum(increase(spring_batch_job_seconds_sum{spring_batch_job_status="COMPLETED"}[15m]))
+    / sum(increase(import_rows_read_total[15m]))
+)
+and on () sum(increase(import_rows_read_total[15m])) >= 2000
+
+# применено строк в минуту
+rate(import_rows_applied_total[5m]) * 60
+
+# отклонено строк в минуту
+rate(import_rejected_lines_total[5m]) * 60
+
+# сколько часов назад у склада последний раз применился отчёт
+(time() - max by (warehouse) (max_over_time(import_last_success_timestamp_seconds[7d]))) / 3600
+
+# сколько заданий идёт сейчас
+sum(spring_batch_job_active_seconds_count)
+
+# среднее время шага
+sum by (spring_batch_step_name) (rate(spring_batch_step_seconds_sum[5m]))
+  / sum by (spring_batch_step_name) (rate(spring_batch_step_seconds_count[5m]))
+```
 
 Почему свои метрики, если у Spring Batch есть таймеры:
 - исходы `BAD_NAME`, `FUTURE_DATE`, `FILE_NOT_FOUND`, `ALREADY_LOADED`, `IN_PROGRESS` наступают до запуска задания или без него, у Spring Batch их нет;
@@ -42,11 +77,24 @@
 
 В режиме `service` каждая загрузка — это push-запрос Pub/Sub `POST /pubsub/push`. Pub/Sub повторяет доставку на любой ответ не 2xx, поэтому ошибки HTTP — это будущие повторы.
 
-| | Метрика | PromQL |
-|---|---|---|
-| **R**ate | `http_server_requests_seconds_count` | `sum by (uri) (rate(http_server_requests_seconds_count{uri!~"/actuator.*\|/ready"}[5m]))` |
-| **E**rrors | `import_outcomes_total` по исходам с ответом не 2xx: `BAD_NAME`, `FUTURE_DATE` — 400, `IN_PROGRESS` — 409, `INFRA_ERROR`, `LAUNCH_CONFLICT`, `SHUTTING_DOWN`, `STOPPED` — 503 | `sum by (outcome) (rate(import_outcomes_total{outcome=~"BAD_NAME\|FUTURE_DATE\|IN_PROGRESS\|INFRA_ERROR\|LAUNCH_CONFLICT\|SHUTTING_DOWN\|STOPPED"}[5m]))`. Почему не `http_server_requests_seconds_count{status!~"2.."}`: ряд со статусом 400 появляется только с первой ошибкой и сразу равен 1, `rate()` первую ошибку после рестарта не видит; счётчик исходов создан при старте с нулём |
-| **D**uration | `http_server_requests_seconds_bucket`, границы 50 мс, 100 мс, 500 мс, 1 с, 5 с, 30 с, 60 с, 120 с, 300 с | `histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_bucket[5m])))` |
+| | Метрика |
+|---|---|
+| **R**ate | `http_server_requests_seconds_count` |
+| **E**rrors | `import_outcomes_total` по исходам с ответом не 2xx: `BAD_NAME`, `FUTURE_DATE` — 400, `IN_PROGRESS` — 409, `INFRA_ERROR`, `LAUNCH_CONFLICT`, `SHUTTING_DOWN`, `STOPPED` — 503 |
+| **D**uration | `http_server_requests_seconds_bucket`, границы 50 мс, 100 мс, 500 мс, 1 с, 5 с, 30 с, 60 с, 120 с, 300 с |
+
+```promql
+# Rate: запросов в секунду по URI, без служебных
+sum by (uri) (rate(http_server_requests_seconds_count{uri!~"/actuator.*|/ready"}[5m]))
+
+# Errors: ответы не 2xx по исходам
+sum by (outcome) (rate(import_outcomes_total{outcome=~"BAD_NAME|FUTURE_DATE|IN_PROGRESS|INFRA_ERROR|LAUNCH_CONFLICT|SHUTTING_DOWN|STOPPED"}[5m]))
+
+# Duration: p95 времени ответа по URI
+histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_bucket[5m])))
+```
+
+Почему ошибки считаются по исходам, а не по `http_server_requests_seconds_count{status!~"2.."}`: ряд со статусом 400 появляется только с первой ошибкой и сразу равен 1, `rate()` первую ошибку после рестарта не видит. Счётчик исходов создан при старте с нулём.
 
 Загрузка идёт в потоке запроса, поэтому время ответа близко ко времени загрузки файла. Граница 30 с — под Н1, верхние до 300 с — под большие файлы.
 
