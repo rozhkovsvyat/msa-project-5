@@ -1,0 +1,234 @@
+# Тесты правил тревог: у каждого правила случай «сработала» и случай «не сработала».
+#   docker run --rm -v "$PWD/prometheus:/p" --entrypoint promtool prom/prometheus:v3.16.0 test rules /p/tests/batch-processing-test.yml
+# В alert_rule_test видны только тревоги в состоянии firing; pending в списке нет, поэтому «ещё не сработала из-за for»
+# проверяется пустым exp_alerts.
+rule_files:
+  - ../rules/batch-processing.yml
+
+evaluation_interval: 15s
+
+tests:
+  # --- ImportJobFailed ---
+  - name: ошибка данных — тревога с первой ошибки, через 5 минут без новых ошибок — решено
+    interval: 1m
+    input_series:
+      - series: 'import_outcomes_total{job="batch-processing", outcome="DATA_ERROR"}'
+        values: '0 0 0 1 1 1 1 1 1 1 1 1 1 1 1'
+      - series: 'import_outcomes_total{job="batch-processing", outcome="COMPLETED"}'
+        values: '0+2x14'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ImportJobFailed
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: ImportJobFailed
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: batch-processing
+              team: warehouse-integration
+              outcome: DATA_ERROR
+            exp_annotations:
+              summary: "Отчёт склада не применён к остаткам: DATA_ERROR"
+              description: 'За последние минуты загрузок с исходом DATA_ERROR: 1. Остатки по этим отчётам не изменились. Файл и причина — в Kibana: import.outcome : "DATA_ERROR".'
+              runbook: "README.md, раздел «Что делать по тревоге»: ImportJobFailed"
+      - eval_time: 10m
+        alertname: ImportJobFailed
+        exp_alerts: []
+
+  - name: успешные и повторные загрузки тревоги не дают
+    interval: 1m
+    input_series:
+      - series: 'import_outcomes_total{job="batch-processing", outcome="COMPLETED"}'
+        values: '0+5x14'
+      - series: 'import_outcomes_total{job="batch-processing", outcome="ALREADY_LOADED"}'
+        values: '0+1x14'
+      - series: 'import_outcomes_total{job="batch-processing", outcome="IN_PROGRESS"}'
+        values: '0+1x14'
+      - series: 'import_outcomes_total{job="batch-processing", outcome="DATA_ERROR"}'
+        values: '0x14'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ImportJobFailed
+        exp_alerts: []
+
+  - name: первая ошибка после рестарта сервиса — счётчик начат с нуля, тревога есть
+    interval: 1m
+    input_series:
+      # До рестарта было 3 ошибки, после рестарта счётчик снова 0 (создан при старте), потом одна ошибка.
+      - series: 'import_outcomes_total{job="batch-processing", outcome="BAD_NAME"}'
+        values: '3 3 3 0 0 1 1 1'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: ImportJobFailed
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: ImportJobFailed
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: batch-processing
+              team: warehouse-integration
+              outcome: BAD_NAME
+            exp_annotations:
+              summary: "Отчёт склада не применён к остаткам: BAD_NAME"
+              description: 'За последние минуты загрузок с исходом BAD_NAME: 1. Остатки по этим отчётам не изменились. Файл и причина — в Kibana: import.outcome : "BAD_NAME".'
+              runbook: "README.md, раздел «Что делать по тревоге»: ImportJobFailed"
+
+  - name: сбой инфраструктуры — два сбоя за 10 минут тревоги не дают (Pub/Sub повторит сам)
+    interval: 1m
+    input_series:
+      - series: 'import_outcomes_total{job="batch-processing", outcome="INFRA_ERROR"}'
+        values: '0 1 1 2 2 2 2 2 2 2 2'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: ImportJobFailed
+        exp_alerts: []
+
+  - name: сбой инфраструктуры — три сбоя за 10 минут дают тревогу
+    interval: 1m
+    input_series:
+      - series: 'import_outcomes_total{job="batch-processing", outcome="INFRA_ERROR"}'
+        values: '0 1 2 3 3 3 3 3'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: ImportJobFailed
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: batch-processing
+              team: warehouse-integration
+              outcome: INFRA_ERROR
+            exp_annotations:
+              summary: "Отчёт склада не применён к остаткам: INFRA_ERROR"
+              description: 'За последние минуты загрузок с исходом INFRA_ERROR: 3. Остатки по этим отчётам не изменились. Файл и причина — в Kibana: import.outcome : "INFRA_ERROR".'
+              runbook: "README.md, раздел «Что делать по тревоге»: ImportJobFailed"
+  # --- ImportJobSlow ---
+  - name: 40 с на 2 000 строк — тревога после 5 минут (for)
+    interval: 1m
+    input_series:
+      - series: 'spring_batch_job_seconds_sum{job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}'
+        values: '0+40x20'
+      - series: 'import_rows_read_total{job="batch-processing"}'
+        values: '0+2000x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: ImportJobSlow
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: ImportJobSlow
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              service: batch-processing
+              team: warehouse-integration
+            exp_annotations:
+              summary: "Загрузка отчётов медленнее цели: 40.0 с на 2 000 строк при цели 30 с"
+              description: "Среднее время загрузки за 15 минут — 40.0 с на 2 000 строк. Смотрите в Grafana время шагов (чтение, обработка, запись, применение) и насыщенность пула соединений."
+              runbook: "README.md, раздел «Что делать по тревоге»: ImportJobSlow"
+
+  - name: большой файл в норме — 400 000 строк за 98 с тревоги не дают
+    interval: 1m
+    input_series:
+      - series: 'spring_batch_job_seconds_sum{job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}'
+        values: '0 98 98 98 98 98 98 98 98 98 98 98 98 98 98'
+      - series: 'import_rows_read_total{job="batch-processing"}'
+        values: '0 400000 400000 400000 400000 400000 400000 400000 400000 400000 400000 400000 400000 400000 400000'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ImportJobSlow
+        exp_alerts: []
+
+  - name: маленький быстрый файл — 5 строк за 0,3 с тревоги не дают (в пересчёте было бы 120 с на 2 000 строк)
+    interval: 1m
+    input_series:
+      - series: 'spring_batch_job_seconds_sum{job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}'
+        values: '0 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3'
+      - series: 'import_rows_read_total{job="batch-processing"}'
+        values: '0 5 5 5 5 5 5 5 5 5 5 5 5 5 5'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ImportJobSlow
+        exp_alerts: []
+
+  - name: строк не было — повтор шага применения без чтения (0 строк) тревоги не даёт, деления на ноль нет
+    interval: 1m
+    input_series:
+      - series: 'spring_batch_job_seconds_sum{job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}'
+        values: '0+0.2x20'
+      - series: 'import_rows_read_total{job="batch-processing"}'
+        values: '0x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ImportJobSlow
+        exp_alerts: []
+
+  - name: упавшие задания в скорость не входят — долгий FAILED тревоги не даёт
+    interval: 1m
+    input_series:
+      - series: 'spring_batch_job_seconds_sum{job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}'
+        values: '0+2x20'
+      - series: 'spring_batch_job_seconds_sum{job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="FAILED"}'
+        values: '0+60x20'
+      - series: 'import_rows_read_total{job="batch-processing"}'
+        values: '0+2000x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ImportJobSlow
+        exp_alerts: []
+
+  # --- LoaderDown ---
+  - name: сервис упал — тревога через минуту, поднялся — решено
+    interval: 30s
+    input_series:
+      - series: 'up{job="batch-processing", instance="loader:8080"}'
+        values: '1 1 1 1 0 0 0 0 0 0 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 2m30s
+        alertname: LoaderDown
+        exp_alerts: []
+      - eval_time: 3m30s
+        alertname: LoaderDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: batch-processing
+              team: warehouse-integration
+              job: batch-processing
+              instance: loader:8080
+            exp_annotations:
+              summary: "Сервис загрузки отчётов недоступен"
+              description: "Prometheus-агент не может собрать метрики сервиса загрузки дольше минуты. Новые отчёты не загружаются, сообщения ждут в подписке Pub/Sub до 7 дней."
+              runbook: "README.md, раздел «Что делать по тревоге»: LoaderDown"
+      - eval_time: 6m
+        alertname: LoaderDown
+        exp_alerts: []
+
+  - name: ряда up нет совсем (остановлен агент) — тревога по absent()
+    interval: 30s
+    input_series:
+      - series: 'up{job="prometheus", instance="localhost:9090"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: LoaderDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: batch-processing
+              team: warehouse-integration
+              job: batch-processing
+            exp_annotations:
+              summary: "Сервис загрузки отчётов недоступен"
+              description: "Prometheus-агент не может собрать метрики сервиса загрузки дольше минуты. Новые отчёты не загружаются, сообщения ждут в подписке Pub/Sub до 7 дней."
+              runbook: "README.md, раздел «Что делать по тревоге»: LoaderDown"
+
+  - name: сервис работает — тревоги нет
+    interval: 30s
+    input_series:
+      - series: 'up{job="batch-processing", instance="loader:8080"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: LoaderDown
+        exp_alerts: []

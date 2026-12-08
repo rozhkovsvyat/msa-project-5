@@ -1,0 +1,48 @@
+# Filebeat: читает логи контейнеров Docker и отправляет их в Logstash (ADR-007).
+# Берёт только контейнеры своего проекта compose (имя проекта приходит в COMPOSE_PROJECT) с меткой
+# co.elastic.logs/enabled=true: сервис загрузки, а в задании 6 ещё и клиент. Остальные контейнеры хоста не читаются.
+# Свои логи Filebeat пишет в stderr (-e), Logstash ничего не печатает в stdout: ни один из них не читает сам себя.
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      templates:
+        - condition:
+            and:
+              # Контейнеры проекта: compose называет их <проект>-<сервис>-<номер>.
+              - regexp:
+                  docker.container.name: "^${COMPOSE_PROJECT}-"
+              # Метка co.elastic.logs/enabled в событии autodiscover — вложенный путь co → elastic → logs/enabled.
+              - equals:
+                  docker.container.labels.co.elastic.logs/enabled: "true"
+          config:
+            # filestream — единственный вход для файлов в Filebeat 9: вход log (и docker/container на его основе)
+            # с 9.0 выключен. Парсер container разбирает формат json-file Docker и склеивает длинные строки.
+            - type: filestream
+              id: "msa5-task5-${data.docker.container.id}"
+              paths:
+                - /var/lib/docker/containers/${data.docker.container.id}/*-json.log
+              parsers:
+                - container:
+                    stream: all
+                    format: docker
+              # docker compose run --rm app: контейнер живёт секунды, и Docker удаляет файл лога сразу после выхода.
+              # По умолчанию файл ищется раз в 10 с, а при удалении чтение прекращается — строки такого запуска терялись.
+              # Ищем раз в секунду и дочитываем удалённый файл до конца: его держит открытым сам Filebeat.
+              # Вход закрывает autodiscover через минуту после остановки контейнера (cleanup_timeout).
+              prospector.scanner.check_interval: 1s
+              close.on_state_change.removed: false
+
+output.logstash:
+  hosts: ["logstash:5044"]
+
+# Шаблоны индексов и ILM ставит es-setup, а не Filebeat: вывод идёт в Logstash.
+setup.template.enabled: false
+setup.ilm.enabled: false
+
+# HTTP-эндпоинт со статистикой — только внутри контейнера, для healthcheck.
+http.enabled: true
+http.host: localhost
+http.port: 5066
+
+logging.level: info
+logging.metrics.enabled: false

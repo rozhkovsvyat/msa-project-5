@@ -1,0 +1,228 @@
+
+== 1. Стенд: агент собирает метрики сервиса, основной Prometheus получает их по remote write
+alertmanager: prom/alertmanager:v0.35.1 — Up About a minute (healthy)
+elasticsearch: docker.elastic.co/elasticsearch/elasticsearch:9.6.0 — Up About a minute (healthy)
+es-setup: curlimages/curl:8.17.0 — Exited (0) 56 seconds ago
+filebeat: docker.elastic.co/beats/filebeat:9.6.0 — Up 39 seconds (healthy)
+grafana: grafana/grafana:13.3.2 — Up About a minute (healthy)
+kibana: docker.elastic.co/kibana/kibana:9.6.0 — Up 55 seconds (healthy)
+kibana-setup: curlimages/curl:8.17.0 — Exited (0) 17 seconds ago
+loader: batch-processing:task5 — Up About a minute (healthy)
+logstash: docker.elastic.co/logstash/logstash:9.6.0 — Up 55 seconds (healthy)
+mailpit: axllent/mailpit:v1.34.1 — Up About a minute (healthy)
+postgresdb: postgres:16-alpine — Up About a minute (healthy)
+prometheus: prom/prometheus:v3.16.0 — Up About a minute (healthy)
+prometheus-agent: prom/prometheus:v3.16.0 — Up About a minute (healthy)
+  OK   es-setup и kibana-setup завершились с кодом 0
+  [01:27:50] цели Prometheus-агента (http://127.0.0.1:19091/targets):
+    http://loader:8080/actuator/prometheus        up
+    http://localhost:9090/metrics                 up
+  OK   агент собирает сервис загрузки (health up)
+  [01:27:50] в основном Prometheus ряды сервиса с меткой collector от агента:
+    up{collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing"} => 1
+    {} => 208
+  OK   ряды сервиса пришли в основной Prometheus
+  [01:27:52] правила тревог основного Prometheus:
+    "name":"ImportJobFailed"	"health":"ok"
+    "name":"ImportJobSlow"	"health":"ok"
+    "name":"LoaderDown"	"health":"ok"
+  [01:27:52] до первой загрузки все исходы уже есть с нулём (иначе increase() не увидит первую ошибку):
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="ALREADY_LOADED"} => 0
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="BAD_NAME"} => 0
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="COMPLETED"} => 0
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="DATA_ERROR"} => 0
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="FILE_NOT_FOUND"} => 0
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="FUTURE_DATE"} => 0
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="INFRA_ERROR"} => 0
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="IN_PROGRESS"} => 0
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="LAUNCH_CONFLICT"} => 0
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="SHUTTING_DOWN"} => 0
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="STOPPED"} => 0
+  [01:27:53] и ряды таймера Spring Batch для успешных и упавших заданий — тоже с нулём (иначе ImportJobSlow не увидит первое задание):
+    spring_batch_job_seconds_count{application="batch-processing", collector="prometheus-agent", env="poc-local", error="none", instance="loader:8080", job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"} => 0
+    spring_batch_job_seconds_count{application="batch-processing", collector="prometheus-agent", env="poc-local", error="none", instance="loader:8080", job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="FAILED"} => 0
+  [01:27:53] и ряды шагов loadStep и applyStep (иначе панель «Среднее время шагов» не увидит первый шаг):
+    spring_batch_step_seconds_count{application="batch-processing", collector="prometheus-agent", env="poc-local", error="none", instance="loader:8080", job="batch-processing", spring_batch_step_job_name="importProductJob", spring_batch_step_name="applyStep", spring_batch_step_status="COMPLETED"} => 0
+    spring_batch_step_seconds_count{application="batch-processing", collector="prometheus-agent", env="poc-local", error="none", instance="loader:8080", job="batch-processing", spring_batch_step_job_name="importProductJob", spring_batch_step_name="applyStep", spring_batch_step_status="FAILED"} => 0
+    spring_batch_step_seconds_count{application="batch-processing", collector="prometheus-agent", env="poc-local", error="none", instance="loader:8080", job="batch-processing", spring_batch_step_job_name="importProductJob", spring_batch_step_name="loadStep", spring_batch_step_status="COMPLETED"} => 0
+    spring_batch_step_seconds_count{application="batch-processing", collector="prometheus-agent", env="poc-local", error="none", instance="loader:8080", job="batch-processing", spring_batch_step_job_name="importProductJob", spring_batch_step_name="loadStep", spring_batch_step_status="FAILED"} => 0
+  OK   до первой загрузки есть 4 ряда шагов с нулём
+
+== 2. Медленная загрузка: БД замедлена триггером (20 мс на строку промежуточной таблицы) → ImportJobSlow, warning
+  [01:27:55] триггер demo_slow создан
+  [01:28:37] push generated/wh-slow/2026-12-05_1.csv → COMPLETED: file:/data/generated/wh-slow/2026-12-05_1.csv — загружен (применено строк 2000, не применено — в остатках отчёт новее: 0) | HTTP 200
+  [01:28:38] триггер удалён
+  [01:28:58] Spring Batch записал задание в заранее созданный ряд — ряд успешных заданий по-прежнему один:
+    spring_batch_job_seconds_count{application="batch-processing", collector="prometheus-agent", env="poc-local", error="none", instance="loader:8080", job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"} => 1
+  OK   ряд spring_batch_job_seconds_count успешных заданий один, в нём 1 задание
+  [01:28:59] среднее время на 2 000 строк за 15 минут (тревога — больше 30 с):
+    {} => 41.983689496
+  OK   ImportJobSlow в состоянии pending (ждёт for: 5m) — через 10 с
+
+== 3. Ошибки, которые сами не исправятся → ImportJobFailed, critical, письмо дежурному
+  [01:29:11] push generated/wh-bad/2026-12-05_1.csv → DATA_ERROR: file:/data/generated/wh-bad/2026-12-05_1.csv — ошибок в данных больше лимита, остатки не изменены, нужен исправленный файл | HTTP 200
+  [01:29:11] push wh-01/report.csv → BAD_NAME: file:/data/wh-01/report.csv — имя файла не по соглашению <склад>/<ГГГГ-ММ-ДД>_<смена>.csv, загрузка не начата | HTTP 400
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="BAD_NAME"} => 1
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="COMPLETED"} => 1
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="DATA_ERROR"} => 1
+  OK   ImportJobFailed в состоянии firing (без for — с первой ошибки) — через 21 с
+    ALERTS{alertname="ImportJobFailed", alertstate="firing", outcome="BAD_NAME", service="batch-processing", severity="critical", team="warehouse-integration"} => 1
+    ALERTS{alertname="ImportJobFailed", alertstate="firing", outcome="DATA_ERROR", service="batch-processing", severity="critical", team="warehouse-integration"} => 1
+  OK   письмо [FIRING] critical: ImportJobFailed пришло на oncall@ — через 0 с
+  [01:29:52] тревоги в Alertmanager: обе ошибки — одна группа ImportJobFailed (group_by alertname, service), письма — дежурному:
+    ImportJobFailed  BAD_NAME       получатель oncall      active
+    ImportJobFailed  DATA_ERROR     получатель oncall      active
+    22:29:47 UTC  oncall@tradeware.local     [FIRING:1] critical: ImportJobFailed (batch-processing)
+
+== 4. ImportJobSlow держится 5 минут (for) → firing, письмо команде, а не дежурному
+  OK   ImportJobSlow в состоянии firing — через 253 с
+    ALERTS{alertname="ImportJobSlow", alertstate="firing", service="batch-processing", severity="warning", team="warehouse-integration"} => 1
+  OK   письмо [FIRING] warning: ImportJobSlow пришло на batch-team@ — через 61 с
+    ImportJobSlow                   получатель batch-team  active
+
+== 5. Новых ошибок нет 5 минут → ImportJobFailed решена, письмо RESOLVED
+  OK   ImportJobFailed ушла из Prometheus — через 0 с
+  OK   письмо [RESOLVED] critical: ImportJobFailed — через 0 с
+    22:35:02 UTC  batch-team@tradeware.local [FIRING:1] warning: ImportJobSlow (batch-processing)
+    22:34:47 UTC  oncall@tradeware.local     [RESOLVED] critical: ImportJobFailed (batch-processing)
+    22:30:47 UTC  oncall@tradeware.local     [FIRING:2] critical: ImportJobFailed (batch-processing)
+    22:29:47 UTC  oncall@tradeware.local     [FIRING:1] critical: ImportJobFailed (batch-processing)
+
+== 6. Сервис остановлен → LoaderDown, critical; ImportJobSlow того же сервиса подавлена (inhibit_rules)
+     Container msa5-task5-loader-1 Stopping 
+     Container msa5-task5-loader-1 Stopped 
+  OK   LoaderDown в состоянии firing (for: 1m) — через 91 с
+    up{collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing"} => 0
+  OK   письмо [FIRING] critical: LoaderDown — через 0 с
+    ImportJobSlow                   получатель batch-team  suppressed
+    LoaderDown                      получатель oncall      active
+  OK   ImportJobSlow в Alertmanager подавлена, пока сервис недоступен
+     Container msa5-task5-postgresdb-1 Waiting 
+     Container msa5-task5-postgresdb-1 Healthy 
+     Container msa5-task5-loader-1 Starting 
+     Container msa5-task5-loader-1 Started 
+  OK   сервис снова готов (healthcheck) — через 11 с
+  OK   LoaderDown ушла из Prometheus — через 30 с
+  OK   письмо [RESOLVED] critical: LoaderDown — через 10 с
+
+== 7. Окно медленной загрузки прошло → ImportJobSlow решена; обычные загрузки и большой файл тревоги не дают
+  OK   ImportJobSlow ушла из Prometheus (окно 15 минут) — через 384 с
+  [01:43:58] push generated/wh-perf-1/2026-12-05_1.csv → COMPLETED: file:/data/generated/wh-perf-1/2026-12-05_1.csv — загружен (применено строк 2000, не применено — в остатках отчёт новее: 0) | HTTP 200
+  [01:43:59] push generated/wh-perf-2/2026-12-05_1.csv → COMPLETED: file:/data/generated/wh-perf-2/2026-12-05_1.csv — загружен (применено строк 2000, не применено — в остатках отчёт новее: 0) | HTTP 200
+  [01:44:00] push generated/wh-perf-3/2026-12-05_1.csv → COMPLETED: file:/data/generated/wh-perf-3/2026-12-05_1.csv — загружен (применено строк 2000, не применено — в остатках отчёт новее: 0) | HTTP 200
+  [01:44:01] push generated/wh-perf-4/2026-12-05_1.csv → COMPLETED: file:/data/generated/wh-perf-4/2026-12-05_1.csv — загружен (применено строк 2000, не применено — в остатках отчёт новее: 0) | HTTP 200
+  [01:44:02] push generated/wh-perf-5/2026-12-05_1.csv → COMPLETED: file:/data/generated/wh-perf-5/2026-12-05_1.csv — загружен (применено строк 2000, не применено — в остатках отчёт новее: 0) | HTTP 200
+  [01:44:02] push generated/wh-perf-6/2026-12-05_1.csv → COMPLETED: file:/data/generated/wh-perf-6/2026-12-05_1.csv — загружен (применено строк 2000, не применено — в остатках отчёт новее: 0) | HTTP 200
+  [01:44:03] push wh-01/2026-11-30_1.csv → COMPLETED: file:/data/wh-01/2026-11-30_1.csv — загружен (применено строк 5, не применено — в остатках отчёт новее: 0) | HTTP 200
+  [01:45:39] push generated/wh-big/2026-12-05_1.csv → COMPLETED: file:/data/generated/wh-big/2026-12-05_1.csv — загружен (применено строк 400000, не применено — в остатках отчёт новее: 0) | HTTP 200
+  [01:46:09] среднее время на 2 000 строк за 15 минут:
+    {} => 0.4896872363102389
+    {} => 95.99999999999997
+    spring_batch_job_seconds_max{application="batch-processing", collector="prometheus-agent", env="poc-local", error="none", instance="loader:8080", job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"} => 95.721071862
+    spring_batch_job_seconds_max{application="batch-processing", collector="prometheus-agent", env="poc-local", error="none", instance="loader:8080", job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="FAILED"} => 0
+  OK   большой файл шёл дольше 30 с (spring_batch_job_seconds_max > 30)
+  OK   ImportJobSlow не в pending и не в firing после обычных загрузок и большого файла
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="BAD_NAME"} => 0
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="COMPLETED"} => 8
+    import_outcomes_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing", outcome="DATA_ERROR"} => 0
+    import_rows_read_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing"} => 412005
+    import_rows_applied_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing"} => 412005
+    import_rejected_lines_total{application="batch-processing", collector="prometheus-agent", env="poc-local", instance="loader:8080", job="batch-processing"} => 0
+  [01:46:13] последняя успешная загрузка склада, минут назад (как в панели: max_over_time за 7 дней — склад не пропадает после рестарта):
+    {warehouse="wh-slow"} => 17.60915000041326
+    {warehouse="wh-01"} => 2.1758166670799257
+    {warehouse="wh-perf-1"} => 2.2591500004132588
+    {warehouse="wh-perf-2"} => 2.242483333746592
+    {warehouse="wh-perf-3"} => 2.2258166670799255
+    {warehouse="wh-perf-4"} => 2.209150000413259
+    {warehouse="wh-perf-5"} => 2.1924833337465923
+    {warehouse="wh-perf-6"} => 2.1924833337465923
+    {warehouse="wh-big"} => 0.5758166670799255
+  OK   склад wh-slow (успех до рестарта в сценарии 6) по-прежнему виден
+  OK   письмо [RESOLVED] warning: ImportJobSlow — через 0 с
+  [01:46:14] все письма прогона:
+    22:45:02 UTC  batch-team@tradeware.local [RESOLVED] warning: ImportJobSlow (batch-processing)
+    22:37:32 UTC  oncall@tradeware.local     [RESOLVED] critical: LoaderDown (batch-processing)
+    22:36:32 UTC  oncall@tradeware.local     [FIRING:1] critical: LoaderDown (batch-processing)
+    22:35:02 UTC  batch-team@tradeware.local [FIRING:1] warning: ImportJobSlow (batch-processing)
+    22:34:47 UTC  oncall@tradeware.local     [RESOLVED] critical: ImportJobFailed (batch-processing)
+    22:30:47 UTC  oncall@tradeware.local     [FIRING:2] critical: ImportJobFailed (batch-processing)
+    22:29:47 UTC  oncall@tradeware.local     [FIRING:1] critical: ImportJobFailed (batch-processing)
+
+== 8. Логи: Filebeat → Logstash → Elasticsearch, раскладка по потокам и отсев DEBUG
+  [01:46:14] режим cli с DEBUG: в выводе контейнера строки DEBUG есть
+  [01:46:22] строк в выводе контейнера: 32, из них DEBUG: 5
+  OK   DEBUG в выводе контейнера есть
+  OK   в Elasticsearch все строки контейнера, кроме DEBUG (27 = 32 − 5) — через 11 с
+  OK   DEBUG этого контейнера в Elasticsearch нет
+  [01:46:33] потоки данных, их индексы и политики хранения:
+    {"data_streams":[{"name":"batch-app","indices":[{"index_name":".ds-batch-app-2026.12.07-000001"}],"ilm_policy":"batch-app-7d"},{"name":"batch-errors","indices":[{"index_name":".ds-batch-errors-2026.12.07-000001"}],"ilm_policy":"batch-errors-30d"}]}
+    .ds-batch-app-2026.12.07-000001    175 188.5kb
+    .ds-batch-errors-2026.12.07-000001  22  47.6kb
+    {"indices":{".ds-batch-app-2026.12.07-000001":{"policy":"batch-app-7d","phase":"hot","action":"rollover"},".ds-batch-errors-2026.12.07-000001":{"policy":"batch-errors-30d","phase":"hot","action":"rollover"}}}
+  [01:46:34] уровни строк по потокам:
+    {"aggregations":{"s":{"buckets":[{"key":".ds-batch-app-2026.12.07-000001","l":{"buckets":[{"key":"INFO","doc_count":175}]}},{"key":".ds-batch-errors-2026.12.07-000001","l":{"buckets":[{"key":"WARN","doc_count":16},{"key":"ERROR","doc_count":3},{"key":"INFO","doc_count":3}]}}]}}}
+  OK   в batch-errors только WARN, ERROR и итоги неуспешных загрузок и заданий
+  OK   в batch-app нет WARN, ERROR и неуспешных итогов
+  OK   итог DATA_ERROR (уровень INFO) лежит в batch-errors — хранится 30 дней
+  [01:46:34] строка итога DATA_ERROR: поля import.* из MDC и пар ключ-значение, event.outcome и import.action — от Logstash:
+    {"hits":{"hits":[{"_index":".ds-batch-errors-2026.12.07-000001","_source":{"event":{"outcome":"failure"},"log":{"level":"INFO","logger":"com.example.batchprocessing.ImportService"},"import":{"shift":"1","outcome":"DATA_ERROR","file":"file:/data/generated/wh-bad/2026-12-05_1.csv","report_date":"2026-12-05","http_status":200,"warehouse":"wh-bad","action":"запросить у склада исправленный файл"}}}]}}
+  OK   Logstash проставил event.outcome=failure и import.action для DATA_ERROR
+  [01:46:35] отклонённых строк wh-bad: в products_rejected 11, строк WARN «Отклонена строка» в batch-errors 11
+  OK   каждая отклонённая строка видна в batch-errors
+  [01:46:35] статистика конвейера Logstash: пришло, прошло фильтры, отправлено (разница — отсеянные DEBUG):
+    "batch-logs":{"events":{"duration_in_millis":2615,"out":197,"queue_push_duration_in_millis":60,"in":202,"filtered":202}
+    очередь: "type":"persisted"
+    фильтр drop (DEBUG и TRACE): "events":{"duration_in_millis":5,"out":0,"in":5}
+  [01:46:35] разметка для задания 6: trace.id плоским ключом с точкой (так пишет Spring Boot 3.5), url.path и http.* вложенными объектами, labels.* — keyword
+    {"_index":".ds-batch-app-2026.12.07-000001","result":"created"}
+    {"fields":{"http.request":{"object":{"type":"object"}},"span.id":{"keyword":{"type":"keyword"}},"url":{"object":{"type":"object"}},"labels":{"object":{"type":"object"}},"trace":{"object":{"type":"object"}},"trace.id":{"keyword":{"type":"keyword"}},"url.path":{"keyword":{"type":"keyword"}},"http.request.method":{"keyword":{"type":"keyword"}},"http.response":{"object":{"type":"object"}},"http":{"object":{"type":"object"}},"labels.check":{"keyword":{"type":"keyword"}},"http.response.status_code":{"long":{"type":"long"}},"span":{"object":{"type":"object"}}}}
+  OK   поиск trace.id:0af7651916cd43dd8448eb211c80319c находит документ
+  OK   поиск по url.path, http.request.method, http.response.status_code и labels.check находит его же
+  OK   типы полей: trace.id, url.path, labels.check — keyword, http.response.status_code — long
+    проверочный документ удалён: {"deleted":1}
+
+== 9. Ручной запуск из README: docker compose run --rm app — контейнер живёт секунды и сразу удаляется
+  [01:46:44] строк JSON в выводе контейнера: 22
+  OK   все 22 строк удалённого контейнера дошли до Elasticsearch — через 11 с
+  [01:46:55] в Elasticsearch строк от контейнеров msa5-task5-app-run-*: 22
+
+== 10. Alertmanager: приходит ли RESOLVED, если тревога решилась, пока её подавлял LoaderDown
+  OK   письмо [FIRING:1] warning: ImportJobSlow (inhibit-check) — до подавления — через 61 с
+  OK   ImportJobSlow (inhibit-check) подавлена LoaderDown — через 0 с
+  [01:47:56] ImportJobSlow решена, пока подавлена; ждём group_interval получателя batch-team (5 мин) с запасом — 6 мин
+  [01:53:56] НАБЛЮДЕНИЕ: письма RESOLVED для подавленной тревоги нет
+  OK   письмо [RESOLVED] critical: LoaderDown (inhibit-check) — через 61 с
+  [01:54:57] подавление снято; ждём ещё 6 мин — придёт ли RESOLVED для ImportJobSlow после снятия подавления
+  [02:00:57] НАБЛЮДЕНИЕ: письма RESOLVED для ImportJobSlow нет и после снятия подавления
+    22:54:56 UTC  oncall@tradeware.local     [RESOLVED] critical: LoaderDown (inhibit-check)
+    22:47:56 UTC  oncall@tradeware.local     [FIRING:1] critical: LoaderDown (inhibit-check)
+    22:47:55 UTC  batch-team@tradeware.local [FIRING:1] warning: ImportJobSlow (inhibit-check)
+
+== 11. Состояние стенда и память контейнеров
+alertmanager: Up 34 minutes (healthy)
+elasticsearch: Up 34 minutes (healthy)
+es-setup: Exited (0) 34 minutes ago
+filebeat: Up 33 minutes (healthy)
+grafana: Up 34 minutes (healthy)
+kibana: Up 34 minutes (healthy)
+kibana-setup: Exited (0) 33 minutes ago
+loader: Up 24 minutes (healthy)
+logstash: Up 34 minutes (healthy)
+mailpit: Up 34 minutes (healthy)
+postgresdb: Up 34 minutes (healthy)
+prometheus: Up 34 minutes (healthy)
+prometheus-agent: Up 34 minutes (healthy)
+msa5-task5-alertmanager-1: 26.96MiB / 100MiB (26.96%)
+msa5-task5-elasticsearch-1: 1.248GiB / 1.5GiB (83.22%)
+msa5-task5-filebeat-1: 45.85MiB / 200MiB (22.92%)
+msa5-task5-grafana-1: 289.4MiB / 384MiB (75.38%)
+msa5-task5-kibana-1: 958.5MiB / 1.367GiB (68.47%)
+msa5-task5-loader-1: 198.6MiB / 512MiB (38.79%)
+msa5-task5-logstash-1: 631.2MiB / 768MiB (82.18%)
+msa5-task5-mailpit-1: 26.61MiB / 100MiB (26.61%)
+msa5-task5-postgresdb-1: 202MiB / 256MiB (78.91%)
+msa5-task5-prometheus-1: 84.29MiB / 400MiB (21.07%)
+msa5-task5-prometheus-agent-1: 50.2MiB / 200MiB (25.10%)
+
+ИТОГ: проверок не прошло — 0, прогон 33 мин

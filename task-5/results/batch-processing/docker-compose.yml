@@ -1,0 +1,330 @@
+# Задание 5: сервис загрузки отчётов (из задания 4) с метриками, тревогами и централизованными логами.
+#   cp .env.example .env && docker compose up -d --build
+# Схема — ../c4-container-to-be.png, решения — ADR-005 (метрики), ADR-006 (тревоги), ADR-007 (логи).
+# Все порты открыты только на 127.0.0.1: у Elasticsearch, Kibana и Prometheus нет входа (допущение стенда, ADR-007).
+name: msa5-task5
+
+x-app: &app
+  image: batch-processing:task5
+  build:
+    context: .
+    dockerfile: ./Dockerfile
+  depends_on:
+    postgresdb:
+      condition: service_healthy
+  volumes:
+    # Файлы отчётов: objectId в push-запросе или --inputFile=file:/data/<склад>/<ГГГГ-ММ-ДД>_<смена>.csv.
+    - ./data:/data:ro
+  # Ресурсы как у экземпляра в облаке: 1 vCPU и 512 МиБ (ADR-004).
+  cpus: 1.0
+  mem_limit: 512m
+  labels:
+    # Filebeat забирает логи только контейнеров этого проекта с такой меткой (ADR-007).
+    co.elastic.logs/enabled: "true"
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+x-app-env: &app-env
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgresdb:5432/${POSTGRESDB_DATABASE:-productsdb}
+  SPRING_DATASOURCE_USERNAME: ${POSTGRESDB_USER:-postgres}
+  SPRING_DATASOURCE_PASSWORD: ${POSTGRESDB_ROOT_PASSWORD:?задайте пароль в .env, образец — .env.example}
+  # APP_LOG_LEVEL=DEBUG — в логе каждая строка до и после обогащения. В Elasticsearch DEBUG не попадает: его отсевает Logstash.
+  LOGGING_LEVEL_COM_EXAMPLE_BATCHPROCESSING: ${APP_LOG_LEVEL:-INFO}
+
+services:
+  postgresdb:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRESDB_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRESDB_ROOT_PASSWORD:?задайте пароль в .env, образец — .env.example}
+      POSTGRES_DB: ${POSTGRESDB_DATABASE:-productsdb}
+    volumes:
+      # Таблицы и справочник лояльности создаются при первом старте пустой базы.
+      - ./src/main/resources/schema-all.sql:/docker-entrypoint-initdb.d/01-schema-all.sql:ro
+      - ./db/02-loyality-data.sql:/docker-entrypoint-initdb.d/02-loyality-data.sql:ro
+      - ./src/main/resources/loyality_data.csv:/seed/loyality_data.csv:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # -h localhost проверяет TCP-сокет. Временный сервер инициализации слушает только Unix-сокет.
+      test: ["CMD-SHELL", "pg_isready -h localhost -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    mem_limit: 256m
+
+  # Сервис загрузки в режиме service: push-запросы Pub/Sub на /pubsub/push, метрики на /actuator/prometheus.
+  loader:
+    <<: *app
+    environment:
+      <<: *app-env
+      SPRING_PROFILES_ACTIVE: service
+    ports:
+      - "127.0.0.1:18080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/ready"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    restart: unless-stopped
+
+  # Режим cli, как в задании 4: один файл на запуск контейнера. docker compose run --rm app --inputFile=file:/data/...
+  app:
+    <<: *app
+    profiles: ["cli"]
+    environment:
+      <<: *app-env
+    restart: "no"
+
+  # --- Метрики и тревоги (ADR-005, ADR-006) ---
+
+  # Prometheus в режиме агента: только собирает метрики рядом с приложением и пересылает их в основной Prometheus
+  # (remote write). Своей базы для запросов, правил и тревог у агента нет.
+  prometheus-agent:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --agent
+      - --config.file=/etc/prometheus/agent.yml
+      - --storage.agent.path=/prometheus
+      - --web.external-url=http://localhost:19091
+    volumes:
+      - ./prometheus/agent.yml:/etc/prometheus/agent.yml:ro
+      - prometheus-agent-data:/prometheus
+    ports:
+      - "127.0.0.1:19091:9090"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    mem_limit: 200m
+
+  # Основной Prometheus: принимает данные агента, хранит ряды, считает правила тревог и отправляет тревоги в Alertmanager.
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-remote-write-receiver
+      - --web.external-url=http://localhost:19090
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:19090:9090"
+    depends_on:
+      alertmanager:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    mem_limit: 400m
+
+  # Alertmanager: группирует тревоги, разводит critical и warning разным получателям, шлёт письма и «решено».
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --web.external-url=http://localhost:19093
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "127.0.0.1:19093:9093"
+    depends_on:
+      - mailpit
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9093/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    mem_limit: 100m
+
+  # Почтовый сервер-ловушка: письма Alertmanager видны в веб-интерфейсе, наружу ничего не уходит.
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:18025:8025"
+    restart: unless-stopped
+    mem_limit: 100m
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?задайте пароль в .env, образец — .env.example}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # Гостевой доступ только на чтение: дашборд открывается без входа. Порт открыт только на 127.0.0.1.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/batch-processing.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:13000:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    # При лимите 300 МиБ было занято 87 %, при 384 МиБ в задании 6 — 82–89 %. Решение владельца 08.12.2026 — 448 МиБ.
+    mem_limit: 448m
+
+  # --- Логи: Filebeat → Logstash → Elasticsearch → Kibana (ADR-007) ---
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+    environment:
+      discovery.type: single-node
+      cluster.name: msa5-task5-logs
+      # Вход и TLS выключены — допущение локального стенда (ADR-007). Порт открыт только на 127.0.0.1.
+      xpack.security.enabled: "false"
+      # Машинное обучение для логов стенда не нужно, без него Elasticsearch занимает меньше памяти.
+      xpack.ml.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    ports:
+      - "127.0.0.1:19200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=2s' > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    restart: unless-stopped
+    # Куча 512 МиБ плюс кэш файлов Lucene: при лимите 1200 МиБ в прогоне было занято 99 %, поэтому лимит с запасом.
+    mem_limit: 1536m
+
+  # Разовая настройка Elasticsearch до первого события: политики хранения (ILM), явный маппинг, шаблоны потоков данных.
+  es-setup:
+    image: curlimages/curl:8.17.0
+    entrypoint: ["sh", "/setup/setup-elasticsearch.sh"]
+    environment:
+      ES_URL: http://elasticsearch:9200
+    volumes:
+      - ./elk-setup:/setup:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    restart: "no"
+    mem_limit: 64m
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:9.6.0
+    environment:
+      LS_JAVA_OPTS: -Xms256m -Xmx256m
+    volumes:
+      - ./logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+      - ./logstash/config/pipelines.yml:/usr/share/logstash/config/pipelines.yml:ro
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
+      # Очередь на диске: если Elasticsearch недоступен, события ждут здесь, а не теряются.
+      - logstash-data:/usr/share/logstash/data
+    ports:
+      # API мониторинга Logstash: статистика конвейера (сколько событий пришло, отсеяно, отправлено).
+      - "127.0.0.1:19600:9600"
+    depends_on:
+      es-setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9600/_node/pipelines/batch-logs > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    restart: unless-stopped
+    mem_limit: 768m
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:9.6.0
+    # Читать файлы логов Docker и docker.sock может только root. --strict.perms=false: конфиг смонтирован с хоста Windows,
+    # и Filebeat иначе отказывается его читать из-за прав файла.
+    user: root
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    environment:
+      # Логи берутся только у контейнеров этого проекта compose (см. filebeat.yml).
+      COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}
+    volumes:
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      # docker.sock — чтобы узнать имя и метки контейнера. Это доступ к Docker хоста, риск описан в ADR-007.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      # Реестр Filebeat: до какого места прочитан каждый файл. После перезапуска чтение продолжается, а не начинается заново.
+      - filebeat-data:/usr/share/filebeat/data
+    depends_on:
+      logstash:
+        condition: service_healthy
+    healthcheck:
+      # Filebeat запущен и отвечает на своём HTTP-эндпоинте (localhost:5066, см. filebeat.yml). Прежняя проверка
+      # `filebeat test output` запускала второй процесс Filebeat: ~8 с при таймауте 10 с, и через несколько часов
+      # стенд показывал unhealthy. Доставку строк до Elasticsearch проверяет run-scenarios.sh (шаги 8 и 9).
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:5066/"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    mem_limit: 200m
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.6.0
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      SERVER_PUBLICBASEURL: http://localhost:15601
+      TELEMETRY_OPTIN: "false"
+      NODE_OPTIONS: --max-old-space-size=800
+    ports:
+      - "127.0.0.1:15601:5601"
+    depends_on:
+      es-setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5601/api/status | grep -q '\"level\":\"available\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+    restart: unless-stopped
+    # В прогоне при лимите 1200 МиБ было занято 89 % — лимит с запасом.
+    mem_limit: 1400m
+
+  # Разовая настройка Kibana: представление данных (data view) для логов загрузчика и дашборд.
+  kibana-setup:
+    image: curlimages/curl:8.17.0
+    entrypoint: ["sh", "/setup/setup-kibana.sh"]
+    environment:
+      KIBANA_URL: http://kibana:5601
+    volumes:
+      - ./elk-setup:/setup:ro
+    depends_on:
+      kibana:
+        condition: service_healthy
+    restart: "no"
+    mem_limit: 64m
+
+volumes:
+  pgdata:
+  prometheus-data:
+  prometheus-agent-data:
+  alertmanager-data:
+  grafana-data:
+  es-data:
+  logstash-data:
+  filebeat-data:
