@@ -1,0 +1,28 @@
+# Только для демонстрации: под, через который видно содержимое хранилища выгрузок
+# (kubectl exec ... ls / head). Монтирует то же хранилище только на чтение.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: exports-viewer
+  namespace: logistics
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: viewer
+      image: busybox:1.37
+      command: ["sleep", "infinity"]
+      resources:
+        requests: {cpu: 10m, memory: 16Mi}
+        limits: {memory: 32Mi}
+      volumeMounts:
+        - name: exports
+          mountPath: /exports
+          readOnly: true
+  volumes:
+    - name: exports
+      persistentVolumeClaim:
+        claimName: shipments-exports

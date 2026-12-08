@@ -1,0 +1,17 @@
+# kubectl apply -k task-3/results/k8s
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - 00-namespace.yaml
+  - 10-analytics-db.yaml
+  - 20-shipments-export-config.yaml
+  - 30-shipments-export-cronjob.yaml
+configMapGenerator:
+  - name: analytics-db-init
+    namespace: logistics
+    files:
+      - analytics-db-init/01-schema.sql
+      - analytics-db-init/02-seed.sql
+      - analytics-db-init/03-export-user.sh
+generatorOptions:
+  disableNameSuffixHash: true

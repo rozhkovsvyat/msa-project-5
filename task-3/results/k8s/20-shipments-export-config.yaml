@@ -1,0 +1,32 @@
+# Настройки задачи выгрузки. EXPORT_CUTOFF держать равным времени расписания CronJob (20:00):
+# окно выгрузки — сутки до этой границы плюс нахлёст EXPORT_OVERLAP_MINUTES.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shipments-export-config
+  namespace: logistics
+data:
+  PGHOST: analytics-db
+  PGPORT: "5432"
+  PGDATABASE: logistics
+  PGUSER: analytics_export
+  EXPORT_TABLE: shipments
+  EXPORT_TS_COLUMN: updated_at
+  EXPORT_TZ: Europe/Moscow
+  EXPORT_CUTOFF: "20:00"
+  EXPORT_OVERLAP_MINUTES: "15"
+  EXPORT_DIR: /exports
+  EXPORT_CONNECT_TIMEOUT: "10"
+---
+# Хранилище выгрузок для MiniKube. В облаке на его месте бакет (GCS/S3) или файловое хранилище,
+# которое читает загрузчик аналитиков.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: shipments-exports
+  namespace: logistics
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
