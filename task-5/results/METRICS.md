@@ -100,12 +100,14 @@ histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_buc
 
 ## USE: ресурсы экземпляра
 
-| Ресурс | **U**tilization | **S**aturation | **E**rrors |
-|---|---|---|---|
-| CPU | `process_cpu_usage` — доля CPU контейнера (1 vCPU) | — | — |
-| Память кучи | `jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"}` | `rate(jvm_gc_pause_seconds_sum[5m])` — доля времени в паузах сборщика | — |
-| Соединения с БД (HikariCP: 25 в режиме `service`) | `hikaricp_connections_active` | `hikaricp_connections_pending` — загрузки ждут соединения | `hikaricp_connections_timeout_total` |
-| Потоки Tomcat (20) | `tomcat_threads_busy_threads / tomcat_threads_config_max_threads` | все потоки заняты — запросы ждут в очереди | ошибки — в RED |
+**U** — utilization, загрузка; **S** — saturation, насыщение; **E** — errors, ошибки. Где метрики нет, строка пропущена.
+
+| Ресурс | Метрики |
+|---|---|
+| CPU | **U:** `process_cpu_usage` — доля CPU контейнера (1 vCPU) |
+| Память кучи | **U:** `jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"}`<br>**S:** `rate(jvm_gc_pause_seconds_sum[5m])` — доля времени в паузах сборщика |
+| Соединения с БД (HikariCP: 25 в режиме `service`) | **U:** `hikaricp_connections_active`<br>**S:** `hikaricp_connections_pending` — загрузки ждут соединения<br>**E:** `hikaricp_connections_timeout_total` |
+| Потоки Tomcat (20) | **U:** `tomcat_threads_busy_threads / tomcat_threads_config_max_threads`<br>**S:** все потоки заняты — запросы ждут в очереди<br>**E:** ошибки — в RED |
 
 Метрики потоков Tomcat появились после `server.tomcat.mbeanregistry.enabled=true` в [application-service.properties](batch-processing/src/main/resources/application-service.properties): без него Micrometer их не видит.
 
