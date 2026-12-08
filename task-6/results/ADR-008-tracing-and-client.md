@@ -13,7 +13,7 @@
 - **Логи** — JSON по Elastic Common Schema (ECS). Filebeat, Logstash и Elasticsearch из задания 5 везут их в Kibana. Там по одному `trace.id` находятся строки и клиента, и сервиса: запрос, задание и его шаги.
 - **Jaeger v2**, как в уроке «Трейсинг». Сервис отправляет спаны по OTLP HTTP, клиент — свой спан по OTLP/HTTP JSON. В Jaeger трасса — одно дерево с длительностями: клиент → запрос сервиса → задание → шаги.
 
-Код — в [batch-processing/](batch-processing/) и [client/](client/), прогоны и скриншоты — в [README](README.md). Архитектура сервиса — в [ADR-004](https://github.com/rozhkovsvyat/msa-project-5/blob/task-4/task-4/results/ADR-004-spring-batch-etl.md) (ветка `task-4`).
+Код — в [batch-processing/](batch-processing/) и [client/](client/), прогоны и скриншоты — в [README](README.md). Архитектура сервиса — в [ADR-004](../../task-4/results/ADR-004-spring-batch-etl.md).
 
 ### **Что требуется**
 
