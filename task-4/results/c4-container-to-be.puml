@@ -1,0 +1,52 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+skinparam nodesep 45
+skinparam ranksep 60
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+!$LEGEND_TITLE_TEXT = "Легенда"
+UpdateElementStyle("person", $legendText="человек")
+UpdateElementStyle("external_system", $legendText="внешняя система")
+UpdateElementStyle("container", $legendText="контейнер, уже есть")
+UpdateElementStyle("container_db", $legendText="хранилище данных")
+UpdateElementStyle("container_queue", $legendText="очередь сообщений")
+UpdateSystemBoundaryStyle($type="система", $legendText="граница системы")
+AddElementTag("new", $bgColor="#2E7D32", $borderColor="#1B5E20", $legendText="новый контейнер")
+AddElementTag("changed", $bgColor="#5B7FA6", $borderColor="#3E5F84", $legendText="контейнер, который дорабатывается")
+
+title TradeWare — C2 To Be: загрузка отчётов об остатках через Spring Batch
+
+Person(worker, "Сотрудник склада", "В конце смены загружает\nCSV-отчёт об остатках\nи перемещениях")
+System_Ext(partners, "Логистические партнёры\nи региональные склады", "Складские системы")
+
+System_Boundary(tw, "TradeWare, GCP") {
+  Container(web, "Web-приложение", "Angular, WebSockets", "Загрузка отчёта,\nостатки, итог загрузки", $tags="changed")
+  Container(erp, "ERP-монолит", "Java 11, WildFly,\nCompute Engine", "Проверка формата файла,\nостатки, перемещения,\nотчёты, API партнёров", $tags="changed")
+  ContainerDb(gcs, "Файловое хранилище", "Google Cloud Storage", "Файлы отчётов,\nверсия файла — generation")
+  ContainerQueue(pubsub, "Очередь событий", "Google Cloud Pub/Sub", "report-uploaded → push в сервис,\nreport-processed → ERP,\nтопик недоставленных сообщений", $tags="new")
+  Container(batch, "Сервис пакетной загрузки", "Java 17, Spring Boot 3,\nSpring Batch 5; Cloud Run", "Склад, дата и смена из пути,\nдата не позже сегодняшней;\nфайл → проверка строк →\nпризнак лояльности →\nпромежуточная таблица чанками по 500 →\nостатки одной транзакцией;\nпродолжение после сбоя", $tags="new")
+  Container(scheduler, "Планировщик", "Google Cloud Scheduler", "Раз в сутки — очистка\nпромежуточной таблицы", $tags="new")
+  ContainerDb(ref_db, "БД справочных данных о товарах", "Cloud SQL, PostgreSQL", "Характеристики товаров,\nпромоакции, loyality_data")
+  ContainerDb(nom_db, "БД номенклатуры", "Cloud SQL, PostgreSQL", "products — остатки по складу и товару;\nproducts_staging; products_rejected;\nBATCH_* — JobRepository")
+}
+
+Rel_D(worker, web, "Загружает отчёт,\nвидит итог", "HTTPS")
+Rel_R(web, erp, "Передаёт файл,\nполучает итог", "REST JSON / HTTPS,\nWebSocket")
+Rel_L(partners, erp, "Остатки и заявки", "REST API")
+Rel_D(erp, gcs, "Сохраняет файл по пути\n<склад>/<ГГГГ-ММ-ДД>_<смена>.csv", "GCS API")
+Rel_R(gcs, pubsub, "OBJECT_FINALIZE\nв report-uploaded", "уведомление бакета")
+Rel_D(pubsub, batch, "Push-запрос о новом файле;\nответ 200 подтверждает", "HTTPS, OIDC")
+Rel_U(batch, gcs, "Читает версию файла\nпотоком", "GCS API")
+Rel_D(batch, ref_db, "Признак лояльности\nпо артикулу", "JDBC")
+Rel_D(batch, nom_db, "Строки файла чанками,\nостатки целым файлом,\nотклонённые строки,\nсостояние запусков", "JDBC")
+Rel_U(batch, pubsub, "Итог в report-processed", "Pub/Sub API")
+Rel_L(scheduler, batch, "Очистка брошенных\nзагрузок", "HTTPS, OIDC")
+Rel(erp, pubsub, "Читает report-processed", "Pub/Sub API, pull")
+Rel(erp, nom_db, "Остатки и\nотклонённые строки", "JDBC")
+Rel(erp, ref_db, "Справочные данные", "JDBC")
+
+SHOW_LEGEND()
+@enduml

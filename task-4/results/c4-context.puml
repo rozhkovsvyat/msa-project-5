@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+!$LEGEND_TITLE_TEXT = "Легенда"
+UpdateElementStyle("person", $legendText="человек")
+UpdateElementStyle("system", $legendText="система")
+UpdateElementStyle("external_system", $legendText="внешняя система")
+
+title TradeWare — C1: контекст системы (As Is и To Be совпадают)
+
+Person(worker, "Сотрудник склада", "Загружает отчёты об остатках\nи перемещениях в конце смены")
+Person(manager, "Менеджер, аналитик", "Остатки, история перемещений,\nотчёты")
+System(tw, "TradeWare", "Складские остатки, перемещения,\nотчёты; загрузка отчётов складов")
+System_Ext(partners, "Логистические партнёры\nи региональные склады", "Складские системы клиентов\nи партнёров")
+
+Rel(worker, tw, "Загружает CSV-отчёт,\nвидит итог загрузки", "HTTPS")
+Rel(manager, tw, "Смотрит остатки\nи отчёты", "HTTPS")
+Rel(partners, tw, "Обмениваются остатками\nи заявками", "REST API")
+
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,38 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.3)
+
+2026-12-04T16:53:01.900Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
+2026-12-04T16:53:01.902Z DEBUG 1 --- [           main] c.e.b.BatchProcessingApplication         : Running with Spring Boot v3.5.3, Spring v6.2.8
+2026-12-04T16:53:01.902Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-04T16:53:03.668Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T16:53:04.194Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@658255aa
+2026-12-04T16:53:04.196Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T16:53:05.686Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.605 seconds (process running for 5.685)
+2026-12-04T16:53:05.689Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-04T16:53:05.697Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/wh-01/2026-11-30_1.csv: склад wh-01, 2026-11-30, смена 1, версия sha256:b90b4ffffcd2
+2026-12-04T16:53:05.790Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/wh-01/2026-11-30_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-11-30, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-01, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:b90b4ffffcd2b0147f5470c06c0acd89073a8f35175c1ac4e01bc9aa4c9c2f4f, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
+2026-12-04T16:53:05.807Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/wh-01/2026-11-30_1.csv, запуск 1, экземпляр задания 1
+2026-12-04T16:53:05.816Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-04T16:53:05.971Z DEBUG 1 --- [           main] c.e.b.ProductItemProcessor               : Строка 1: Product[productId=1, productSku=20001, productName=hammer, productAmount=45, productData=Loyality_off] → Product[productId=1, productSku=20001, productName=hammer, productAmount=45, productData=Loyality_on]
+2026-12-04T16:53:05.976Z DEBUG 1 --- [           main] c.e.b.ProductItemProcessor               : Строка 2: Product[productId=2, productSku=30001, productName=sink, productAmount=20, productData=Loyality_off] → Product[productId=2, productSku=30001, productName=sink, productAmount=20, productData=Loyality_on]
+2026-12-04T16:53:05.977Z DEBUG 1 --- [           main] c.e.b.ProductItemProcessor               : Строка 3: артикула 40001 нет в loyality_data, признак из файла Loyality_on
+2026-12-04T16:53:05.978Z DEBUG 1 --- [           main] c.e.b.ProductItemProcessor               : Строка 4: Product[productId=4, productSku=50001, productName=priming, productAmount=67, productData=Loyality_off] → Product[productId=4, productSku=50001, productName=priming, productAmount=67, productData=Loyality_on]
+2026-12-04T16:53:05.979Z DEBUG 1 --- [           main] c.e.b.ProductItemProcessor               : Строка 5: Product[productId=5, productSku=60001, productName=clapboard, productAmount=120, productData=Loyality_on] → Product[productId=5, productSku=60001, productName=clapboard, productAmount=120, productData=Loyality_on]
+2026-12-04T16:53:05.995Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 135ms
+2026-12-04T16:53:05.995Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 4, признак изменён у 3, нет в справочнике 1
+2026-12-04T16:53:06.011Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [applyStep]
+2026-12-04T16:53:06.073Z  INFO 1 --- [           main] c.e.batchprocessing.ApplyReportTasklet   : Отчёт применён к остаткам (склад wh-01, 2026-11-30, смена 1): строк файла 5, применено 5, не применено — в остатках отчёт новее: 0, 5 мс
+2026-12-04T16:53:06.080Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [applyStep] executed in 68ms
+2026-12-04T16:53:06.092Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/wh-01/2026-11-30_1.csv, запуск 1, прочитано 5, в промежуточную таблицу 5, применено к остаткам 5 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 2, откатов 0, 287 мс
+2026-12-04T16:53:06.096Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шагов: чтение 62 мс, обработка с поиском лояльности 9 мс, запись в промежуточную таблицу 9 мс, применение к остаткам 5 мс
+2026-12-04T16:53:06.102Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/wh-01/2026-11-30_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-11-30, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-01, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:b90b4ffffcd2b0147f5470c06c0acd89073a8f35175c1ac4e01bc9aa4c9c2f4f, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [COMPLETED] in 287ms
+2026-12-04T16:53:06.103Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/wh-01/2026-11-30_1.csv (версия sha256:b90b4ffffcd2): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 5, не применено — в остатках отчёт новее: 0)
+2026-12-04T16:53:06.107Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-04T16:53:06.160Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

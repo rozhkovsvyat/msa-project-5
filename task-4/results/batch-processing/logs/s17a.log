@@ -1,0 +1,17 @@
+ Container msa5-task4-postgresdb-1 Running 
+ Container msa5-task4-postgresdb-1 Waiting 
+ Container msa5-task4-postgresdb-1 Healthy 
+ Container msa5-task4-app-run-ceddecefd0ca Creating 
+ Container msa5-task4-app-run-ceddecefd0ca Created 
+2026-12-04T17:05:54.527Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
+2026-12-04T17:05:54.529Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-04T17:05:56.099Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T17:05:56.516Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7a0ef219
+2026-12-04T17:05:56.517Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T17:05:57.703Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.971 seconds (process running for 4.724)
+2026-12-04T17:05:57.706Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-04T17:05:57.708Z ERROR 1 --- [           main] c.example.batchprocessing.ImportService  : Дата отчёта 2026-12-05 в пути file:/data/generated/wh-future/2026-12-05_1.csv позже сегодняшней (2026-12-04, часовой пояс Europe/Moscow): отчёт за день, который ещё не наступил, не загружаю
+2026-12-04T17:05:57.709Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-future/2026-12-05_1.csv (версия —): FUTURE_DATE, код выхода 1, HTTP 400 — дата отчёта в пути позже сегодняшней, загрузка не начата
+2026-12-04T17:05:57.712Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-04T17:05:57.714Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+

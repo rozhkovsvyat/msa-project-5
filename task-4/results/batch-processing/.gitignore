@@ -1,0 +1,4 @@
+.gradle/
+build/
+logs/s11-sampling
+data/generated/
