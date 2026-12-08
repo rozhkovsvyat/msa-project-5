@@ -1,0 +1,48 @@
+@startuml
+!include <C4/C4_Container>
+skinparam nodesep 60
+skinparam ranksep 80
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+!$LEGEND_TITLE_TEXT = "Легенда"
+UpdateElementStyle("person", $legendText="человек")
+UpdateElementStyle("external_system", $legendText="внешняя система")
+UpdateSystemBoundaryStyle($type="система", $legendText="граница системы")
+
+UpdateElementStyle("container", $bgColor="#5B7FA6", $borderColor="#3E5F84", $legendText="контейнер, уже есть в магазине")
+AddElementTag("new", $bgColor="#2E7D32", $borderColor="#1B5E20", $legendText="новый контейнер")
+
+title Прайс-листы для B2B-клиентов — C2, контейнеры (To Be)
+
+Person(b2b, "B2B-клиент")
+Person(manager, "Менеджер B2B")
+
+System_Boundary(shop, "Онлайн-магазин (Kubernetes)") {
+  Container(cabinet, "B2B-кабинет", "Веб-приложение", "Показывает клиенту прайс-лист\nза дату, если есть _SUCCESS")
+  Container(gen, "Генератор прайс-листов", "Kubernetes CronJob, Python", "В 6:00 по Москве:\nзапрос на клиента → файл\nCSV или XLSX → _SUCCESS", $tags="new")
+  Container(catalog, "Сервисы каталога и цен", "Микросервисы", "Ведут товары, категории,\nклиентов и их цены")
+  ContainerDb(db, "БД прайс-листов", "PostgreSQL", "products, categories,\nclients, client_prices")
+  Container(mon, "Мониторинг кластера", "kube-state-metrics, Prometheus,\nAlertmanager, сборщик логов", "Статус CronJob и Job,\nлоги подов, оповещения")
+}
+
+System_Ext(storage, "Объектное хранилище облака", "GCS или S3:\nprice-lists/<дата>/<клиент>.csv|xlsx\nи _SUCCESS")
+Person(oncall, "Дежурный инженер")
+
+Rel_D(b2b, cabinet, "Запрашивает свой прайс-лист", "HTTPS")
+Rel_D(manager, catalog, "Ведёт товары и цены клиентов", "HTTPS")
+Rel_D(catalog, db, "Пишет товары и цены", "SQL")
+Rel_R(gen, db, "Читает каталог и цены клиента, только чтение", "SQL")
+Rel_D(gen, storage, "Кладёт файлы за дату", "API хранилища")
+Rel_D(cabinet, storage, "Проверяет _SUCCESS, подписывает ссылку на файл", "API хранилища")
+Rel(b2b, storage, "Скачивает файл по подписанной ссылке", "HTTPS")
+Rel_D(mon, oncall, "Оповещает: Job упала или к 6:30 нет успешного запуска", "почта, мессенджер дежурных")
+
+Lay_R(cabinet, gen)
+Lay_R(gen, db)
+Lay_R(db, catalog)
+Lay_D(gen, mon)
+
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,139 @@
+# Тесты правил оповещений из PLAN.md, шаг 8. run-checks.sh вырезает правила из PLAN.md в alerts.extracted.yml.
+# Время теста отсчитывается от 0 = 00:00. 6:00 = 21600 с. Вчерашний плановый запуск 6:00 = −64800 с,
+# его успешное завершение в 6:00:15 = −64785 с.
+rule_files:
+  - alerts.extracted.yml
+evaluation_interval: 1m
+
+tests:
+  - name: упавшая Job из CronJob поднимает тревогу, чужая — нет
+    interval: 1m
+    input_series:
+      - series: 'kube_job_failed{namespace="pricing", job_name="price-list-export-29939640", condition="true"}'
+        values: '0 0 1 1 1'
+      - series: 'kube_job_owner{namespace="pricing", job_name="price-list-export-29939640", owner_kind="CronJob", owner_name="price-list-export", owner_is_controller="true"}'
+        values: '1 1 1 1 1'
+      - series: 'kube_job_failed{namespace="pricing", job_name="other-job", condition="true"}'
+        values: '1 1 1 1 1'
+      - series: 'kube_job_owner{namespace="pricing", job_name="other-job", owner_kind="<none>", owner_name="<none>", owner_is_controller="<none>"}'
+        values: '1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PriceListExportFailed
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: PriceListExportFailed
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              namespace: pricing
+              job_name: price-list-export-29939640
+              condition: "true"
+            exp_annotations:
+              summary: "Генерация прайс-листов price-list-export-29939640 упала после всех попыток"
+
+  - name: запуск в 6:00 создан, но не завершился — тревога в 6:30
+    interval: 1m
+    input_series:
+      - series: 'kube_cronjob_status_last_schedule_time{namespace="pricing", cronjob="price-list-export"}'
+        values: '-64800+0x359 21600+0x100'
+      - series: 'kube_cronjob_status_last_successful_time{namespace="pricing", cronjob="price-list-export"}'
+        values: '-64785+0x460'
+    alert_rule_test:
+      - eval_time: 6h29m
+        alertname: PriceListExportLate
+        exp_alerts: []
+      - eval_time: 6h31m
+        alertname: PriceListExportLate
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              namespace: pricing
+              cronjob: price-list-export
+            exp_annotations:
+              summary: "Прайс-листы не готовы через 30 минут после запуска по расписанию"
+      - eval_time: 6h31m
+        alertname: PriceListExportNotStarted
+        exp_alerts: []
+
+  - name: запуск в 6:00 прошёл в 6:01 — тревог нет
+    interval: 1m
+    input_series:
+      - series: 'kube_cronjob_status_last_schedule_time{namespace="pricing", cronjob="price-list-export"}'
+        values: '-64800+0x359 21600+0x100'
+      - series: 'kube_cronjob_status_last_successful_time{namespace="pricing", cronjob="price-list-export"}'
+        values: '-64785+0x360 21660+0x99'
+    alert_rule_test:
+      - eval_time: 6h31m
+        alertname: PriceListExportLate
+        exp_alerts: []
+      - eval_time: 6h31m
+        alertname: PriceListExportNotStarted
+        exp_alerts: []
+
+  - name: контроллер создал запуск с опозданием, в 6:20, запуск завис — тревога всё равно в 6:30
+    interval: 1m
+    input_series:
+      # до 6:20 контроллер лежал: время последнего планового запуска — вчерашнее
+      - series: 'kube_cronjob_status_last_schedule_time{namespace="pricing", cronjob="price-list-export"}'
+        values: '-64800+0x379 21600+0x100'
+      - series: 'kube_cronjob_status_last_successful_time{namespace="pricing", cronjob="price-list-export"}'
+        values: '-64785+0x480'
+    alert_rule_test:
+      - eval_time: 6h29m
+        alertname: PriceListExportLate
+        exp_alerts: []
+      - eval_time: 6h29m
+        alertname: PriceListExportNotStarted
+        exp_alerts: []
+      - eval_time: 6h31m
+        alertname: PriceListExportLate
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              namespace: pricing
+              cronjob: price-list-export
+            exp_annotations:
+              summary: "Прайс-листы не готовы через 30 минут после запуска по расписанию"
+
+  - name: контроллер не создал запуск в 6:00 — тревога в 6:30, даже после ручного перевыпуска накануне
+    interval: 1m
+    input_series:
+      - series: 'kube_cronjob_status_last_schedule_time{namespace="pricing", cronjob="price-list-export"}'
+        values: '-64800+0x500'
+      # накануне в 14:00 прошёл ручной перевыпуск: последний успех позже последнего планового запуска
+      - series: 'kube_cronjob_status_last_successful_time{namespace="pricing", cronjob="price-list-export"}'
+        values: '-36000+0x500'
+    alert_rule_test:
+      - eval_time: 6h29m
+        alertname: PriceListExportNotStarted
+        exp_alerts: []
+      - eval_time: 6h31m
+        alertname: PriceListExportNotStarted
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              namespace: pricing
+              cronjob: price-list-export
+            exp_annotations:
+              summary: "Запуск генерации прайс-листов в 6:00 не состоялся"
+      - eval_time: 6h31m
+        alertname: PriceListExportLate
+        exp_alerts: []
+
+  - name: после установки ни одного успеха за 26 часов
+    interval: 1m
+    input_series: []
+    alert_rule_test:
+      - eval_time: 25h
+        alertname: PriceListExportNeverSucceeded
+        exp_alerts: []
+      - eval_time: 26h1m
+        alertname: PriceListExportNeverSucceeded
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              namespace: pricing
+              cronjob: price-list-export
+            exp_annotations:
+              summary: "У генерации прайс-листов нет ни одного успешного запуска"
