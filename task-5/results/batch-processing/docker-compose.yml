@@ -188,8 +188,8 @@ services:
       timeout: 3s
       retries: 30
     restart: unless-stopped
-    # В прогоне при лимите 300 МиБ было занято 87 % — лимит с запасом.
-    mem_limit: 384m
+    # При лимите 300 МиБ было занято 87 %, при 384 МиБ в задании 6 — 82–89 %. Решение владельца 08.12.2026 — 448 МиБ.
+    mem_limit: 448m
 
   # --- Логи: Filebeat → Logstash → Elasticsearch → Kibana (ADR-007) ---
 
