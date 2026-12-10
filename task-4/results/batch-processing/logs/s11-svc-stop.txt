@@ -1,3 +1,0 @@
-503 STOPPED: file:/data/generated/wh-svc-stop/2026-12-04_1.csv — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
-    200 generated/wh-svc-late/2026-12-04_1.csv
-    200 generated/wh-svc-stop/2026-12-04_1.csv

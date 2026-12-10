@@ -1,0 +1,28 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.3)
+
+2026-12-10T17:47:08.427Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-10T17:47:08.429Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : The following 1 profile is active: "service"
+2026-12-10T17:47:11.799Z  INFO 1 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-12-10T17:47:11.813Z  INFO 1 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-10T17:47:11.814Z  INFO 1 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-12-10T17:47:12.104Z  INFO 1 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-10T17:47:12.106Z  INFO 1 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 3516 ms
+2026-12-10T17:47:12.897Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T17:47:13.412Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@c2cf597
+2026-12-10T17:47:13.414Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T17:47:16.322Z  INFO 1 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-12-10T17:47:16.398Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 9.085 seconds (process running for 10.403)
+2026-12-10T17:47:16.407Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим service, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-10T17:47:17.019Z  INFO 1 --- [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-10T17:47:17.019Z  INFO 1 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-10T17:47:17.020Z  INFO 1 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-10T17:47:18.622Z ERROR 1 --- [nio-8080-exec-2] c.example.batchprocessing.ImportService  : Файл file:/data/wh-missing/2026-12-10_1.csv не найден: загрузку не начинаю, ответ вернёт сообщение в очередь на повторную доставку
+2026-12-10T17:47:18.623Z  INFO 1 --- [nio-8080-exec-2] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/wh-missing/2026-12-10_1.csv (версия —): FILE_NOT_FOUND, код выхода 1, HTTP 400 — файл не найден, загрузка не начата

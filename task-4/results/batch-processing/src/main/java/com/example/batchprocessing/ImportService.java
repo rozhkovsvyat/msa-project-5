@@ -119,7 +119,8 @@ public class ImportService {
 			String version;
 			try {
 				if (!resource.exists()) {
-					log.error("Файл {} не найден", inputFile);
+					log.error("Файл {} не найден: загрузку не начинаю, ответ вернёт сообщение в очередь на повторную доставку",
+							inputFile);
 					return finish(new Result(ImportOutcome.FILE_NOT_FOUND, inputFile, null));
 				}
 				version = FileVersions.sha256(resource);

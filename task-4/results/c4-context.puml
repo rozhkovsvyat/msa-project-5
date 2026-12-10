@@ -19,7 +19,7 @@ System_Ext(partners, "Логистические партнёры\nи регио
 
 Rel(worker, tw, "Загружает CSV-отчёт,\nвидит итог загрузки", "HTTPS")
 Rel(manager, tw, "Смотрит остатки\nи отчёты", "HTTPS")
-Rel(partners, tw, "Обмениваются остатками\nи заявками", "REST API")
+Rel_R(tw, partners, "Обмениваются остатками\nи заявками", "REST API")
 
 SHOW_LEGEND()
 @enduml

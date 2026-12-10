@@ -13,7 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** objectId: белый список сегментов и канонический путь внутри бакета (ревью 08.12.2026, обход через %2e%2e). */
+/** objectId: белый список сегментов и канонический путь внутри бакета, в том числе обход через %2e%2e. */
 class ObjectIdsTest {
 
 	@ParameterizedTest

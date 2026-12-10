@@ -1,0 +1,50 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+title Сервис пакетной загрузки — C3, часть 1: приём сообщения и запуск задания
+
+System_Ext(pubsub, "Google Cloud Pub/Sub", "Управляемый брокер:\nтопик report-uploaded")
+System_Ext(scheduler, "Google Cloud Scheduler", "Управляемый планировщик")
+
+Container_Boundary(batch, "Сервис пакетной загрузки (Spring Boot 3, Spring Batch 5)") {
+  Component(push, "PushController", "Spring MVC", "Приём push-запроса Pub/Sub;\nHTTP-статус ответа:\n200 — подтвердить,\n400, 409 и 503 — доставить ещё раз")
+  Component(runner, "ImportJobRunner", "CommandLineRunner", "Режим cli: одна загрузка\nна запуск контейнера,\nфайл — параметр --inputFile,\nитог — код выхода")
+  Component(ids, "ObjectIds", "проверка пути", "Белый список сегментов\nи канонический путь\nвнутри бакета")
+  Component(name, "ReportName", "разбор имени файла", "Склад, дата и смена из пути;\nдата не позже сегодняшней\nпо часовому поясу компании")
+  Component(service, "ImportService", "Spring", "Экземпляр задания = путь + версия файла.\nПроверяет все запуски экземпляра:\nUNKNOWN и запуск другого процесса\nбез фиксаций дольше 60 с → FAILED →\nпродолжение. Конфликт создания запуска\n(SERIALIZABLE) → повтор")
+  Component(running, "RunningJobs", "SmartLifecycle", "SIGTERM: новые загрузки не начинать (503),\nидущие остановить на границе чанка\nили между попытками применения (STOPPED)")
+  Component(job, "importProductJob", "Spring Batch", "Два шага: loadStep и applyStep.\nКомпоненты шагов — на второй схеме C3")
+  Component(maint, "MaintenanceController", "Spring MVC", "POST /maintenance/staging-cleanup:\n200 и итог очистки, 503 — БД недоступна")
+  Component(cleanup, "StagingCleanup", "Spring", "Загрузки без запусков и фиксаций\nдольше 7 дней: строки products_staging\nи экземпляр задания удаляются\nв одной транзакции SERIALIZABLE.\nТот же файл потом грузится\nс первой строки")
+  Component(repo, "JobRepository", "Spring Batch, JDBC", "Запуски, статусы, позиция\nчтения в той же транзакции,\nчто и строки чанка")
+}
+
+ContainerDb(nom_db, "БД номенклатуры", "Cloud SQL, PostgreSQL", "products, products_staging,\nproducts_rejected, BATCH_*")
+
+Rel_R(pubsub, push, "Новый файл: objectId,\nobjectGeneration", "HTTPS, OIDC")
+Rel(runner, service, "Загрузить файл\nиз параметра запуска")
+Rel(push, service, "Загрузить файл\nиз objectId сообщения")
+Rel(service, ids, "Путь внутри бакета:\nбелый список и канонический путь")
+Rel(service, name, "Склад, дата и смена;\nдата не позже сегодняшней")
+Rel(service, repo, "Все запуски\nэтой версии файла")
+Rel(service, job, "Запуск или продолжение")
+Rel(running, job, "Остановить при SIGTERM")
+Rel_L(scheduler, maint, "Раз в сутки", "HTTPS, OIDC")
+Rel(maint, cleanup, "Очистить")
+Rel(cleanup, repo, "Удаляет экземпляр\nзадания с запусками")
+Rel(cleanup, nom_db, "DELETE из products_staging", "JDBC")
+
+note as legendnote
+  **Легенда**
+  <back:#438DD5>    </back> компонент
+  <back:#438DD5>    </back> хранилище данных
+  <back:#999999>    </back> внешняя система, в том числе управляемый сервис GCP
+  <back:#FFFFFF>    </back> граница контейнера
+end note
+@enduml

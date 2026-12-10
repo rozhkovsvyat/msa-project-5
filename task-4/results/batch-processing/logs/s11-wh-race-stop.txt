@@ -1,2 +1,0 @@
-    200 generated/wh-race-stop/2026-12-04_1.csv
-    409 generated/wh-race-stop/2026-12-04_1.csv

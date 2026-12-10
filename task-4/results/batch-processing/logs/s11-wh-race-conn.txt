@@ -1,2 +1,0 @@
-    200 generated/wh-race-conn/2026-12-04_1.csv
-    409 generated/wh-race-conn/2026-12-04_1.csv

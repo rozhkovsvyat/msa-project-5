@@ -7,10 +7,7 @@ skinparam defaultFontName Arial
 skinparam dpi 110
 show stereotype
 
-!$LEGEND_TITLE_TEXT = "Легенда"
-UpdateElementStyle("container", $legendText="контейнер, уже есть")
-UpdateElementStyle("node", $legendText="узел развёртывания")
-AddElementTag("new", $bgColor="#2E7D32", $borderColor="#1B5E20", $legendText="новое")
+AddElementTag("new", $bgColor="#2E7D32", $borderColor="#1B5E20")
 
 title Сервис пакетной загрузки — развёртывание в GCP (To Be)
 
@@ -21,18 +18,17 @@ Deployment_Node(gcp, "Google Cloud, проект TradeWare", "один реги�
   Deployment_Node(storage, "Cloud Storage", "бакет reports,\nверсионирование объектов") {
     ContainerDb(gcs, "Файлы отчётов", "объект + generation", "Уведомление\nOBJECT_FINALIZE")
   }
-  Deployment_Node(ps, "Pub/Sub", "") {
-    ContainerQueue(topic, "report-uploaded", "топик + push-подписка", "Повтор с экспоненциальной\nпаузой; после N доставок —\nв report-uploaded-dlq", $tags="new")
-    ContainerQueue(result, "report-processed", "топик + pull-подписка ERP", "Итог загрузки", $tags="new")
+  Deployment_Node(ps, "Cloud Pub/Sub", "управляемый брокер сообщений") {
+    Container(pubsub, "Топики и подписки", "управляемый сервис", "report-uploaded — push в сервис,\nreport-processed — pull в ERP,\nreport-uploaded-dlq после N доставок;\nповтор с экспоненциальной паузой", $tags="new")
   }
   Deployment_Node(run, "Cloud Run service batch-loader", "1 vCPU, 512 МиБ, до 10 запросов\nна экземпляр, min 0, max N") {
     Container(batch, "Сервис пакетной загрузки", "Java 17, Spring Boot 3,\nSpring Batch 5, профиль service", "POST /pubsub/push,\nPOST /maintenance/staging-cleanup,\nGET /ready", $tags="new")
   }
-  Deployment_Node(sched, "Cloud Scheduler", "") {
+  Deployment_Node(sched, "Cloud Scheduler", "управляемый планировщик") {
     Container(cleanjob, "staging-cleanup", "задание HTTP, 03:00 по Москве", "Очистка промежуточной таблицы;\nповтор при 503", $tags="new")
   }
-  Deployment_Node(sm, "Secret Manager", "") {
-    ContainerDb(secret, "Пароль БД", "секрет", "Передаётся в Cloud Run\nпеременной окружения")
+  Deployment_Node(sm, "Secret Manager", "управляемое хранилище секретов") {
+    Container(secret, "Пароль БД", "секрет", "Передаётся в Cloud Run\nпеременной окружения")
   }
   Deployment_Node(sql, "Cloud SQL for PostgreSQL", "HA: основной\nи резервный узел,\nбез публичного IP") {
     ContainerDb(nom_db, "БД номенклатуры", "PostgreSQL", "products, products_staging,\nproducts_rejected, BATCH_*")
@@ -41,14 +37,21 @@ Deployment_Node(gcp, "Google Cloud, проект TradeWare", "один реги�
 }
 
 Rel_R(erp, gcs, "Сохраняет файл", "GCS API")
-Rel_D(gcs, topic, "OBJECT_FINALIZE", "уведомление бакета")
-Rel_D(topic, batch, "Push с OIDC-токеном;\n200 — подтвердить,\nостальные коды — повторить", "HTTPS")
+Rel_R(gcs, pubsub, "OBJECT_FINALIZE\nв топик report-uploaded", "уведомление бакета")
+Rel_D(pubsub, batch, "Push из топика report-uploaded\nс OIDC-токеном; 200 — подтвердить,\nостальные коды — повторить", "HTTPS")
 Rel_U(batch, gcs, "Читает объект\nпо generation", "GCS API")
-Rel_L(secret, batch, "Пароль БД", "")
+Rel_L(secret, batch, "Пароль БД —\nпеременная окружения", "Secret Manager API")
 Rel_R(cleanjob, batch, "POST /maintenance/\nstaging-cleanup\nс OIDC-токеном", "HTTPS")
 Rel_D(batch, nom_db, "Остатки, отклонённые строки,\nBATCH_*; пул по числу запросов", "JDBC через Cloud SQL\nJava Connector, TLS")
 Rel_D(batch, ref_db, "SELECT loyality_data", "JDBC через Cloud SQL\nJava Connector, TLS")
-Rel_U(batch, result, "Итог загрузки", "Pub/Sub API")
-Rel(erp, result, "Читает итоги загрузки", "Pub/Sub API, pull")
-SHOW_LEGEND()
+Rel_U(batch, pubsub, "Публикует итог\nв топик report-processed", "Pub/Sub API")
+Rel(erp, pubsub, "Читает топик report-processed", "Pub/Sub API, pull")
+
+note as legendnote
+  **Легенда**
+  <back:#438DD5>    </back> контейнер
+  <back:#438DD5>    </back> хранилище данных
+  <back:#2E7D32>    </back> новое
+  <back:#FFFFFF>    </back> узел развёртывания
+end note
 @enduml

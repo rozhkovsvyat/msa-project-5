@@ -1,0 +1,65 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+title Сервис пакетной загрузки — C3, часть 2: шаги задания importProductJob
+
+System_Ext(pubsub, "Google Cloud Pub/Sub", "Управляемый брокер:\nтопик report-processed")
+ContainerDb(gcs, "Файловое хранилище", "Google Cloud Storage", "Файлы отчётов")
+
+Container_Boundary(batch, "Сервис пакетной загрузки (Spring Boot 3, Spring Batch 5)") {
+  Component(job, "importProductJob", "Spring Batch", "Приём сообщения и запуск задания —\nна первой схеме C3")
+  Component(step, "loadStep", "Spring Batch, chunk 500", "Транзакция на чанк.\nОшибки данных — в products_rejected\n(лимит 10 на версию файла; больше —\nзадание остановлено, остатки не тронуты).\nВременные ошибки БД — повтор чанка,\nпауза после отката")
+  Component(reader, "productItemReader", "FlatFileItemReader,\nReportLineMapper", "Строка CSV → номер строки,\nисходный текст, Product")
+  Component(processor, "ProductItemProcessor", "ItemProcessor", "Проверка строки;\nпризнак лояльности\nпо артикулу")
+  Component(writer, "stagingWriter", "JdbcBatchItemWriter", "INSERT … ON CONFLICT\n(экземпляр, productId) DO UPDATE")
+  Component(rejected, "RejectedLineRecorder", "ItemReadListener,\nItemProcessListener", "Отклонённая строка —\nсразу, отдельной транзакцией")
+  Component(skip, "RejectedLinesSkipPolicy", "SkipPolicy", "Лимит пропусков считается\nпо products_rejected этой версии файла,\nпоэтому перезапуск не обнуляет счётчик")
+  Component(apply, "applyStep", "Spring Batch, ApplyReportTasklet", "Весь файл из products_staging\nв products одной транзакцией.\nКлюч — склад + productId; строка\nобновляется, только если отчёт\nне старше (дата, смена).\nПовтор после фиксации ничего не меняет")
+  Component(done, "JobCompletionNotificationListener", "JobExecutionListener", "Итог загрузки:\nстатус, счётчики, время")
+  Component(repo, "JobRepository", "Spring Batch, JDBC", "Запуски, статусы, позиция\nчтения в той же транзакции,\nчто и строки чанка")
+}
+
+ContainerDb(ref_db, "БД справочных данных о товарах", "Cloud SQL, PostgreSQL", "loyality_data")
+ContainerDb(nom_db, "БД номенклатуры", "Cloud SQL, PostgreSQL", "products, products_staging,\nproducts_rejected, BATCH_*")
+
+Rel(job, step, "Шаг 1: чтение и проверка файла")
+Rel(job, apply, "Шаг 2, если загрузка\nзавершена без превышения лимита")
+Rel(step, reader, "Читает чанк")
+Rel(step, processor, "Передаёт строки")
+Rel(step, writer, "Пишет чанк")
+Rel(step, rejected, "Ошибка строки")
+Rel(step, skip, "Можно ли пропустить строку")
+Rel(step, repo, "Позиция и счётчики\nпри коммите чанка")
+Rel(job, done, "Вызывает слушателя\nпосле завершения задания")
+Rel(reader, gcs, "Читает версию файла", "GCS API")
+Rel(processor, ref_db, "SELECT по productSku", "JDBC")
+Rel(writer, nom_db, "Upsert в products_staging", "JDBC, пакетный")
+Rel(apply, nom_db, "DELETE … RETURNING из products_staging,\nupsert в products", "JDBC, одна команда")
+Rel(rejected, nom_db, "Upsert в products_rejected", "JDBC")
+Rel(repo, nom_db, "BATCH_*", "JDBC")
+Rel(done, pubsub, "Итог в топик report-processed", "Pub/Sub API")
+
+note as poc
+  <b>В POC (docker compose)</b>
+  файлы — каталог /data, версия — SHA-256 содержимого;
+  обе таблицы — в одной базе productsdb;
+  Pub/Sub и Cloud Scheduler нет:
+  push-запросы и запрос очистки шлёт сценарий;
+  в режиме cli (контейнер на файл) загрузку
+  запускает ImportJobRunner, итог — код выхода.
+end note
+
+note as legendnote
+  **Легенда**
+  <back:#438DD5>    </back> компонент
+  <back:#438DD5>    </back> хранилище данных
+  <back:#999999>    </back> внешняя система, в том числе управляемый сервис GCP
+  <back:#FFFFFF>    </back> граница контейнера
+end note
+@enduml

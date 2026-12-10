@@ -23,6 +23,17 @@ PCOLS="warehouse, productId, productSku, productName, productAmount, productData
 ok() { echo "  OK   $*"; }
 fail() { echo "  FAIL $*"; FAILS=$((FAILS + 1)); }
 check() { local desc=$1; shift; if "$@"; then ok "$desc"; else fail "$desc"; fi; }
+
+# Прерванный прогон не должен оставлять контейнеры на паузе: сценарий 10 ставит процесс A на docker pause
+# и снимает её только в конце сценария.
+unpause_leftovers() {
+  local c
+  for c in $(docker ps --filter status=paused --format '{{.Names}}' 2>/dev/null); do
+    docker unpause "$c" > /dev/null 2>&1 && echo "Прогон прерван: контейнер $c снят с паузы"
+  done
+}
+trap unpause_leftovers EXIT
+
 sql() { docker compose exec -T postgresdb psql -U "$POSTGRESDB_USER" -d "$POSTGRESDB_DATABASE" -At -F '|' -c "$1"; }
 show() { docker compose exec -T postgresdb psql -U "$POSTGRESDB_USER" -d "$POSTGRESDB_DATABASE" -c "$1" | sed 's/^/    /'; }
 
@@ -853,6 +864,28 @@ scenario18() {
   docker compose --profile service stop loader > /dev/null 2>&1
 }
 
+scenario19() {
+  echo; echo "== 19. Версии файла нет: событие о файле пришло, а файла в хранилище нет — склад wh-missing"
+  docker compose up -d --wait postgresdb > /dev/null 2>&1
+  local today; today=$(sql "SELECT (now() AT TIME ZONE 'Europe/Moscow')::date")
+  local missing=file:/data/wh-missing/${today}_1.csv
+  echo "  Режим cli, файла $missing нет:"
+  run_app s19a.log app --inputFile=$missing; local rc=$?
+  check "код выхода 1" [ $rc -eq 1 ]
+  check "итог FILE_NOT_FOUND, загрузка не начата" grep -q 'FILE_NOT_FOUND, код выхода 1, HTTP 400' logs/s19a.log
+  check "запуска в JobRepository нет" [ -z "$(status_of $missing 1)" ]
+  echo "  Режим service, push-запрос о том же файле:"
+  docker compose --profile service up -d --wait loader > /dev/null 2>&1
+  local resp; resp=$(push_one wh-missing/${today}_1.csv)
+  echo "    $resp"
+  check "ответ 400 FILE_NOT_FOUND: сообщение не подтверждено, Pub/Sub доставит его ещё раз" \
+    [ "${resp%%:*}" = "400 FILE_NOT_FOUND" ]
+  echo "  После лимита доставок такое сообщение уходит в топик недоставленных на разбор, как BAD_NAME и FUTURE_DATE."
+  echo "  Настоящей подписки Pub/Sub в POC нет, поэтому поведение после лимита доставок не проверяется."
+  docker compose --profile service logs --no-log-prefix loader > logs/s19-loader.log 2>&1
+  docker compose --profile service stop loader > /dev/null 2>&1
+}
+
 echo "Прогон $(date '+%Y-%m-%d %H:%M:%S %z'), $(docker compose version)"
 if [[ $# -gt 0 ]]; then
   "scenario$1"
@@ -860,7 +893,7 @@ else
   docker compose --profile service down -v > /dev/null 2>&1
   docker compose up -d --wait postgresdb 2>&1 | tail -1
   echo "Генерация файлов:"; ./scripts/generate-data.sh
-  for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do "scenario$n"; done
+  for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19; do "scenario$n"; done
 fi
 echo
 echo "Прогон занял $((($(date +%s) - T0) / 60)) мин, из них ожидание свободного CPU $(((${QUIET_BUDGET:-600} - QUIET_LEFT) / 60)) мин"

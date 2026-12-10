@@ -3,7 +3,6 @@ package com.example.batchprocessing;
 import static com.example.batchprocessing.BatchConfiguration.FILE_VERSION;
 import static com.example.batchprocessing.BatchConfiguration.INPUT_FILE;
 
-import java.sql.SQLException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -20,7 +19,6 @@ import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.JobInstance;
 import org.springframework.batch.core.explore.JobExplorer;
 import org.springframework.batch.core.repository.JobRepository;
-import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -30,7 +28,7 @@ import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Плановая очистка промежуточной таблицы (решение владельца 04.12.2026). Строки остаются в products_staging у загрузок,
+ * Плановая очистка промежуточной таблицы (БП5). Строки остаются в products_staging у загрузок,
  * остановленных на лимите ошибок, и у прерванных загрузок, которые никто не продолжил. Если у загрузки дольше
  * product-import.staging-retention (7 дней — столько подписка Pub/Sub хранит сообщения) не было ни запусков, ни фиксаций,
  * её строки удаляются.
@@ -42,8 +40,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>
  * Каждая загрузка чистится в своей транзакции SERIALIZABLE: проверка «давно не было запусков» и удаление идут в одной
  * транзакции. Если в это же время ту же версию файла начали продолжать, PostgreSQL отменит одну из двух пересекающихся
- * транзакций (создание запуска в Spring Batch тоже SERIALIZABLE). Либо очистка пропустит загрузку до следующего раза,
- * либо ImportService повторит создание запуска и увидит, что экземпляра больше нет.
+ * транзакций (создание запуска в Spring Batch тоже SERIALIZABLE). Тогда очистка пропустит загрузку до следующего раза,
+ * а ImportService повторит создание запуска и увидит, что экземпляра больше нет. Пропускается любая ошибка БД на одной
+ * загрузке: гонка с продолжением той же загрузки вероятнее всего даёт нарушение внешнего ключа, а обрывать из-за одной
+ * загрузки очистку остальных нельзя. Недоступная БД видна раньше, на выборке кандидатов: тогда запрос очистки
+ * заканчивается ошибкой, и MaintenanceController отвечает 503.
  * <p>
  * Время запусков Spring Batch пишет по часам JVM, поэтому порог считается по ним же, а не по часам БД.
  */
@@ -99,7 +100,7 @@ public class StagingCleanup {
 	/**
 	 * @param loads   сколько загрузок очищено
 	 * @param rows    сколько строк удалено из промежуточной таблицы
-	 * @param skipped сколько загрузок пропущено: очистка пересеклась с их запуском и повторится в следующий раз
+	 * @param skipped сколько загрузок пропущено после ошибки БД: они повторятся при следующей очистке
 	 */
 	public record Summary(int loads, long rows, int skipped, LocalDateTime threshold) {
 
@@ -137,12 +138,12 @@ public class StagingCleanup {
 						+ "удалены из JobRepository", instanceId, cleaned.description(), cleaned.rows());
 			}
 			catch (DataAccessException | TransactionException e) {
-				if (!isSerializationConflict(e)) {
-					throw e;
-				}
+				// Любая ошибка на одной загрузке — например отменённая SERIALIZABLE транзакция или нарушение внешнего
+				// ключа при гонке с продолжением той же загрузки — не обрывает очистку остальных. Загрузка пропустит
+				// свой срок и в следующий раз. Недоступная БД до сюда не доходит: выборка кандидатов падает раньше.
 				skipped++;
-				log.warn("Очистка: загрузка {} пропущена — транзакция пересеклась с параллельным запуском ({}), "
-						+ "повторится при следующей очистке", instanceId, ImportService.firstLine(e));
+				log.warn("Очистка: загрузка {} пропущена после ошибки БД ({}), повторится при следующей очистке",
+						instanceId, ImportService.firstLine(e));
 			}
 		}
 		Summary summary = new Summary(loads, rows, skipped, threshold);
@@ -167,19 +168,7 @@ public class StagingCleanup {
 		return new Cleaned(rows, description);
 	}
 
-	/** Ошибка сериализации (40001) или deadlock (40P01): транзакцию отменил PostgreSQL, повтор при следующей очистке. */
-	private static boolean isSerializationConflict(Exception e) {
-		if (e instanceof ConcurrencyFailureException) {
-			return true;
-		}
-		for (Throwable t = e; t != null && t.getCause() != t; t = t.getCause()) {
-			if (t instanceof SQLException sql && ("40001".equals(sql.getSQLState()) || "40P01".equals(sql.getSQLState()))) {
-				return true;
-			}
-		}
-		return false;
-	}
-
+	/** Описание загрузки для лога очистки: путь, версия, статусы запусков и последняя активность. */
 	private static String describe(List<JobExecution> executions, LocalDateTime last) {
 		JobExecution latest = executions.stream().max(Comparator.comparing(JobExecution::getId)).orElse(null);
 		if (latest == null) {
