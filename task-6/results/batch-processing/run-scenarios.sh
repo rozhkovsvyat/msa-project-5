@@ -27,6 +27,56 @@ check() { local desc=$1; shift; if "$@"; then ok "$desc"; else fail "$desc"; fi;
 say() { echo "  [$(date +%H:%M:%S)] $*"; }
 step() { echo; echo "== $*"; }
 dc() { docker compose -p "$P" "$@"; }
+# Каталог скрипта в виде, который принимает docker run -v: pwd -W есть только в MSYS/Git Bash и даёт путь Windows,
+# на Linux и macOS — обычный pwd.
+host_dir() { if pwd -W > /dev/null 2>&1; then pwd -W; else pwd; fi; }
+# Состояние постоянных контейнеров стенда, по строке на контейнер:
+# имя | сервис compose | статус | health (- если healthcheck не задан) | RestartCount | код выхода | OOMKilled |
+# время запуска. Разовые контейнеры (docker compose run — клиент и режим cli) не берутся: их удаляет сам прогон.
+container_state() {
+  docker inspect \
+    --format '{{.Name}} {{index .Config.Labels "com.docker.compose.service"}} {{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}-{{end}} {{.RestartCount}} {{.State.ExitCode}} {{.State.OOMKilled}} {{.State.StartedAt}}' \
+    $(docker ps -aq --filter "label=com.docker.compose.project=$P" --filter "label=com.docker.compose.oneoff=False") |
+    sed 's#^/##' | sort
+}
+# all_running — в конце прогона долгоживущие контейнеры работают и healthy (где healthcheck задан), а разовые
+# настройки Elasticsearch и Kibana (es-setup, kibana-setup) завершились с кодом 0.
+all_running() {
+  local bad=0 name svc state health restarts exit oom started
+  while read -r name svc state health restarts exit oom started; do
+    case "$svc" in
+      es-setup | kibana-setup)
+        if [ "$state" != exited ] || [ "$exit" != 0 ]; then
+          echo "    $name: ожидался exited 0, а $state (код выхода $exit)"; bad=1
+        fi ;;
+      *)
+        if [ "$state" != running ]; then
+          echo "    $name: $state, а не running"; bad=1
+        elif [ "$health" != "-" ] && [ "$health" != healthy ]; then
+          echo "    $name: проверка здоровья — $health, а не healthy"; bad=1
+        fi ;;
+    esac
+  done < logs/state-after.txt
+  [ "$bad" = 0 ]
+}
+# no_oom — ни один контейнер не был убит нехваткой памяти.
+no_oom() {
+  local bad=0 name svc state health restarts exit oom started
+  while read -r name svc state health restarts exit oom started; do
+    [ "$oom" = false ] || { echo "    $name: OOMKilled=$oom"; bad=1; }
+  done < logs/state-after.txt
+  [ "$bad" = 0 ]
+}
+# no_restarts — RestartCount и время запуска те же, что в снимке до сценариев. loader сценарий 11 останавливает
+# и поднимает сам скрипт, поэтому его время запуска меняется по замыслу сценария и из сравнения исключён.
+no_restarts() {
+  awk '
+    NR == FNR { rc[$1] = $5; st[$1] = $8; next }
+    $2 != "loader" && $1 in rc && (rc[$1] != $5 || st[$1] != $8) {
+      printf "    %s: перезапусков %s -> %s, время запуска %s -> %s\n", $1, rc[$1], $5, st[$1], $8; bad = 1 }
+    END { exit bad }
+  ' logs/state-before.txt logs/state-after.txt
+}
 # jq есть в образе клиента: на машине он не нужен.
 jqc() { docker run --rm -i --entrypoint jq import-client:task6 "$@"; }
 # Сжатый вид строки лога: trace.id (начало), span.id, уровень, сервис, метод и путь, сообщение.
@@ -65,8 +115,8 @@ wait_for() {
   ok "$desc (через $((SECONDS - start)) с)"
 }
 
-# run_client <N> [--no-deps|-e ...] client <objectId> — клиент в своём контейнере $P-client-sN, без --rm: контейнеры
-# удаляются в конце прогона. С --rm строки тоже доходят — Filebeat дочитывает удалённый файл (проверено в задании 5).
+# run_client <N> [--no-deps|-e ...] client <objectId> — клиент в своём контейнере $P-client-sN, без --rm: файл лога
+# живёт до конца прогона, а сами контейнеры удаляются в конце. Без --rm Filebeat читает обычный файл контейнера.
 run_client() {
   local n=$1; shift
   docker rm -f "$P-client-s$n" > /dev/null 2>&1
@@ -105,6 +155,8 @@ same_trace() {
 
 echo "Стенд $P: $(date -u +%Y-%m-%dT%H:%M:%SZ), по местному времени $(date '+%Y-%m-%d %H:%M:%S UTC%:z') — время в [скобках] ниже местное"
 dc ps --format '  {{.Service}}: {{.Image}} — {{.Status}}'
+# Снимок состояния контейнеров до сценариев: с ним в конце прогона сверяются RestartCount и время запуска.
+container_state > logs/state-before.txt
 
 # ---------------------------------------------------------------------------------------------------------------------
 step "1. Успешная загрузка: клиент создаёт traceparent, сервис продолжает трассу (запрос → задание → шаги)"
@@ -314,7 +366,7 @@ check "loader по-прежнему в режиме service: POST /imports то�
 # ---------------------------------------------------------------------------------------------------------------------
 step "Итог"
 say "logstash --config.test_and_exit для конвейера стенда (отдельный контейнер, только каталог конвейера):"
-LS_TEST=$(docker run --rm -e LS_JAVA_OPTS='-Xms256m -Xmx256m' -v "$(pwd -W)/logstash/pipeline:/usr/share/logstash/pipeline:ro" \
+LS_TEST=$(docker run --rm -e LS_JAVA_OPTS='-Xms256m -Xmx256m' -v "$(host_dir)/logstash/pipeline:/usr/share/logstash/pipeline:ro" \
   docker.elastic.co/logstash/logstash:9.6.0 logstash --config.test_and_exit -f /usr/share/logstash/pipeline/batch-logs.conf 2>&1)
 echo "$LS_TEST" | grep -E 'Configuration OK|ERROR' | sed 's/^/    /'
 check "конвейер Logstash: Configuration OK" grep -q 'Configuration OK' <<< "$LS_TEST"
@@ -325,6 +377,11 @@ check "слова secret нет ни в выводе сервиса, ни в Ela
 say "память контейнеров стенда (docker stats --no-stream):"
 docker stats --no-stream --format '    {{.Name}}: {{.MemUsage}} ({{.MemPerc}})' \
   $(docker ps -q --filter "label=com.docker.compose.project=$P" --filter "label=com.docker.compose.oneoff=False") | sort
+say "состояние контейнеров в конце прогона: имя | сервис | статус | health | перезапусков | код выхода | OOMKilled | время запуска; снимок до сценариев — logs/state-before.txt"
+container_state | tee logs/state-after.txt | sed 's/^/    /'
+check "все контейнеры стенда работают и healthy; разовые es-setup и kibana-setup завершились с кодом 0" all_running
+check "ни один контейнер не был убит нехваткой памяти (OOMKilled=false)" no_oom
+check "ни один контейнер не перезапускался: RestartCount и время запуска те же, что до сценариев (loader исключён — его останавливает сценарий 11)" no_restarts
 say "строк по сервисам и потокам за прогон:"
 curl -s "$ES/batch-*/_search?size=0&filter_path=aggregations.s.buckets.key,aggregations.s.buckets.doc_count,aggregations.s.buckets.i.buckets" \
   -H 'Content-Type: application/json' \
@@ -338,8 +395,9 @@ check "спанов служебных путей (/ready, /actuator) в Jaeger 
 check "в batch-app нет WARN, ERROR и неуспешных итогов" test "$(es_count 'log.level:(WARN OR ERROR) OR event.outcome:failure' batch-app)" = 0
 echo "S1_TRACE=$S1_TRACE S3_TRACE=$S3_TRACE S4_TRACE=$S4_TRACE S11_TRACE=$S11_TRACE" > logs/traces.env
 say "trace.id для скриншотов Kibana — logs/traces.env"
-docker rm -f $(docker ps -aq --filter "label=com.docker.compose.project=$P" --filter "label=com.docker.compose.oneoff=True") > /dev/null 2>&1
-say "контейнеры клиента удалены"
+ONEOFF=$(docker ps -aq --filter "label=com.docker.compose.project=$P" --filter "label=com.docker.compose.oneoff=True")
+[ -n "$ONEOFF" ] && docker rm -f $ONEOFF > /dev/null 2>&1
+say "разовые контейнеры прогона удалены: клиент (сценарии 1–15) и app профиля cli (сценарий 16)"
 
 echo
 echo "ИТОГ: проверок не прошло — $FAILS, прогон $(( ($(date +%s) - T0) / 60 )) мин"

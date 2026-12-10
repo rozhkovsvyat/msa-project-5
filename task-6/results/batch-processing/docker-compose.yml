@@ -3,6 +3,7 @@
 #   docker compose --profile client run client wh-01/2026-11-30_1.csv
 # Метрики, тревоги и логи устроены как в задании 5 (ADR-005, ADR-006, ADR-007 в каталоге task-5/results),
 # трейсинг, Jaeger и клиент — ADR-008 этого задания.
+# Схема стенда задания 6 — ../c4-container-to-be.png (исходник ../c4-container-to-be.puml).
 # Все порты открыты только на 127.0.0.1: у Elasticsearch, Kibana и Prometheus нет входа (допущение стенда, ADR-007).
 name: msa5-task6
 
@@ -89,8 +90,8 @@ services:
   # и пишет его в свою строку лога. Метка co.elastic.logs/enabled — чтобы Filebeat отправил строки клиента в тот же
   # Elasticsearch, где по trace.id ищут строки сервиса.
   #   docker compose --profile client run client <склад>/<ГГГГ-ММ-ДД>_<смена>.csv
-  # Без --rm: контейнер с логом удаляет run-scenarios.sh в конце прогона. С --rm строки тоже доходят: Filebeat дочитывает
-  # удалённый файл (filebeat.yml, проверено в задании 5).
+  # Без --rm: файл лога контейнера живёт до конца прогона, сами контейнеры удаляет run-scenarios.sh. С --rm Docker
+  # удаляет файл сразу после выхода — его Filebeat дочитывает (настройки поиска и дочитывания — в filebeat.yml).
   client:
     image: import-client:task6
     build:
@@ -240,7 +241,7 @@ services:
       timeout: 3s
       retries: 30
     restart: unless-stopped
-    # При лимите 300 МиБ было занято 87 %, при 384 МиБ — 82–89 % (задание 6). Решение владельца 08.12.2026 — 448 МиБ.
+    # При лимите 300 МиБ было занято 87 %, при 384 МиБ — 82–89 % (задание 6). Принято 08.12.2026 — 448 МиБ.
     mem_limit: 448m
 
   # --- Логи: Filebeat → Logstash → Elasticsearch → Kibana (ADR-007) ---

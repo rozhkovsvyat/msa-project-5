@@ -1,0 +1,83 @@
+@startuml
+' Задание 6: контейнерная схема пути загрузки по HTTP-запросу клиента и наблюдаемости вокруг него.
+' Показаны контейнеры, которые участвуют в вызове POST /imports и в телеметрии этого вызова; полная схема
+' TradeWare с web-приложением и ERP — в task-4/results/c4-container-to-be.png и task-5/results/c4-container-to-be.png.
+' Рендер: java -jar plantuml.jar -tpng c4-container-to-be.puml
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+skinparam nodesep 50
+skinparam ranksep 55
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+!$LEGEND_TITLE_TEXT = "Легенда"
+UpdateElementStyle("person", $legendText="человек")
+UpdateElementStyle("container", $legendText="контейнер из задания 5, без изменений")
+UpdateElementStyle("container_db", $legendText="хранилище данных")
+UpdateElementStyle("external_system", $legendText="внешняя система, в том числе управляемый сервис GCP")
+UpdateSystemBoundaryStyle($type="система", $legendText="граница системы")
+AddElementTag("new", $bgColor="#2E7D32", $borderColor="#1B5E20", $legendText="новое в задании 6")
+AddElementTag("changed", $bgColor="#5B7FA6", $borderColor="#3E5F84", $legendText="доработано в задании 6")
+AddRelTag("tracing", $textColor="#6A1B9A", $lineColor="#6A1B9A", $legendText="трассы (задание 6)")
+AddRelTag("logs", $textColor="#1565C0", $lineColor="#1565C0", $legendText="логи (задание 5)")
+AddRelTag("metrics", $textColor="#C62828", $lineColor="#C62828", $legendText="метрики и тревоги (задание 5)")
+
+title TradeWare — C2 To Be: загрузка отчёта по HTTP-запросу клиента,\nтрейсинг в Jaeger, логи в ELK, метрики из задания 5 (задание 6)
+
+Person(operator, "Оператор загрузки", "ERP, планировщик или человек:\nзапускает клиент на один файл")
+Person(oncall, "Дежурный инженер", "Дерево трассы в Jaeger,\nстроки вызова в Kibana")
+
+System_Ext(pubsub, "Google Cloud Pub/Sub", "Управляемый брокер:\nтопик report-uploaded")
+
+System_Boundary(tw, "TradeWare, GCP") {
+  Container(client, "Клиент запуска загрузки", "bash, curl, jq; образ Alpine", "Создаёт trace id и id своего спана,\nвызывает POST /imports с заголовком\nW3C traceparent, пишет строки ECS,\nотправляет свой спан в Jaeger.\nРазовый контейнер на один файл", $tags="new")
+  Container(batch, "Сервис пакетной загрузки", "Java 17, Spring Boot 3.5,\nSpring Batch 5.2; Cloud Run", "Режим service — по умолчанию:\nPOST /imports (задание 6)\nи /pubsub/push. Задание идёт\nв потоке запроса. Спаны запроса,\nзадания и шагов — Micrometer Tracing\nи мост OpenTelemetry. Логи JSON ECS:\ntrace.id, span.id, url.path,\nhttp.request.method", $tags="changed")
+  ContainerDb(gcs, "Файловое хранилище", "Google Cloud Storage", "Файлы отчётов,\nверсия файла — generation")
+  ContainerDb(nom_db, "БД номенклатуры", "Cloud SQL, PostgreSQL", "products — остатки;\nproducts_staging;\nproducts_rejected;\nBATCH_* — JobRepository")
+  ContainerDb(ref_db, "БД справочных данных\nо товарах", "Cloud SQL, PostgreSQL", "Характеристики товаров,\nloyality_data")
+}
+
+System_Boundary(obs, "Наблюдаемость (задания 5–6)") {
+  Container(jaeger, "Jaeger", "Jaeger v2 (2.23),\nприём OTLP 4317/4318", "Дерево трассы с длительностями:\nклиент → запрос сервиса →\nзадание → шаги. Поиск по сервису\nи по trace id. В стенде — память.\nВ GCP: Cloud Trace по тому же OTLP", $tags="new")
+  Container(filebeat, "Filebeat", "Filebeat 9.6", "Читает логи контейнеров сервиса\nи клиента (filestream).\nВ GCP: не нужен — stdout Cloud Run\nидёт в Cloud Logging")
+  Container(logstash, "Logstash", "Logstash 9.6", "Разбор JSON, отсев DEBUG,\nevent.outcome и import.action,\nраскладка по потокам.\nВ GCP: не нужен — разбор\nв Cloud Logging")
+  ContainerDb(es, "Elasticsearch", "Elasticsearch 9.6", "Потоки batch-app (7 дней)\nи batch-errors (30 дней), явный\nмаппинг; в задании 6 добавлены\nurl.full и import.api_status.\nВ GCP: Cloud Logging", $tags="changed")
+  Container(kibana, "Kibana", "Kibana 9.6", "Discover, представление batch-*;\nв задании 6 — сохранённый поиск\n«Трасса вызова: клиент и сервис».\nВ GCP: Logs Explorer", $tags="changed")
+  Container(agent, "Prometheus Agent", "Prometheus 3.16, --agent", "Собирает метрики рядом с сервисом\nкаждые 15 с, хранит только WAL.\nВ GCP: Managed Service\nfor Prometheus")
+  ContainerDb(prom, "Prometheus", "Prometheus 3.16", "Ряды 15 дней, правила тревог:\nImportJobFailed, ImportJobSlow,\nLoaderDown")
+  Container(am, "Alertmanager", "Alertmanager 0.35", "Группировка тревог,\nписьма дежурному и команде")
+  Container(grafana, "Grafana", "Grafana 13.3", "Дашборд: USE, RED,\nбизнес-метрики; в задании 6 —\nпанель ответов /imports с ошибкой", $tags="changed")
+}
+
+' --- Путь загрузки: новое в задании 6 ---
+Rel_D(operator, client, "Запускает на один файл", "CLI, docker compose run")
+Rel_D(client, batch, "POST /imports {objectId},\nзаголовок traceparent;\nв ответе итог и тот же traceId", "HTTP JSON, W3C Trace Context", $tags="tracing")
+Rel_R(batch, gcs, "Читает версию файла потоком", "GCS API")
+Rel_D(batch, nom_db, "Строки чанками, остатки,\nотклонённые строки, запуски", "JDBC")
+Rel_D(batch, ref_db, "Признак лояльности", "JDBC")
+Rel_L(pubsub, batch, "Push: POST /pubsub/push,\nсвоя трасса", "HTTPS, OIDC")
+
+' --- Трассы: новое в задании 6 ---
+Rel_R(client, jaeger, "Спан клиента POST /imports", "OTLP/HTTP JSON, 4318", $tags="tracing")
+Rel_R(batch, jaeger, "Спаны запроса, задания и шагов", "OTLP/HTTP, 4318", $tags="tracing")
+
+' --- Логи: задание 5, в задании 6 добавлены строки клиента ---
+Rel_U(filebeat, client, "stdout контейнера", "файлы логов Docker", $tags="logs")
+Rel_U(filebeat, batch, "stdout контейнера", "файлы логов Docker", $tags="logs")
+Rel_D(filebeat, logstash, "События", "Beats, 5044", $tags="logs")
+Rel_D(logstash, es, "Документы в batch-app\nи batch-errors", "HTTP bulk", $tags="logs")
+Rel_R(kibana, es, "Поиск по trace.id", "HTTP", $tags="logs")
+
+' --- Метрики и тревоги: задание 5 ---
+Rel_U(agent, batch, "GET /actuator/prometheus", "HTTP, pull 15 с", $tags="metrics")
+Rel_D(agent, prom, "Пересылает ряды", "remote write", $tags="metrics")
+Rel_R(prom, am, "Тревоги firing и resolved", "HTTP", $tags="metrics")
+Rel_L(grafana, prom, "PromQL: RED, USE, ошибки /imports", "HTTP", $tags="metrics")
+
+' --- Кто и что смотрит ---
+Rel_U(oncall, jaeger, "Дерево трассы", "HTTPS, 16686", $tags="tracing")
+Rel_U(oncall, kibana, "Строки одной трассы", "HTTPS", $tags="logs")
+
+SHOW_LEGEND()
+@enduml

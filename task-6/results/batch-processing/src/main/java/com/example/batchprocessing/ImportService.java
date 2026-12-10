@@ -184,10 +184,6 @@ public class ImportService {
 	}
 
 	/**
-	 * Строка итога — главная строка лога для поиска: исход ещё и отдельным полем import.outcome (пара ключ-значение
-	 * SLF4J, в JSON ECS она выходит полем). По нему в Kibana строится разбивка по исходам.
-	 */
-	/**
 	 * Путь внутри бакета (push-запрос и режим cli) проверяется так же, как objectId: белый список и канонический путь.
 	 * Путь вне бакета в режиме cli — явная настройка оператора запуска (аргумент Cloud Run job), его не проверяем.
 	 */
@@ -199,6 +195,10 @@ public class ImportService {
 		return ObjectIds.isValid(inputFile.substring(bucket.length()), bucket);
 	}
 
+	/**
+	 * Строка итога — главная строка лога для поиска: исход ещё и отдельным полем import.outcome (пара ключ-значение
+	 * SLF4J, в JSON ECS она выходит полем). По нему в Kibana строится разбивка по исходам.
+	 */
 	private Result finish(Result result) {
 		metrics.outcome(result.outcome());
 		log.atInfo()

@@ -6,10 +6,11 @@
 - **Логи.** JSON по Elastic Common Schema (ECS): в каждой строке вызова есть `trace.id`, `span.id`, `url.path` и `http.request.method`. Filebeat, Logstash и Elasticsearch из задания 5 везут строки клиента и сервиса в Kibana, где вызов находится по одному `trace.id`.
 - **Jaeger.** Сервис отправляет спаны по OTLP, клиент — свой спан. В Jaeger трасса — одно дерево с длительностями: спан клиента → запрос сервиса → задание → шаги.
 
-Обоснование и все варианты — в [ADR-008](ADR-008-tracing-and-client.md). Метрики, тревоги и сбор логов устроены как в задании 5 и здесь не повторяются: [README задания 5](../../task-5/results/README.md), [ADR-005 (метрики)](../../task-5/results/ADR-005-metrics.md), [ADR-006 (тревоги)](../../task-5/results/ADR-006-alerting.md), [ADR-007 (логи)](../../task-5/results/ADR-007-logging.md), [METRICS.md](../../task-5/results/METRICS.md). Сервис взят из [задания 4](../../task-4/results/README.md), его архитектура — в [ADR-004](../../task-4/results/ADR-004-spring-batch-etl.md).
+Обоснование и все варианты — в [ADR-008](ADR-008-tracing-and-client.md). Метрики, тревоги и сбор логов описаны в задании 5 и здесь не повторяются: [README задания 5](../../task-5/results/README.md), [ADR-005 (метрики)](../../task-5/results/ADR-005-metrics.md), [ADR-006 (тревоги)](../../task-5/results/ADR-006-alerting.md), [ADR-007 (логи)](../../task-5/results/ADR-007-logging.md), [METRICS.md](../../task-5/results/METRICS.md). Конфигурация Alertmanager в задании 6 — копия задания 5 на момент переноса стека: `ImportJobFailed` подавляется при `LoaderDown` и уходит в общий получатель вместе с «решено»; в задании 5 конфигурация уточнена — отдельный получатель событийной тревоги и подавление только `ImportJobSlow`. Сервис взят из [задания 4](../../task-4/results/README.md), его архитектура — в [ADR-004](../../task-4/results/ADR-004-spring-batch-etl.md).
 
 | Что | Где |
 |---|---|
+| Контейнеры и связи задания 6 (C4) | [c4-container-to-be.png](c4-container-to-be.png), исходник [c4-container-to-be.puml](c4-container-to-be.puml) |
 | Выбор трейсинга, Jaeger, API и клиента, формат логов, риски | [ADR-008](ADR-008-tracing-and-client.md) |
 | Эндпоинт запуска | [ImportsController.java](batch-processing/src/main/java/com/example/batchprocessing/ImportsController.java) |
 | Проверка `objectId` (та же, что в заданиях 4–5) | [ObjectIds.java](batch-processing/src/main/java/com/example/batchprocessing/ObjectIds.java) |
@@ -38,14 +39,7 @@
  "description":"эта версия файла уже загружена","detail":null,"traceId":"e321c1c0a1c8231d5e7603e28fd270da"}
 ```
 
-`traceId` в ответе — тот же, что клиент передал в `traceparent`. Статус говорит, загружен ли файл:
-- 200 — загружен или уже был;
-- 404 — нет файла;
-- 400 `BAD_NAME` — `objectId` не по правилам;
-- 422 — ошибок в данных больше лимита или дата отчёта позже сегодняшней;
-- по коду ещё 409 — файл загружает другой запуск, и 503 — временный сбой; в прогоне их не было.
-
-Таблица — в [ADR-008, «Статусы ответа»](ADR-008-tracing-and-client.md#статусы-ответа). Push-подписка Pub/Sub по-прежнему ходит на `/pubsub/push` со своими статусами.
+`traceId` в ответе — тот же, что клиент передал в `traceparent`. Статус говорит, загружен ли файл: 200 — загружен или уже был, 404 — нет файла, 400 — `objectId` не по правилам, 422 — ошибок в данных больше лимита или дата отчёта позже сегодняшней; ещё 409 (файл загружает другой запуск) и 503 (временный сбой) в прогоне не встречались. Полная таблица статусов вместе со статусами Pub/Sub — в [ADR-008, «Статусы ответа»](ADR-008-tracing-and-client.md#статусы-ответа). Push-подписка Pub/Sub по-прежнему ходит на `/pubsub/push` со своими статусами.
 
 `objectId` проверяется одинаково для `/imports` и `/pubsub/push`, так же, как в заданиях 4–5. Он не пустой и не длиннее 512 символов. Сегменты состоят из латинских букв, цифр, «.», «_» и «-» и начинаются с буквы или цифры. Реальный путь файла (с раскрытыми символическими ссылками) должен остаться внутри каталога бакета. Так отсекаются `..`, `%2e%2e`, `\` и абсолютный путь.
 
@@ -70,6 +64,7 @@
 | 2 | сервис недоступен |
 | 3 | нет ответа за `TIMEOUT_SECONDS` (300 с). Клиент пишет ERROR «Нет ответа за N с, загрузка могла продолжиться — проверить по trace.id …»: задание идёт в потоке запроса и не прерывается от того, что клиент перестал ждать (сценарий 14) |
 | 4 | нет `curl`, `jq` или `od` |
+| 64 | клиент запущен без `objectId`: подсказка в stderr, вызова нет |
 
 Если сервис ответил с другим trace id, клиент пишет WARN: значит, заголовок потерялся по дороге.
 
@@ -84,22 +79,13 @@
 | `url.path` | путь запроса без строки запроса и без параметров пути после «;»: в них могут быть данные клиента |
 | `http.request.method` | метод запроса |
 
-В прогоне у вызова `wh-01/2026-11-30_1.csv` три спана сервиса:
-- запрос — строки контроллера, `ImportService`, запуск задания, итог;
-- задание — старт и шаги;
-- шаг `applyStep` — применение отчёта.
-
-У шага `loadStep` тоже свой спан. Его видно в строках об отклонённых строках (сценарий 3, [03](screenshots/03-kibana-trace-rejected-lines.png)) и в Jaeger. Все строки — с одним `trace.id`, общим с клиентом. Эти же `span.id` — у спанов в Jaeger (сценарий 1).
+В прогоне у вызова `wh-01/2026-11-30_1.csv` трасса из пяти спанов: спан клиента и четыре спана сервиса — запрос, задание и шаги `loadStep` и `applyStep`. В строках лога этого вызова три разных `span.id` сервиса: запроса, задания и шага `applyStep`. Спан `loadStep` в Jaeger есть всегда, а строк INFO при нём нет: они пишутся только об отклонённых строках (сценарий 3, [03](screenshots/03-kibana-trace-rejected-lines.png)). Все строки — с одним `trace.id`, общим с клиентом; `span.id` запроса и задания из лога совпадают со спанами в Jaeger (сценарий 1, дамп API — [logs/s1-jaeger.txt](batch-processing/logs/s1-jaeger.txt)).
 
 Выборка трасс на id в логе не влияет. При доле 0 `trace.id` и `span.id` в строках есть, это проверяет [UnsampledTraceLogTest](batch-processing/src/test/java/com/example/batchprocessing/UnsampledTraceLogTest.java). Доля решает, записывать ли спан и отправлять ли его в Jaeger. На стенде стоит 100 %.
 
 ### Чем делать трейсинг
 
-Micrometer Tracing и мост OpenTelemetry (решение владельца 07.12.2026). Он родной для Spring Boot 3 и сам читает `traceparent`. Spring Batch 5 даёт спаны задания и шагов. OpenTelemetry — открытый стандарт. Сравнение с Brave, агентом OpenTelemetry, своим `X-Request-Id` и Spring Cloud Sleuth — в [ADR-008](ADR-008-tracing-and-client.md#чем-делать-трейсинг).
-
-Спаны хранит и показывает Jaeger, как в уроке «Трейсинг». Взят Jaeger v2 (`jaegertracing/jaeger:2.23.0`) с хранилищем в памяти. Сервис отправляет спаны по OTLP HTTP: зависимость `io.opentelemetry:opentelemetry-exporter-otlp` и свойство Spring Boot 3.5 `management.otlp.tracing.endpoint=http://jaeger:4318/v1/traces`, в compose — переменная `MANAGEMENT_OTLP_TRACING_ENDPOINT`.
-
-Почему не `all-in-one` v1 и не экспортёр jaeger.thrift из урока, почему логи и Jaeger вместе, а не только логи — в [ADR-008](ADR-008-tracing-and-client.md#только-логи-или-логи-и-jaeger).
+Micrometer Tracing и мост OpenTelemetry (принято 07.12.2026): родной для Spring Boot 3, сам читает `traceparent`, а Spring Batch 5 даёт спаны задания и шагов. Спаны хранит и показывает Jaeger v2 (`jaegertracing/jaeger:2.23.0`) с хранилищем в памяти, как в уроке «Трейсинг»; сервис отправляет их по OTLP HTTP (зависимость `io.opentelemetry:opentelemetry-exporter-otlp` и свойство Spring Boot 3.5 `management.otlp.tracing.endpoint`, в compose — переменная `MANAGEMENT_OTLP_TRACING_ENDPOINT`). Сравнение с Brave, агентом OpenTelemetry, своим `X-Request-Id` и Spring Cloud Sleuth, а также выбор версии Jaeger — в [ADR-008](ADR-008-tracing-and-client.md#чем-делать-трейсинг).
 
 Спаны проверки здоровья (`/ready` каждые 2 с) и сбора метрик (`/actuator/prometheus`) в Jaeger не отправляются, чтобы не заслонять вызовы клиентов. Метрики этих путей и id в логе остаются.
 
@@ -111,13 +97,13 @@ Micrometer Tracing и мост OpenTelemetry (решение владельца 
 
 ### Ошибки `/imports` на дашборде
 
-На дашборде задания 5 в ряду RED новая панель «Errors — ответы POST /imports с ошибкой» ([16](screenshots/16-grafana-imports-errors.png)). Она считает `http_server_requests_seconds_count{uri="/imports"}` двумя рядами:
-- **4xx — отказ по запросу или данным**: 400, 404, 409, 422. Это бизнес-исход, а не ошибка сервиса: сервис отработал верно, исправлять файл или запрос должен отправитель;
-- **5xx — сбой сервиса**: 503 и любые другие 5xx.
-
-Ряды 400, 404, 409, 422 и 503 создаются при старте с нулём, поэтому виден и первый отказ после рестарта. Это проверяют [ImportsHttpMetersTest](batch-processing/src/test/java/com/example/batchprocessing/ImportsHttpMetersTest.java) и сценарий 10. Панель ошибок push-запросов Pub/Sub осталась.
+На дашборде задания 5 в ряду RED новая панель «Errors — ответы POST /imports с ошибкой» ([16](screenshots/16-grafana-imports-errors.png)): ряд 4xx (400, 404, 409, 422) — отказ по запросу или данным, ряд 5xx — сбой сервиса. Ряды создаются при старте с нулём, поэтому виден и первый отказ после рестарта ([ImportsHttpMetersTest](batch-processing/src/test/java/com/example/batchprocessing/ImportsHttpMetersTest.java), сценарий 10). Панель ошибок push-запросов Pub/Sub осталась.
 
 ## Стенд
+
+![C4, контейнеры: загрузка отчёта по HTTP-запросу клиента, трейсинг в Jaeger, логи в ELK, метрики из задания 5](c4-container-to-be.png)
+
+Контейнеры и связи задания 6 — на схеме [c4-container-to-be.png](c4-container-to-be.png) (исходник [c4-container-to-be.puml](c4-container-to-be.puml)): клиент начинает трассу и передаёт её в `traceparent`, сервис продолжает её спанами запроса, задания и шагов, оба отправляют спаны в Jaeger по OTLP, а строки клиента и сервиса через Filebeat и Logstash попадают в Elasticsearch. Метрики, тревоги, Jaeger и стек ELK — одна граница наблюдаемости; всё, кроме Jaeger и панели ответов `/imports`, пришло из задания 5 без изменений. Путь вызова по шагам — в ADR-008, раздел «Решение».
 
 ### Как запустить
 
@@ -144,15 +130,15 @@ docker compose --profile client stop                              # остано
 | Prometheus (основной) и агент | http://localhost:19090, http://localhost:19091 |
 | Alertmanager, Mailpit | http://localhost:19093, http://localhost:18025 |
 
-Приём спанов Jaeger (4318) наружу не открыт: сервис и клиент отправляют их внутри сети compose. Jaeger хранит трассы в памяти, после перезапуска контейнера они пропадают.
+Порты хоста те же, что в задании 5, плюс 16686 у Jaeger: два стенда одновременно не поднять. Приём спанов Jaeger (4318) наружу не открыт: сервис и клиент отправляют их внутри сети compose. Jaeger хранит трассы в памяти, после перезапуска контейнера они пропадают.
 
-Клиент запускается без `--rm`, `run-scenarios.sh` удаляет его контейнеры в конце прогона. С `--rm` строки тоже доходят до Elasticsearch: Filebeat ищет новые файлы раз в секунду и дочитывает удалённые. Это проверено в задании 5.
+Клиент запускается без `--rm`: файл лога живёт до конца прогона, а разовые контейнеры клиента и режима cli удаляет `run-scenarios.sh`. С `--rm` Docker удаляет файл лога сразу после выхода контейнера, и строки дойдут до Elasticsearch, только если Filebeat успел открыть файл: поиск новых файлов раз в секунду и дочитывание удалённого настроены в [filebeat.yml](batch-processing/filebeat/filebeat.yml); на стенде задания 6 этот вариант не проверялся.
 
-Режим cli: `docker compose --profile cli run --rm app --inputFile=file:/data/<склад>/<ГГГГ-ММ-ДД>_<смена>.csv`. Сервис `app` — тот же образ с `SPRING_PROFILES_ACTIVE=cli`, `loader` при этом остаётся в режиме service (сценарий 16).
+Режим cli: `docker compose --profile cli run --rm app --inputFile=file:/data/<склад>/<ГГГГ-ММ-ДД>_<смена>.csv`. Сервис `app` — тот же образ с `SPRING_PROFILES_ACTIVE=cli`, `loader` при этом остаётся в режиме service (сценарий 16). В `run-scenarios.sh` сценарий 16 запускает тот же контейнер именованным, без `--rm`: строки нужны после выхода контейнера; оба варианта рабочие.
 
 ## Сценарии
 
-Прогон 08.12.2026, 10:41–10:47 по Москве (UTC+3), на чистом стенде (`down -v`, `up -d --build`). Вывод — [run-scenarios.log](batch-processing/run-scenarios.log), итог «проверок не прошло — 0». В первой строке лога — время UTC и местное.
+Прогон 08.12.2026, 10:41–10:47 по Москве (UTC+3), на чистом стенде (`down -v`, `up -d --build`). Вывод — [run-scenarios.log](batch-processing/run-scenarios.log), итог «проверок не прошло — 0». В первой строке лога — время UTC и местное. Счётчики строк, span.id и длительности каждого сценария — в логе и в [batch-processing/logs/](batch-processing/logs/).
 
 Для каждого вызова клиента (сценарии 1–7, 13 и 15) скрипт проверяет:
 - код выхода клиента;
@@ -162,42 +148,45 @@ docker compose --profile client stop                              # остано
 
 | № | Что проверяем | Результат |
 |:-:|:-|:-|
-| 1 | Успешная загрузка: клиент создаёт `traceparent`, сервис продолжает трассу | HTTP 200, `COMPLETED`, код клиента 0. 13 строк сервиса с `trace.id` клиента, 3 разных `span.id`, `url.path=/imports`, метод POST. В Elasticsearch 15 строк трассы: 2 клиента и 13 сервиса. В Jaeger трасса из 5 спанов (API `/api/v3/traces/<trace.id>`): корень — спан клиента с его `span.id`, под ним запрос сервиса, задание и шаги `load-step` и `apply-step`. `span.id` запроса и задания — те же, что в логе |
-| 2 | Тот же файл ещё раз | HTTP 200, `ALREADY_LOADED`, код 0, новый `trace.id`. Задание не запускалось: 4 строки сервиса, один спан запроса |
-| 3 | 5 ошибочных строк из 9 при лимите 10 | HTTP 200, `COMPLETED`, код 0. 18 строк сервиса, 4 спана. 5 строк WARN об отклонённых строках — со спаном `loadStep`, все в потоке `batch-errors` |
-| 4 | 12 ошибочных строк | HTTP 422 (Pub/Sub получил бы 200), `DATA_ERROR`, код клиента 1. 23 строки сервиса: 11 WARN, 2 ERROR, 10 INFO. Строка ERROR клиента — в `batch-errors`. В строке итога Logstash проставил `event.outcome=failure`, в ней `import.api_status=422`. Итог и «Загрузка FAILED» пишутся с уровнем INFO, но тоже лежат в `batch-errors`: там все 16 строк трассы уровня WARN, ERROR и неуспешных итогов |
-| 5 | Файла нет | HTTP 404, `FILE_NOT_FOUND`, код 1, 3 строки сервиса |
-| 6 | Дата отчёта 2099-01-01 | HTTP 422, `FUTURE_DATE`, код 1, загрузка не начата, 3 строки сервиса |
-| 7 | `objectId` = `../etc/passwd` | HTTP 400, `BAD_NAME`, код 1, загрузка не начата, 1 строка сервиса с `trace.id` клиента |
-| 8 | curl без `traceparent` и со строкой запроса `?token=secret` | Сервис начал свою трассу и вернул её id в ответе, 13 строк с этим id |
-| 9 | Push-запрос Pub/Sub на `/pubsub/push` | HTTP 200, своя трасса, `url.path=/pubsub/push` в 12 строках |
-| 10 | Метрики задания 5 видят новый эндпоинт | В основном Prometheus `http_server_requests_seconds_count{uri="/imports"}`: 200 — 4, 400 — 1, 404 — 1, 422 — 2, ряды 409 и 503 — с нулём. Таймер `spring_batch_job_seconds_count`: COMPLETED — 4, FAILED — 1. Таймеры шагов: `loadStep` COMPLETED — 4, FAILED — 1, `applyStep` COMPLETED — 4, ряд FAILED есть с нулём |
-| 11 | Сервис остановлен | Клиент пишет ERROR «Сервис загрузки недоступен» со своим `trace.id`, код выхода 2. В Elasticsearch 2 строки этой трассы, обе от клиента. В Jaeger трасса из одного спана клиента со статусом ERROR |
-| 12 | `POST /imports;token=secret` — данные клиента в параметре пути | HTTP 200, `ALREADY_LOADED`. Во всех 4 строках сервиса `url.path=/imports`, в Elasticsearch те же 4 строки |
-| 13 | `objectId` = `%2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv` | Клиент: HTTP 400, `BAD_NAME`, код 1. У сервиса одна строка — отказ, файл не открывался. Push-запрос с тем же `objectId` — HTTP 400 |
-| 14 | Клиент ждёт 3 с, а файл на 400 000 строк грузится дольше | Код выхода 3, ERROR «Нет ответа за 3 с, загрузка могла продолжиться — проверить по trace.id 1dccd8f9…». Сервис догрузил файл: строка итога `COMPLETED` с тем же `trace.id` появилась через 93 с после выхода клиента. Всего 13 строк сервиса, итог есть и в Elasticsearch |
-| 15 | Jaeger недоступен для клиента (`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` на несуществующий адрес) | HTTP 200, `ALREADY_LOADED`, код 0. Третья строка клиента — WARN «Спан клиента не отправлен в Jaeger». В Elasticsearch 7 строк трассы: 3 клиента и 4 сервиса. Спаны сервиса этой трассы в Jaeger есть, спана клиента нет |
-| 16 | Режим cli: `docker compose --profile cli run app --inputFile=file:/data/wh-01/2026-12-02_1.csv` | Профиль cli, веб-сервер не запускался, задание запущено при старте, «Загрузка COMPLETED», код выхода 0. Из 22 строк 7 — с `trace.id` и `span.id`: старт задания, шаги, применение отчёта. Строки старта приложения, итога и «Загрузка COMPLETED» идут без id: в режиме cli нет спана запроса, а спан задания к ним ещё не открыт или уже закрыт. В Elasticsearch те же 7 строк. В Jaeger трасса из 3 спанов: задание — корень, под ним шаги. После этого `loader` ответил на `POST /imports` того же файла HTTP 200 `ALREADY_LOADED`: он остался в режиме service |
+| 1 | Успешная загрузка: клиент создаёт `traceparent`, сервис продолжает трассу | HTTP 200, `COMPLETED`, код 0; 13 строк сервиса с `trace.id` клиента. В Jaeger трасса из 5 спанов: корень — спан клиента, под ним запрос, задание и оба шага ([18](screenshots/18-jaeger-trace-tree.png)) |
+| 2 | Тот же файл ещё раз | HTTP 200, `ALREADY_LOADED`, код 0, новый `trace.id`; задание не запускалось |
+| 3 | 5 ошибочных строк из 9 при лимите 10 | HTTP 200, `COMPLETED`, код 0; строки WARN об отклонённых строках — со спаном `loadStep`, все в `batch-errors` ([03](screenshots/03-kibana-trace-rejected-lines.png)) |
+| 4 | 12 ошибочных строк | HTTP 422 (Pub/Sub получил бы 200), `DATA_ERROR`, код 1; все 16 строк трассы уровня WARN, ERROR и неуспешных итогов — в `batch-errors` ([04](screenshots/04-kibana-trace-data-error.png)) |
+| 5 | Файла нет | HTTP 404, `FILE_NOT_FOUND`, код 1 |
+| 6 | Дата отчёта 2099-01-01 | HTTP 422, `FUTURE_DATE`, код 1, загрузка не начата |
+| 7 | `objectId` = `../etc/passwd` | HTTP 400, `BAD_NAME`, код 1, загрузка не начата |
+| 8 | curl без `traceparent` и со строкой запроса `?token=secret` | Сервис начал свою трассу и вернул её id в ответе; слова `secret` в логе нет |
+| 9 | Push-запрос Pub/Sub на `/pubsub/push` | HTTP 200, своя трасса, `url.path=/pubsub/push` |
+| 10 | Метрики задания 5 видят новый эндпоинт | В основном Prometheus счётчики `/imports` по статусам и таймеры задания и шагов, ряды 409 и 503 — с нулём |
+| 11 | Сервис остановлен | Код выхода 2, ERROR клиента со своим `trace.id`; в Jaeger трасса из одного спана клиента со статусом ERROR ([06](screenshots/06-kibana-client-only-service-down.png)) |
+| 12 | `POST /imports;token=secret` — данные клиента в параметре пути | HTTP 200, `ALREADY_LOADED`; во всех строках сервиса `url.path=/imports` |
+| 13 | `objectId` = `%2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv` | HTTP 400, `BAD_NAME`, код 1; у сервиса одна строка — отказ, файл не открывался; push с тем же `objectId` — тоже 400 |
+| 14 | Клиент ждёт 3 с, а файл на 400 000 строк грузится дольше | Код выхода 3 и ERROR «загрузка могла продолжиться»; сервис догрузил файл и написал итог с тем же `trace.id` через 93 с после выхода клиента |
+| 15 | Jaeger недоступен для клиента (`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` на несуществующий адрес) | HTTP 200, код 0, третья строка клиента — WARN «Спан клиента не отправлен в Jaeger»; спаны сервиса в Jaeger есть, спана клиента нет |
+| 16 | Режим cli: `docker compose --profile cli run app --inputFile=file:/data/wh-01/2026-12-02_1.csv` | Код выхода 0, строки задания с `trace.id` и `span.id`, трасса задания в Jaeger из 3 спанов; после этого `loader` ответил на `POST /imports` того же файла HTTP 200: он остался в режиме service |
 
-В конце прогона проверено:
+В конце прогона проверено (проверки в `run-scenarios.sh`; проверки состояния контейнеров добавлены в скрипт после прогона 08.12.2026, поэтому в приложенном [run-scenarios.log](batch-processing/run-scenarios.log) их строк ещё нет):
 - `logstash --config.test_and_exit` для конвейера стенда — Configuration OK;
 - строк о `spring.batch.job.active` в логе сервиса — 0;
 - слова `secret` нет ни в выводе сервиса, ни в Elasticsearch, в том числе по запросу `url.path:*secret*` (сценарии 8 и 12);
 - в `batch-app` нет строк WARN, ERROR и неуспешных итогов;
-- сервисы в Jaeger — `batch-processing`, `import-client` и `jaeger`. Последний — собственные трассы Jaeger во встроенной конфигурации;
-- спаны `batch-processing` в Jaeger — `http post /imports`, `http post /pubsub/push`, `import-product-job`, `load-step`, `apply-step`. Спанов `/ready` и `/actuator` нет, хотя проверка здоровья ходит на `/ready` каждые 2 с;
-- все контейнеры healthy, в том числе Filebeat с проверкой по HTTP и Jaeger; ни один не упал от нехватки памяти и не перезапускался;
-- память по `docker stats` после сценариев: Grafana 346 из 448 МиБ (77 %), Elasticsearch 1,23 из 1,5 ГиБ (82 %), Logstash 622 из 768 МиБ (81 %), PostgreSQL 185 из 256 МиБ (72 %), Jaeger 18 из 256 МиБ (7 %). После скриншотов Grafana — 391 МиБ (87 %);
+- в Jaeger есть сервисы `batch-processing` и `import-client` и нет спанов `/ready` и `/actuator`, хотя проверка здоровья ходит на `/ready` каждые 2 с;
+- все долгоживущие контейнеры работают и healthy (у Filebeat проверка по HTTP, у Jaeger — по `/status`), разовые `es-setup` и `kibana-setup` завершились с кодом 0;
+- ни один контейнер не перезапускался и не был убит нехваткой памяти: `RestartCount`, код выхода, `OOMKilled` и время запуска сверяются со снимком до сценариев (`logs/state-before.txt`); исключён `loader` — его останавливает и поднимает сценарий 11.
+
+Наблюдения в конце прогона (печать, не проверка):
+- память по `docker stats`: Grafana 346 из 448 МиБ (77 %), Elasticsearch 1,23 из 1,5 ГиБ (82 %), Logstash 622 из 768 МиБ (81 %), PostgreSQL 185 из 256 МиБ (72 %), Jaeger 18 из 256 МиБ (7 %) — строки `docker stats` в [run-scenarios.log](batch-processing/run-scenarios.log);
+- сервисы в Jaeger — `batch-processing`, `import-client` и `jaeger` (собственные трассы Jaeger во встроенной конфигурации); спаны `batch-processing` — `http post /imports`, `http post /pubsub/push`, `import-product-job`, `load-step`, `apply-step`;
 - строк в Elasticsearch за прогон: сервис — 177 (146 в `batch-app`, 31 в `batch-errors`), клиент — 23 (15 и 8).
 
 Ещё проверено:
 - Тесты Gradle: 79 из 79 ([build.log](batch-processing/logs/build.log)). Образ сервиса собирается `./gradlew build` внутри Docker, тесты идут и там.
-- `promtool check rules` и `promtool test rules`, `amtool check-config` — SUCCESS ([promtool-amtool.log](batch-processing/logs/promtool-amtool.log)). Правила и 13 тестов тревог — из задания 5.
+- `promtool check rules` и `promtool test rules`, `amtool check-config` — SUCCESS ([promtool-amtool.log](batch-processing/logs/promtool-amtool.log)). Правила тревог и их тесты перенесены из задания 5; в задании 6 кейсов 13, имена — в [batch-processing-test.yml](batch-processing/prometheus/tests/batch-processing-test.yml).
 - Если Jaeger недоступен и сервису, загрузка идёт как обычно. Отправка спанов асинхронная, в логе сервиса появляется строка ERROR `HttpExporter` «Failed to export spans … timeout» — по одной на пачку спанов. Это проверено отдельным запуском `loader` без Jaeger, не в `run-scenarios.sh`.
 
 ## Скриншоты
 
-Скриншоты стенда сняты в прогоне 08.12.2026, 10:41–10:50 по Москве. 13 собран из [build.log](batch-processing/logs/build.log) и [promtool-amtool.log](batch-processing/logs/promtool-amtool.log).
+Скриншоты стенда сняты в прогоне 08.12.2026: сценарии и проверки — 10:41–10:47 (лог кончается в 10:47:29), кадры Kibana, Grafana и Jaeger досняты сразу после прогона, до 10:50. 13 собран из [build.log](batch-processing/logs/build.log) и [promtool-amtool.log](batch-processing/logs/promtool-amtool.log).
 
 | № | Что видно |
 |:-:|:-|
@@ -218,7 +207,7 @@ docker compose --profile client stop                              # остано
 | [15](screenshots/15-terminal-service-down-and-es.png) | Сценарий 11 и итог прогона: Logstash, `spring.batch.job.active`, `secret`, память контейнеров, строки в Elasticsearch, сервисы и спаны в Jaeger |
 | [16](screenshots/16-grafana-imports-errors.png) | Новая панель «Errors — ответы POST /imports с ошибкой»: столбики 4xx — сценарии 4–7 и 13, ряд 5xx — с нулём. Красная область — та же тревога `ImportJobFailed` после сценария 4 |
 | [17](screenshots/17-jaeger-search-import-client.png) | Jaeger, поиск по сервису `import-client`: 10 трасс вызовов клиента, в каждой спаны двух сервисов, колонки с числом спанов, ошибками и длительностью. Трасса сценария 11 — только спан клиента, сценария 14 — 1,6 мин: клиент ушёл через 3 с, а сервис догружал файл |
-| [18](screenshots/18-jaeger-trace-tree.png) | Jaeger, трасса сценария 1 по полному `trace.id` (`3378bd7f9b243f8a5053f83ea6aa9a25`, как в Kibana на 01). Дерево с длительностями: `import-client` 755 мс → `http post /imports` 678 мс → `import-product-job` 457 мс → `load-step` 220 мс и `apply-step` 46 мс |
+| [18](screenshots/18-jaeger-trace-tree.png) | Jaeger, трасса сценария 1 по полному `trace.id` (`3378bd7f9b243f8a5053f83ea6aa9a25`, как в Kibana на 01). Дерево с длительностями: `import-client` 755 мс → `http post /imports` 678 мс → `import-product-job` 457 мс → `load-step` 220 мс и `apply-step` 46 мс. Это округление интерфейса Jaeger: дамп API `/api/v3/traces` даёт 677 и 456 мс, таблица в ADR-008 — из дампа |
 | [19](screenshots/19-jaeger-client-span-attributes.png) | Тот же спан клиента раскрыт: атрибуты `http.request.method`, `http.response.status_code`, `url.full`, `import.object_id`, `import.outcome`, ресурс `service.name=import-client`, его `span.id` |
 | [20](screenshots/20-terminal-jaeger-down-and-cli.png) | Сценарии 15 (Jaeger недоступен клиенту) и 16 (режим cli) в терминале |
 
@@ -229,21 +218,22 @@ docker compose --profile client stop                              # остано
 | `build.gradle` | `micrometer-tracing-bridge-otel` и `opentelemetry-exporter-otlp` |
 | `application.properties`, `application-cli.properties` | Режим по умолчанию — `service`, веб-приложение. Режим `cli` — только профилем `cli`. Переименование `traceId`/`spanId` в `trace.id`/`span.id`, выборка трасс 100 % |
 | `ImportJobRunner` | включается только при `product-import.mode=cli`, без `matchIfMissing` |
-| `BatchConfiguration` | как в задании 5 после ревью: своего бина `BatchObservabilityBeanPostProcessor` нет, его регистрирует автонастройка actuator; фильтр метров убирает дубль `spring.batch.job.active` |
+| `BatchConfiguration` | как в задании 5: своего бина `BatchObservabilityBeanPostProcessor` нет, его регистрирует автонастройка actuator; фильтр метров убирает дубль `spring.batch.job.active` |
 | `ImportOutcome` | второй статус ответа `apiStatus` — для `/imports` |
 | `ImportService` | строка итога пишет оба статуса и поле `import.api_status` |
-| `ObjectIds` | как в заданиях 4–5 после ревью, теперь и для `/imports` |
+| `ObjectIds` | как в заданиях 4–5, теперь и для `/imports` |
 | `ImportsController`, `RequestLogContextFilter` | новые; путь в `url.path` — без строки запроса и без параметров после «;». Контроллер при старте создаёт с нулём ряды ответов с ошибкой (`ImportMetrics.importsHttpTimer`) |
 | `TracingConfiguration` | новый: спаны `/ready` и `/actuator` в Jaeger не отправляются |
-| `docker-compose.yml` | проект `msa5-task6`, Jaeger v2, адрес приёма спанов у сервиса и клиента, клиент с меткой для Filebeat и ротацией логов, `SPRING_PROFILES_ACTIVE=cli` только у `app`, лимит Grafana 448 МиБ (решение владельца 08.12.2026, в задании 5 тоже) |
+| `docker-compose.yml` | проект `msa5-task6`, Jaeger v2, адрес приёма спанов у сервиса и клиента, клиент с меткой для Filebeat и ротацией логов, `SPRING_PROFILES_ACTIVE=cli` только у `app`, лимит Grafana 448 МиБ (принято 08.12.2026, в задании 5 то же значение) |
 | `grafana/dashboards/batch-processing.json` | панель «Errors — ответы POST /imports с ошибкой» (4xx и 5xx) в ряду RED |
 | `filebeat/filebeat.yml` | как в задании 5: HTTP для проверки здоровья, поиск файлов раз в секунду, дочитывание удалённых файлов |
 | `elk-setup/` | в маппинге `import.api_status` и `url.full`, сохранённый поиск «Трасса вызова» |
 | `data/wh-03/2026-12-05_1.csv` | отчёт с 12 ошибочными строками для сценария 4 |
-| `run-scenarios.sh` | 16 сценариев задания 6 на полном стенде вместо сценариев задания 5, проверки трасс в Jaeger |
+| `run-scenarios.sh` | 16 сценариев задания 6 на полном стенде вместо сценариев задания 5, проверки трасс в Jaeger и состояния контейнеров в конце прогона |
 
 ## Ограничения
 
 - Jaeger хранит трассы в памяти: после перезапуска контейнера они пропадают. Для облака — Cloud Trace по тому же OTLP или Jaeger с постоянным хранилищем (ADR-008, «Следующие шаги»).
 - У push-запроса Pub/Sub своя трасса: контекст от отправителя файла не передаётся. Как его передать — ADR-008, «Следующие шаги».
-- Grafana после скриншотов занимает 87 % лимита 448 МиБ.
+- Память Grafana в конце прогона — 346 МиБ из 448 (77 %, `docker stats` в [run-scenarios.log](batch-processing/run-scenarios.log)): длинные окна и новые панели могут поднять её выше, запас небольшой.
+- Стенд задания 6 — отдельный проект compose, но порты хоста те же, что в задании 5: два стенда одновременно не поднять.

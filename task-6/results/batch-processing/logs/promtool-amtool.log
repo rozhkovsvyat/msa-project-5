@@ -23,3 +23,7 @@ Found:
 
 
 (код выхода 0)
+
+ИТОГО: правил тревог 3 — SUCCESS; тестовых кейсов promtool test rules 13 — SUCCESS (кейсы перечислены по именам
+в prometheus/tests/batch-processing-test.yml, сам promtool число не печатает); конфигураций Alertmanager 1 —
+SUCCESS (2 получателя, 1 правило подавления). Код выхода всех трёх проверок — 0, прогон 08.12.2026.

@@ -1,11 +1,12 @@
 {
   "uid": "batch-processing",
   "title": "Загрузка отчётов об остатках — Spring Batch",
-  "description": "Задание 5: метрики сервиса загрузки по USE, RED и бизнес-метрикам. Обоснование — METRICS.md.",
+  "description": "Задания 5–6: метрики сервиса загрузки по USE, RED и бизнес-метрикам; в ряду RED — панель ответов POST /imports с ошибкой. Обоснование метрик — METRICS.md задания 5, трейсинга и панели /imports — ADR-008 задания 6.",
   "tags": [
     "batch-processing",
     "spring-batch",
-    "task-5"
+    "task-5",
+    "task-6"
   ],
   "timezone": "browser",
   "editable": false,

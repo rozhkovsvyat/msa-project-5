@@ -8,7 +8,8 @@
 #
 # Запуск: docker compose --profile client run client <склад>/<ГГГГ-ММ-ДД>_<смена>.csv
 # Код выхода: 0 — файл загружен или уже был загружен, 1 — сервис ответил ошибкой, 2 — сервис недоступен,
-# 3 — нет ответа за TIMEOUT_SECONDS (загрузка могла продолжиться: проверить по trace.id), 4 — нет curl или jq.
+# 3 — нет ответа за TIMEOUT_SECONDS (загрузка могла продолжиться: проверить по trace.id), 4 — нет curl, jq или od,
+# 64 — клиент запущен без objectId.
 set -euo pipefail
 
 for tool in curl jq od; do
@@ -23,7 +24,12 @@ LOADER_URL="${LOADER_URL:-http://loader:8080}"
 OTLP_TRACES_ENDPOINT="${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT-http://jaeger:4318/v1/traces}"
 # Синхронная загрузка 2 000 строк идёт ~2 с (задание 4, сценарий 12). Запас — на очередь в Tomcat и повторы чанков.
 TIMEOUT_SECONDS="${TIMEOUT_SECONDS:-300}"
-OBJECT_ID="${1:?укажите objectId — путь файла в бакете: <склад>/<ГГГГ-ММ-ДД>_<смена>.csv}"
+# Без objectId аварийно завершился бы сам bash (${1:?…}) с кодом, которого нет в таблице кодов выхода.
+if [[ $# -lt 1 || -z "${1:-}" ]]; then
+	echo "import-client: укажите objectId — путь файла в бакете: <склад>/<ГГГГ-ММ-ДД>_<смена>.csv" >&2
+	exit 64
+fi
+OBJECT_ID="$1"
 
 # Случайные байты в hex: 16 байт — trace id (32 символа), 8 байт — span id (16 символов).
 hex() { od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; }
