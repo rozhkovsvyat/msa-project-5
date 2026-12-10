@@ -1,5 +1,5 @@
 -- Источник маркетингового отчёта: клиенты, заказы и платежи (PostgreSQL),
--- staging для статусов доставок из CSV и итоговые витрины.
+-- промежуточная таблица для статусов доставок из CSV и итоговые витрины.
 
 CREATE TABLE customers (
     customer_id bigint PRIMARY KEY,
@@ -23,7 +23,8 @@ CREATE TABLE payments (
     paid_at    timestamptz   NOT NULL
 );
 
--- Статусы доставок из файла за день; перезаливаются целиком за дату (повторный запуск идемпотентен).
+-- Промежуточная таблица статусов доставок из файла за день; перезаливается целиком
+-- за дату (повторный запуск идемпотентен).
 CREATE TABLE stg_delivery_status (
     report_date date        NOT NULL,
     order_id    bigint      NOT NULL,

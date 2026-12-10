@@ -1,7 +1,9 @@
 # POC задания 1: Apache Airflow 3.4 (LocalExecutor) + PostgreSQL-источник + почтовый ящик Mailpit.
 # Основа — официальный docker-compose Airflow 3.4.0
-# (https://airflow.apache.org/docs/apache-airflow/3.4.0/docker-compose.yaml), Celery и Redis убраны:
-# для POC хватает LocalExecutor (задачи — процессы планировщика). Только для локального запуска.
+# (https://airflow.apache.org/docs/apache-airflow/3.4.0/docker-compose.yaml).
+# Celery, Redis и triggerer убраны: отложенных задач и наблюдателей в POC нет,
+# хватает LocalExecutor (задачи — процессы планировщика). Только для локального запуска.
+# На Linux задать AIRFLOW_UID=$(id -u), иначе каталоги ./logs и ./data останутся недоступны на запись.
 name: msa5-task1
 
 x-airflow-common: &airflow-common
@@ -19,14 +21,14 @@ x-airflow-common: &airflow-common
     AIRFLOW__API_AUTH__JWT_SECRET: msa5-task1-local-jwt-secret
     AIRFLOW__API_AUTH__JWT_ISSUER: airflow
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
-    # Подключения задаются переменными окружения (в облаке — секрет-хранилище).
+    # Подключения задаются переменными окружения (в облаке — хранилище секретов).
     AIRFLOW_CONN_MARKETING_DB: 'postgresql://marketing:local-only-pass@marketing-db:5432/marketing?connect_timeout=5'
     AIRFLOW_CONN_SMTP_DEFAULT: '{"conn_type": "smtp", "host": "mailpit", "port": 1025, "extra": {"disable_ssl": true, "disable_tls": true, "from_email": "airflow@marketing.local"}}'
   volumes:
     - ./dags:/opt/airflow/dags
     - ./logs:/opt/airflow/logs
     - ./data:/opt/airflow/data
-  user: "50000:0"
+  user: "${AIRFLOW_UID:-50000}:0"
   depends_on: &airflow-common-depends-on
     airflow-db:
       condition: service_healthy
@@ -65,13 +67,23 @@ services:
       start_period: 120s
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.34.1
     ports:
       - "8025:8025"
 
   airflow-init:
     <<: *airflow-common
-    command: version
+    # Один раз под root: создать общие каталоги и отдать их пользователю Airflow,
+    # иначе контейнер под uid 50000 не сможет писать логи и отчёты (шаг официального compose).
+    user: "0:0"
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        mkdir -p /opt/airflow/logs /opt/airflow/dags \
+                 /opt/airflow/data/incoming /opt/airflow/data/outbox /opt/airflow/data/reports
+        chown -R "${AIRFLOW_UID:-50000}:0" /opt/airflow/logs /opt/airflow/dags /opt/airflow/data
+        exec /entrypoint airflow version
     environment:
       <<: *airflow-common-env
       _AIRFLOW_DB_MIGRATE: 'true'
@@ -126,7 +138,7 @@ services:
     image: apache/airflow:3.4.0
     profiles: ["tools"]
     entrypoint: ["python", "/opt/scripts/generate_deliveries.py", "/opt/airflow/data/outbox"]
-    user: "50000:0"
+    user: "${AIRFLOW_UID:-50000}:0"
     volumes:
       - ./scripts:/opt/scripts:ro
       - ./data:/opt/airflow/data

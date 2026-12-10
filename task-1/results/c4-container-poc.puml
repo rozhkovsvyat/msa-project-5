@@ -1,0 +1,45 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+skinparam nodesep 50
+skinparam ranksep 55
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+!$LEGEND_TITLE_TEXT = "Легенда"
+UpdateElementStyle("person", $legendText="человек")
+UpdateElementStyle("external_system", $legendText="внешняя система")
+UpdateElementStyle("container", $legendText="контейнер, приложение или сервис")
+UpdateElementStyle("container_db", $legendText="хранилище данных")
+UpdateSystemBoundaryStyle($type="система", $legendText="граница системы")
+
+title Отчётность маркетинга — C2 POC: отчёт по клиентам за день на Apache Airflow 3.4
+
+System_Ext(delivery, "Служба доставки", "Раз в сутки выкладывает CSV\nстатусов доставок за день.\nВ POC её заменяют\ngenerate_deliveries.py и run-scenarios.sh")
+ContainerDb(files, "Файловое хранилище", "каталог ./data стенда", "data/incoming — deliveries_<дата>.csv:\n1 млн строк, ~44 МБ;\ndata/reports — customer_report_<дата>.csv:\n99 992 строки, 3,2 МБ")
+
+System_Boundary(batch, "Пакетная обработка отчётности маркетинга — Apache Airflow 3.4, LocalExecutor") {
+  Container(scheduler, "Планировщик", "airflow-scheduler", "Запускает DAG по событию Asset.\nШаги — его локальные процессы:\n3 повтора с растущей паузой,\nAirflowFailException на ошибках данных,\nписьмо колбэком DAG")
+  Container(apiserver, "API-сервер", "airflow-apiserver", "UI и REST /api/v2 на :8080:\nпринимает событие Asset,\nпоказывает граф, сетку запусков\nи лог каждой попытки")
+  Container(dagproc, "Обработчик DAG", "airflow-dag-processor", "Парсит dags/*.py и кладёт\nсериализованные DAG в метабазу")
+  ContainerDb(meta, "Метабаза", "airflow-db, PostgreSQL 16", "Запуски, шаги, повторы,\nXCom (только пути и метрики),\nвход в UI")
+}
+
+ContainerDb(marketing, "База-источник и витрины", "marketing-db, PostgreSQL 16", "customers (100 000), orders (1 000 000),\npayments — источник;\nstg_delivery_status — промежуточная таблица файла;\ncustomer_delivery_report,\ndelivery_incidents — итоги за дату")
+Container(mailpit, "Почтовый ящик", "Mailpit v1.34.1, :8025", "SMTP-ловушка: письма об успехе\nи о сбое видны в веб-интерфейсе,\nнаружу ничего не уходит")
+Person(marketer, "Маркетолог", "Читает письмо с итогом дня\nи путём CSV-выгрузки,\nразбирает инциденты доставок")
+
+Rel_R(delivery, files, "Пишет deliveries_<дата>.csv\nв data/incoming", "файл, ~44 МБ")
+Rel_D(delivery, apiserver, "Событие Asset delivery_statuses\nс датой отчёта в extra", "HTTPS, POST /api/v2/assets/events,\nJWT-токен")
+Rel_U(scheduler, files, "Читает CSV статусов потоком\n(COPY кусками по 1 МБ),\nпишет CSV-выгрузку отчёта", "файловая система,\n/opt/airflow/data")
+Rel_D(scheduler, marketing, "Статусы в промежуточную таблицу\nодной транзакцией, SQL витрины\nи инцидентов, выгрузка из витрины", "PostgreSQL,\nподключение marketing_db")
+Rel_D(scheduler, mailpit, "Письмо об успехе или о сбое\nпосле завершения запуска", "SMTP :1025")
+Rel_D(scheduler, meta, "Читает задачи и расписание,\nпишет состояние, попытки и XCom", "PostgreSQL")
+Rel_D(apiserver, meta, "Событие, запуск DAG,\nсостояние шагов", "PostgreSQL")
+Rel_D(dagproc, meta, "Сериализованные DAG", "PostgreSQL")
+Rel_U(marketer, mailpit, "Читает письмо с итогом\nи путём выгрузки", "HTTP :8025")
+Rel_U(marketer, apiserver, "Смотрит граф, сетку запусков,\nлоги попыток", "HTTPS :8080")
+
+SHOW_LEGEND()
+@enduml

@@ -27,6 +27,7 @@ latest_run() {
 # Служба доставки выложила файл за день и сообщила об этом событием.
 upload_and_notify() {
   local day=$1
+  mkdir -p data/incoming
   cp "data/outbox/deliveries_$day.csv" "data/incoming/deliveries_$day.csv"
   local asset_id
   asset_id=$(api "$API/api/v2/assets?name_pattern=delivery_statuses" | jq -r '.assets[0].id')
@@ -123,7 +124,7 @@ scenario_2() {
 }
 
 scenario_3() {
-  echo "3. База-источник недоступна во время загрузки — повторы с растущей паузой, затем успех"
+  echo "3. База-источник остановлена до шага загрузки — повторы с растущей паузой, затем успех"
   local before mails_before run
   before=$(latest_run); mails_before=$(mail_count)
   docker compose stop marketing-db >/dev/null 2>&1
