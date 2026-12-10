@@ -17,7 +17,9 @@
 перевыпуск — EXPORT_DAYS_BACK (сколько окон назад) или EXPORT_WINDOW_END (конец окна, ISO 8601).
 
 Коды выхода: 0 — успех; 1 — ошибка выполнения (Job повторит запуск); 2 — ошибка настроек
-(повтор бессмыслен, Job завершается сразу — podFailurePolicy в манифесте).
+(повтор бессмыслен, Job завершается сразу — podFailurePolicy в манифесте). К ошибке настроек
+относятся не только неразбираемые значения: неверные EXPORT_TABLE и EXPORT_TS_COLUMN и недоступный
+на запись EXPORT_DIR проверяются до выгрузки и тоже дают код 2.
 """
 import hashlib
 import json
@@ -72,6 +74,9 @@ def load_config() -> dict:
             end = window_end(datetime.now(tz), cutoff, tz) - timedelta(days=days_back)
         if overlap < timedelta(0) or days_back < 0:
             raise ValueError("EXPORT_OVERLAP_MINUTES и EXPORT_DAYS_BACK не могут быть отрицательными")
+        connect_timeout = int(os.environ.get("EXPORT_CONNECT_TIMEOUT", "10"))
+        if connect_timeout <= 0:
+            raise ValueError("EXPORT_CONNECT_TIMEOUT должен быть положительным числом секунд")
         return {
             "table": os.environ.get("EXPORT_TABLE", "shipments"),
             "column": os.environ.get("EXPORT_TS_COLUMN", "updated_at"),
@@ -79,10 +84,40 @@ def load_config() -> dict:
             "start": end - timedelta(days=1) - overlap,
             "end": end,
             "export_dir": Path(os.environ.get("EXPORT_DIR", "/exports")),
-            "connect_timeout": int(os.environ.get("EXPORT_CONNECT_TIMEOUT", "10")),
+            "connect_timeout": connect_timeout,
         }
     except Exception as exc:
         raise ConfigError(f"{type(exc).__name__}: {exc}") from exc
+
+
+def validate(cfg: dict) -> None:
+    """Проверка настроек до выгрузки: неверную таблицу, колонку или каталог повтор не исправит.
+
+    Поэтому такие ошибки заканчиваются ConfigError и кодом выхода 2, а не попытками по backoffLimit.
+    Недоступность БД сюда не относится: это ошибка выполнения, её ловит вызывающий код как код 1.
+    """
+    target_dir = cfg["export_dir"] / cfg["table"] / f"dt={cfg['end'].date().isoformat()}"
+    try:
+        target_dir.mkdir(parents=True, exist_ok=True)
+        probe_fd, probe_name = tempfile.mkstemp(dir=target_dir, prefix=".write-probe.")
+        os.close(probe_fd)
+        os.unlink(probe_name)
+    except OSError as exc:
+        raise ConfigError(f"EXPORT_DIR недоступен для записи: {type(exc).__name__}: {exc}") from exc
+    try:
+        with psycopg.connect(connect_timeout=cfg["connect_timeout"],
+                             application_name="shipments-export") as conn:
+            conn.read_only = True
+            found = conn.execute(
+                "select count(*) from information_schema.columns "
+                "where table_schema = current_schema() and table_name = %s and column_name = %s",
+                (cfg["table"], cfg["column"])).fetchone()[0]
+    except (psycopg.errors.UndefinedTable, psycopg.errors.UndefinedColumn,
+            psycopg.errors.InsufficientPrivilege, psycopg.errors.SyntaxError) as exc:
+        raise ConfigError(f"{type(exc).__name__}: {exc}") from exc
+    if found == 0:
+        raise ConfigError(f"в текущей схеме нет таблицы {cfg['table']} с колонкой {cfg['column']} "
+                          f"(проверьте EXPORT_TABLE и EXPORT_TS_COLUMN)")
 
 
 def export(cfg: dict) -> dict:
@@ -120,9 +155,9 @@ def export(cfg: dict) -> dict:
                 rows = cur.rowcount
                 out.flush()
                 os.fsync(out.fileno())
-        # Отметку снимаем только когда новый файл уже записан целиком: упавший повтор
-        # не лишает отметки готовую выгрузку прошлого запуска.
-        marker.unlink(missing_ok=True)
+        # Файл публикуется атомарно (os.replace), и только затем отметка перезаписывается новым
+        # манифестом. Читатель не видит недописанный файл и не остаётся без отметки: до os.replace
+        # лежат прошлый файл и его отметка, после — новый файл и на коротком окне прежняя отметка.
         os.replace(tmp, target)
     finally:
         tmp.unlink(missing_ok=True)
@@ -133,9 +168,13 @@ def export(cfg: dict) -> dict:
         "rows": rows, "bytes": size, "sha256": digest.hexdigest(),
         "exported_at": datetime.now(tz).isoformat(timespec="seconds"),
     }
-    marker_tmp = target_dir / "._SUCCESS.tmp"
-    marker_tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(marker_tmp, marker)
+    # Своё имя временного файла отметки у каждого запуска: два запуска одного окна
+    # (плановый и ручной) не пишут в один и тот же временный файл.
+    marker_fd, marker_tmp_name = tempfile.mkstemp(dir=target_dir, prefix="._SUCCESS.")
+    os.fchmod(marker_fd, 0o644)  # mkstemp создаёт файл 0600 — загрузчик под другим пользователем его бы не прочитал
+    with os.fdopen(marker_fd, "w", encoding="utf-8") as marker_tmp:
+        marker_tmp.write(json.dumps(manifest, ensure_ascii=False, indent=2))
+    os.replace(marker_tmp_name, marker)
     return {**manifest, "duration_s": round(time.monotonic() - started, 2)}
 
 
@@ -145,6 +184,14 @@ def main() -> int:
     except ConfigError as exc:
         log("export_failed", error="ConfigError", message=str(exc), retryable=False)
         return 2
+    try:
+        validate(cfg)
+    except ConfigError as exc:
+        log("export_failed", table=cfg["table"], error="ConfigError", message=str(exc), retryable=False)
+        return 2
+    except Exception as exc:
+        log("export_failed", table=cfg["table"], error=type(exc).__name__, message=str(exc).strip(), retryable=True)
+        return 1
     try:
         result = export(cfg)
     except Exception as exc:

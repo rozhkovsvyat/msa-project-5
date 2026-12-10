@@ -17,11 +17,18 @@ groups:
           summary: "Выгрузка перевозок {{ $labels.job_name }} упала после всех попыток"
 
       - alert: ShipmentsExportLate
-        # Плановый запуск был, а успешного завершения после него нет уже 45 минут.
+        # Плановый запуск был, а успешного завершения после него нет. 45 минут считаем от времени
+        # по расписанию (last_schedule_time), а не через for: опоздавший запуск не сдвигает тревогу.
         expr: |
-          kube_cronjob_status_last_schedule_time{namespace="logistics", cronjob="shipments-export"}
-          > kube_cronjob_status_last_successful_time{namespace="logistics", cronjob="shipments-export"}
-        for: 45m
+          (
+            kube_cronjob_status_last_schedule_time{namespace="logistics", cronjob="shipments-export"}
+            > kube_cronjob_status_last_successful_time{namespace="logistics", cronjob="shipments-export"}
+          )
+          and
+          (
+            time() - kube_cronjob_status_last_schedule_time{namespace="logistics", cronjob="shipments-export"}
+            > 45 * 60
+          )
         labels:
           severity: page
         annotations:

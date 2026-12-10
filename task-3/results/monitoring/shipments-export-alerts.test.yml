@@ -67,6 +67,29 @@ tests:
         alertname: ShipmentsExportMissing
         exp_alerts: []
 
+  - name: контроллер создал запуск с опозданием в 20:20, запуск завис — тревога всё равно в 20:45
+    interval: 1m
+    input_series:
+      # до 20:20 контроллер лежал: метрика последнего планового запуска появилась только в 20:20,
+      # но значение у неё — плановое время 20:00, поэтому тревога не сдвигается на время опоздания
+      - series: 'kube_cronjob_status_last_schedule_time{namespace="logistics", cronjob="shipments-export"}'
+        values: '-14400+0x1219 72000+0x100'
+      - series: 'kube_cronjob_status_last_successful_time{namespace="logistics", cronjob="shipments-export"}'
+        values: '-14390+0x1300'
+    alert_rule_test:
+      - eval_time: 20h44m
+        alertname: ShipmentsExportLate
+        exp_alerts: []
+      - eval_time: 20h46m
+        alertname: ShipmentsExportLate
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              namespace: logistics
+              cronjob: shipments-export
+            exp_annotations:
+              summary: "Выгрузка перевозок не завершилась за 45 минут после запуска по расписанию"
+
   - name: расписание не сработало вовсе — тревога через 26 часов после прошлого успеха
     interval: 1m
     input_series:

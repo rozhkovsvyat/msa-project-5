@@ -51,6 +51,6 @@ Processing test file: alerts.test.yml
 
 
 === 3. Манифест CronJob из PLAN.md: kubectl apply --dry-run=server ===
-контекст: msa5
+контекст: test-cluster
 Server Version: v1.37.0
 cronjob.batch/price-list-export created (server dry run)

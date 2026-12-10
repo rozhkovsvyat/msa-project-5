@@ -1,4 +1,6 @@
 # kubectl apply -k task-3/results/k8s
+# k8s/demo/ в resources не входит: под для просмотра хранилища ставится сценариями
+# по необходимости и в состав стенда не входит (см. README, таблица «Что / Где»).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
@@ -14,4 +16,6 @@ configMapGenerator:
       - analytics-db-init/02-seed.sql
       - analytics-db-init/03-export-user.sh
 generatorOptions:
+  # Без суффикса в имени ConfigMap правка init-скриптов не перекатывает StatefulSet.
+  # Для стенда это приемлемо; в проде суффикс нужен.
   disableNameSuffixHash: true

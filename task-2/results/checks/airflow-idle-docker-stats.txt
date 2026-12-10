@@ -1,11 +1,11 @@
 # Память стенда Airflow из задания 1 в простое: docker stats --no-stream, 2026-12-03T08:28Z
 # Только платформа Airflow: API-сервер, планировщик, обработчик DAG-ов, БД метаданных. Без БД маркетинга и почтового стенда.
 # образы:
-#   /msa5-task1-airflow-apiserver-1 apache/airflow:3.4.0
-#   /msa5-task1-airflow-db-1 postgres:16-alpine
+#   apache/airflow:3.4.0 — apiserver, scheduler, обработчик DAG-ов
+#   postgres:16-alpine — БД метаданных Airflow
 контейнер	память	CPU
-msa5-task1-airflow-apiserver-1	311.2MiB / 31.3GiB	0.10%
-msa5-task1-airflow-scheduler-1	478.4MiB / 31.3GiB	1.86%
-msa5-task1-airflow-dag-processor-1	261MiB / 31.3GiB	0.76%
-msa5-task1-airflow-db-1	62.29MiB / 31.3GiB	2.53%
+task1-airflow-apiserver-1	311.2MiB / 31.3GiB	0.10%
+task1-airflow-scheduler-1	478.4MiB / 31.3GiB	1.86%
+task1-airflow-dag-processor-1	261MiB / 31.3GiB	0.76%
+task1-airflow-db-1	62.29MiB / 31.3GiB	2.53%
 итого	1113 MiB

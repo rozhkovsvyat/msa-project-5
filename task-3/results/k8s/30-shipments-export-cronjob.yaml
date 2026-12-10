@@ -19,9 +19,9 @@ spec:
     spec:
       backoffLimit: 3               # до 3 повторов при ошибке выполнения, паузы 10 с, 20 с, 40 с
       activeDeadlineSeconds: 1800   # зависшая выгрузка снимается через 30 мин и не блокирует следующий день
-      podFailurePolicy:             # ошибка настроек (код 2) не лечится повтором — Job завершается сразу
-        rules:
-          - action: FailJob
+      podFailurePolicy:             # ошибка настроек (код 2) не лечится повтором — Job завершается сразу;
+        rules:                      # код 2 дают неразбираемые настройки, неверные EXPORT_TABLE/EXPORT_TS_COLUMN
+          - action: FailJob         # и недоступный на запись EXPORT_DIR: код проверяется до выгрузки
             onExitCodes:
               containerName: export
               operator: In
@@ -32,7 +32,7 @@ spec:
             app.kubernetes.io/name: shipments-export
         spec:
           # Never: каждый повтор — новый под, лог упавшей попытки остаётся для разбора.
-          # podFailurePolicy работает только с Never.
+          # Правило OnExitCodes в podFailurePolicy требует restartPolicy: Never.
           restartPolicy: Never
           securityContext:
             runAsNonRoot: true
