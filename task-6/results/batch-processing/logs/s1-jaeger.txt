@@ -1,5 +1,5 @@
-import-client | POST /imports | 8f392c563d9aa54c | - | 755 мс | -
-batch-processing | apply-step | 161b9526811ffb8c | 2e7dd1047a9ed047 | 46 мс | -
-batch-processing | load-step | e28ba83601beadef | 2e7dd1047a9ed047 | 220 мс | -
-batch-processing | import-product-job | 2e7dd1047a9ed047 | ee6c9879e1fd9cf3 | 456 мс | -
-batch-processing | http post /imports | ee6c9879e1fd9cf3 | 8f392c563d9aa54c | 677 мс | -
+import-client | POST /imports | a6ee371d19358ba8 | - | 770 мс | -
+batch-processing | apply-step | 655c73950ae02eab | db434c997c8c470f | 68 мс | -
+batch-processing | load-step | 05057512d05cf264 | db434c997c8c470f | 211 мс | -
+batch-processing | import-product-job | db434c997c8c470f | d997cd2b7b6ad191 | 381 мс | -
+batch-processing | http post /imports | d997cd2b7b6ad191 | a6ee371d19358ba8 | 588 мс | -

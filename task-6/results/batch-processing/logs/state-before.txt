@@ -1,0 +1,14 @@
+msa5-t6c-alertmanager-1 alertmanager running healthy 0 0 false 2026-12-10T20:41:21.659588139Z
+msa5-t6c-elasticsearch-1 elasticsearch running healthy 0 0 false 2026-12-10T20:41:20.442471597Z
+msa5-t6c-es-setup-1 es-setup exited - 0 0 false 2026-12-10T20:41:41.27195737Z
+msa5-t6c-filebeat-1 filebeat running healthy 0 0 false 2026-12-10T20:41:58.821061378Z
+msa5-t6c-grafana-1 grafana running healthy 0 0 false 2026-12-10T20:41:33.58821907Z
+msa5-t6c-jaeger-1 jaeger running healthy 0 0 false 2026-12-10T20:41:21.038273548Z
+msa5-t6c-kibana-1 kibana running healthy 0 0 false 2026-12-10T20:41:42.663436443Z
+msa5-t6c-kibana-setup-1 kibana-setup exited - 0 0 false 2026-12-10T20:42:28.491418898Z
+msa5-t6c-loader-1 loader running healthy 0 0 false 2026-12-10T20:41:26.164208839Z
+msa5-t6c-logstash-1 logstash running healthy 0 0 false 2026-12-10T20:41:42.981901299Z
+msa5-t6c-mailpit-1 mailpit running healthy 0 0 false 2026-12-10T20:41:20.772691322Z
+msa5-t6c-postgresdb-1 postgresdb running healthy 0 0 false 2026-12-10T20:41:21.352185668Z
+msa5-t6c-prometheus-1 prometheus running healthy 0 0 false 2026-12-10T20:41:27.480388553Z
+msa5-t6c-prometheus-agent-1 prometheus-agent running healthy 0 0 false 2026-12-10T20:41:33.292294409Z

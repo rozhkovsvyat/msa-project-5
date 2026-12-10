@@ -11,7 +11,7 @@ global:
 
 scrape_configs:
   # Сервис загрузки: Spring Boot Actuator, реестр Micrometer Prometheus. Адрес — имя сервиса в сети compose,
-  # а не host.docker.internal:8080, как в шаблоне (порт 8080 хоста на этом ПК занят чужим сервисом).
+  # а не host.docker.internal:8080, как в шаблоне (порт хоста может быть занят другим сервисом).
   - job_name: batch-processing
     metrics_path: /actuator/prometheus
     # Метку application ставит само приложение (management.metrics.tags.application).

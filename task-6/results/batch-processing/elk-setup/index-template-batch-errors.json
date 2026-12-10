@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "description": "Поток данных batch-errors: WARN, ERROR и неразобранные строки сервиса загрузки, хранение 30 дней"
+    "description": "Поток данных batch-errors: WARN, ERROR, неразобранные строки и итоги неуспешных загрузок (INFO) сервиса загрузки, хранение 30 дней"
   },
   "index_patterns": ["batch-errors*"],
   "data_stream": {},

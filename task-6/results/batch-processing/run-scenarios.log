@@ -1,203 +1,203 @@
-Стенд msa5-task6: 2026-12-08T07:41:16Z, по местному времени 2026-12-08 10:41:16 UTC+03:00 — время в [скобках] ниже местное
+Стенд msa5-t6c: 2026-12-10T20:42:35Z, по местному времени 2026-12-10 23:42:35 UTC+03:00 — время в [скобках] ниже местное
 alertmanager: prom/alertmanager:v0.35.1 — Up About a minute (healthy)
 elasticsearch: docker.elastic.co/elasticsearch/elasticsearch:9.6.0 — Up About a minute (healthy)
-filebeat: docker.elastic.co/beats/filebeat:9.6.0 — Up 32 seconds (healthy)
-grafana: grafana/grafana:13.3.2 — Up 57 seconds (healthy)
+filebeat: docker.elastic.co/beats/filebeat:9.6.0 — Up 36 seconds (healthy)
+grafana: grafana/grafana:13.3.2 — Up About a minute (healthy)
 jaeger: jaegertracing/jaeger:2.23.0 — Up About a minute (healthy)
-kibana: docker.elastic.co/kibana/kibana:9.6.0 — Up 48 seconds (healthy)
+kibana: docker.elastic.co/kibana/kibana:9.6.0 — Up 52 seconds (healthy)
 loader: batch-processing:task6 — Up About a minute (healthy)
-logstash: docker.elastic.co/logstash/logstash:9.6.0 — Up 48 seconds (healthy)
+logstash: docker.elastic.co/logstash/logstash:9.6.0 — Up 52 seconds (healthy)
 mailpit: axllent/mailpit:v1.34.1 — Up About a minute (healthy)
 postgresdb: postgres:16-alpine — Up About a minute (healthy)
 prometheus: prom/prometheus:v3.16.0 — Up About a minute (healthy)
-prometheus-agent: prom/prometheus:v3.16.0 — Up 56 seconds (healthy)
+prometheus-agent: prom/prometheus:v3.16.0 — Up About a minute (healthy)
 
 == 1. Успешная загрузка: клиент создаёт traceparent, сервис продолжает трассу (запрос → задание → шаги)
-  [10:41:21] клиент (код выхода 0):
-    3378bd7f… | 8f392c563d9aa54c | INFO | import-client | POST /imports | Запускаю загрузку файла wh-01/2026-11-30_1.csv: POST http://loader:8080/imports, traceparent 00-3378
-    3378bd7f… | 8f392c563d9aa54c | INFO | import-client | POST /imports | Файл wh-01/2026-11-30_1.csv: HTTP 200, COMPLETED — загружен, применено строк 5, не применено — в ост
+  [23:42:40] клиент (код выхода 0):
+    1b422e3a… | a6ee371d19358ba8 | INFO | import-client | POST /imports | Запускаю загрузку файла wh-01/2026-11-30_1.csv: POST http://loader:8080/imports, traceparent 00-1b42
+    1b422e3a… | a6ee371d19358ba8 | INFO | import-client | POST /imports | Файл wh-01/2026-11-30_1.csv: HTTP 200, COMPLETED — загружен, применено строк 5, не применено — в ост
   OK   клиент: код 0, HTTP 200, COMPLETED
-  [10:41:23] сервис: строк с этим trace.id 13, разных span.id 3
-    3378bd7f… | ee6c9879e1fd9cf3 | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2026-11-30_1.csv
-    3378bd7f… | ee6c9879e1fd9cf3 | INFO | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv: склад wh-01, 2026-11-30, смена 1, версия sha256:b90b4ffffcd2
-    3378bd7f… | ee6c9879e1fd9cf3 | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{va
-    3378bd7f… | 2e7dd1047a9ed047 | INFO | batch-processing | POST /imports | Старт загрузки: файл file:/data/wh-01/2026-11-30_1.csv, запуск 1, экземпляр задания 1
-    3378bd7f… | 2e7dd1047a9ed047 | INFO | batch-processing | POST /imports | Executing step: [loadStep]
-    3378bd7f… | 2e7dd1047a9ed047 | INFO | batch-processing | POST /imports | Step: [loadStep] executed in 216ms
-    3378bd7f… | 2e7dd1047a9ed047 | INFO | batch-processing | POST /imports | Лояльность по loyality_data: найдено в справочнике 4, признак изменён у 3, нет в справочнике 1
-    3378bd7f… | 2e7dd1047a9ed047 | INFO | batch-processing | POST /imports | Executing step: [applyStep]
-    3378bd7f… | 161b9526811ffb8c | INFO | batch-processing | POST /imports | Отчёт применён к остаткам (склад wh-01, 2026-11-30, смена 1): строк файла 5, применено 5, не примене
-    3378bd7f… | 2e7dd1047a9ed047 | INFO | batch-processing | POST /imports | Step: [applyStep] executed in 41ms
-    3378bd7f… | ee6c9879e1fd9cf3 | INFO | batch-processing | POST /imports | Загрузка COMPLETED: файл file:/data/wh-01/2026-11-30_1.csv, запуск 1, прочитано 5, в промежуточную т
-    3378bd7f… | ee6c9879e1fd9cf3 | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{v
-    3378bd7f… | ee6c9879e1fd9cf3 | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2026-11-30_1.csv (версия sha256:b90b4ffffcd2): COMPLETED, код выхода 
-  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 3378bd7f… — 13
-  OK   в Elasticsearch все 15 строки трассы (клиент 2 + сервис 13) (через 7 с)
+  [23:42:42] сервис: строк с этим trace.id 13, разных span.id 3
+    1b422e3a… | d997cd2b7b6ad191 | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2026-11-30_1.csv
+    1b422e3a… | d997cd2b7b6ad191 | INFO | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv: склад wh-01, 2026-11-30, смена 1, версия sha256:b90b4ffffcd2
+    1b422e3a… | d997cd2b7b6ad191 | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{va
+    1b422e3a… | db434c997c8c470f | INFO | batch-processing | POST /imports | Старт загрузки: файл file:/data/wh-01/2026-11-30_1.csv, запуск 1, экземпляр задания 1
+    1b422e3a… | db434c997c8c470f | INFO | batch-processing | POST /imports | Executing step: [loadStep]
+    1b422e3a… | db434c997c8c470f | INFO | batch-processing | POST /imports | Step: [loadStep] executed in 205ms
+    1b422e3a… | db434c997c8c470f | INFO | batch-processing | POST /imports | Лояльность по loyality_data: найдено в справочнике 4, признак изменён у 3, нет в справочнике 1
+    1b422e3a… | db434c997c8c470f | INFO | batch-processing | POST /imports | Executing step: [applyStep]
+    1b422e3a… | 655c73950ae02eab | INFO | batch-processing | POST /imports | Отчёт применён к остаткам (склад wh-01, 2026-11-30, смена 1): строк файла 5, применено 5, не примене
+    1b422e3a… | db434c997c8c470f | INFO | batch-processing | POST /imports | Step: [applyStep] executed in 37ms
+    1b422e3a… | d997cd2b7b6ad191 | INFO | batch-processing | POST /imports | Загрузка COMPLETED: файл file:/data/wh-01/2026-11-30_1.csv, запуск 1, прочитано 5, в промежуточную т
+    1b422e3a… | d997cd2b7b6ad191 | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{v
+    1b422e3a… | d997cd2b7b6ad191 | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2026-11-30_1.csv (версия sha256:b90b4ffffcd2): COMPLETED, код выхода 
+  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 1b422e3a… — 13
+  OK   в Elasticsearch все 15 строки трассы (клиент 2 + сервис 13) (через 25 с)
   OK   у сервиса не меньше трёх span.id: запрос, задание, шаг (3)
   OK   в строках запроса есть url.path=/imports и метод POST
   OK   в Elasticsearch строки клиента (service.name:import-client) этой трассы — 2
-  [10:41:32] span.id в Elasticsearch по сервисам (запрос, задание, шаги):
-    {"aggregations":{"s":{"buckets":[{"key":"batch-processing","sp":{"buckets":[{"key":"2e7dd1047a9ed047"},{"key":"ee6c9879e1fd9cf3"},{"key":"161b9526811ffb8c"}]}},{"key":"import-client","sp":{"buckets":[{"key":"8f392c563d9aa54c"}]}}]}}}
+  [23:43:09] span.id в Elasticsearch по сервисам (запрос, задание, шаги):
+    {"aggregations":{"s":{"buckets":[{"key":"batch-processing","sp":{"buckets":[{"key":"d997cd2b7b6ad191"},{"key":"db434c997c8c470f"},{"key":"655c73950ae02eab"}]}},{"key":"import-client","sp":{"buckets":[{"key":"a6ee371d19358ba8"}]}}]}}}
   OK   трасса сценария 1 есть в Jaeger: спан import-client и спаны batch-processing (через 1 с)
-  [10:41:33] Jaeger, http://127.0.0.1:16686/api/v3/traces/3378bd7f9b243f8a5053f83ea6aa9a25 — сервис | спан | span id | родитель | длительность | статус:
-    import-client | POST /imports | 8f392c563d9aa54c | - | 755 мс | -
-    batch-processing | apply-step | 161b9526811ffb8c | 2e7dd1047a9ed047 | 46 мс | -
-    batch-processing | load-step | e28ba83601beadef | 2e7dd1047a9ed047 | 220 мс | -
-    batch-processing | import-product-job | 2e7dd1047a9ed047 | ee6c9879e1fd9cf3 | 456 мс | -
-    batch-processing | http post /imports | ee6c9879e1fd9cf3 | 8f392c563d9aa54c | 677 мс | -
-  OK   в Jaeger одна трасса из 5 спанов, корень — спан клиента 8f392c563d9aa54c из его строк лога
+  [23:43:10] Jaeger, http://127.0.0.1:16686/api/v3/traces/1b422e3a0918782e833a50776e3e7d2b — сервис | спан | span id | родитель | длительность | статус:
+    import-client | POST /imports | a6ee371d19358ba8 | - | 770 мс | -
+    batch-processing | apply-step | 655c73950ae02eab | db434c997c8c470f | 68 мс | -
+    batch-processing | load-step | 05057512d05cf264 | db434c997c8c470f | 211 мс | -
+    batch-processing | import-product-job | db434c997c8c470f | d997cd2b7b6ad191 | 381 мс | -
+    batch-processing | http post /imports | d997cd2b7b6ad191 | a6ee371d19358ba8 | 588 мс | -
+  OK   в Jaeger одна трасса из 5 спанов, корень — спан клиента a6ee371d19358ba8 из его строк лога
   OK   дерево: клиент → запрос сервиса → задание import-product-job → шаги load-step и apply-step
-  OK   span.id запроса (ee6c9879e1fd9cf3) и задания (2e7dd1047a9ed047) в Jaeger — те же, что в строках лога сервиса
+  OK   span.id запроса (d997cd2b7b6ad191) и задания (db434c997c8c470f) в Jaeger — те же, что в строках лога сервиса
 
 == 2. Тот же файл ещё раз: ALREADY_LOADED, HTTP 200, своя трасса
-  [10:41:36] клиент (код выхода 0):
-    42f3b096… | 4e187759e582913b | INFO | import-client | POST /imports | Запускаю загрузку файла wh-01/2026-11-30_1.csv: POST http://loader:8080/imports, traceparent 00-42f3
-    42f3b096… | 4e187759e582913b | INFO | import-client | POST /imports | Файл wh-01/2026-11-30_1.csv: HTTP 200, ALREADY_LOADED — эта версия файла уже загружена, 62 мс
+  [23:43:13] клиент (код выхода 0):
+    2fa7108b… | 54f8b4a6021bd6db | INFO | import-client | POST /imports | Запускаю загрузку файла wh-01/2026-11-30_1.csv: POST http://loader:8080/imports, traceparent 00-2fa7
+    2fa7108b… | 54f8b4a6021bd6db | INFO | import-client | POST /imports | Файл wh-01/2026-11-30_1.csv: HTTP 200, ALREADY_LOADED — эта версия файла уже загружена, 48 мс
   OK   клиент: код 0, HTTP 200, ALREADY_LOADED
-  [10:41:38] сервис: строк с этим trace.id 4, разных span.id 1
-    42f3b096… | c18a60fcdb8f786c | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2026-11-30_1.csv
-    42f3b096… | c18a60fcdb8f786c | INFO | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv: склад wh-01, 2026-11-30, смена 1, версия sha256:b90b4ffffcd2
-    42f3b096… | c18a60fcdb8f786c | WARN | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv этой версии уже загружен успешно, повторная загрузка не нужна
-    42f3b096… | c18a60fcdb8f786c | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2026-11-30_1.csv (версия sha256:b90b4ffffcd2): ALREADY_LOADED, код вы
-  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 42f3b096… — 4
-  OK   в Elasticsearch все 6 строки трассы (клиент 2 + сервис 4) (через 10 с)
+  [23:43:15] сервис: строк с этим trace.id 4, разных span.id 1
+    2fa7108b… | b4f20ea27d6f665e | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2026-11-30_1.csv
+    2fa7108b… | b4f20ea27d6f665e | INFO | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv: склад wh-01, 2026-11-30, смена 1, версия sha256:b90b4ffffcd2
+    2fa7108b… | b4f20ea27d6f665e | WARN | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv этой версии уже загружен успешно, повторная загрузка не нужна
+    2fa7108b… | b4f20ea27d6f665e | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2026-11-30_1.csv (версия sha256:b90b4ffffcd2): ALREADY_LOADED, код вы
+  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 2fa7108b… — 4
+  OK   в Elasticsearch все 6 строки трассы (клиент 2 + сервис 4) (через 13 с)
   OK   trace.id новый, не как в сценарии 1
 
 == 3. 5 ошибочных строк из 9 (лимит 10): файл загружен, отклонённые строки — WARN с тем же trace.id в batch-errors
-  [10:41:52] клиент (код выхода 0):
-    5fd0853c… | 43374659e7efa18e | INFO | import-client | POST /imports | Запускаю загрузку файла wh-02/2026-12-04_1.csv: POST http://loader:8080/imports, traceparent 00-5fd0
-    5fd0853c… | 43374659e7efa18e | INFO | import-client | POST /imports | Файл wh-02/2026-12-04_1.csv: HTTP 200, COMPLETED — загружен, применено строк 4, не применено — в ост
+  [23:43:32] клиент (код выхода 0):
+    acd0817e… | 61312b8c6b8002c8 | INFO | import-client | POST /imports | Запускаю загрузку файла wh-02/2026-12-04_1.csv: POST http://loader:8080/imports, traceparent 00-acd0
+    acd0817e… | 61312b8c6b8002c8 | INFO | import-client | POST /imports | Файл wh-02/2026-12-04_1.csv: HTTP 200, COMPLETED — загружен, применено строк 4, не применено — в ост
   OK   клиент: код 0, HTTP 200, COMPLETED
-  [10:41:53] сервис: строк с этим trace.id 18, разных span.id 4
-    5fd0853c… | 584c008c4f9232de | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-02/2026-12-04_1.csv
-    5fd0853c… | 584c008c4f9232de | INFO | batch-processing | POST /imports | Файл file:/data/wh-02/2026-12-04_1.csv: склад wh-02, 2026-12-04, смена 1, версия sha256:20506f369d05
-    5fd0853c… | 584c008c4f9232de | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{va
-    5fd0853c… | efd262419ae78c3e | INFO | batch-processing | POST /imports | Старт загрузки: файл file:/data/wh-02/2026-12-04_1.csv, запуск 2, экземпляр задания 2
-    5fd0853c… | efd262419ae78c3e | INFO | batch-processing | POST /imports | Executing step: [loadStep]
-    5fd0853c… | 0de6a79818c2c625 | WARN | batch-processing | POST /imports | Отклонена строка 5 файла file:/data/wh-02/2026-12-04_1.csv: ошибка формата: For input string: "12a" 
-    5fd0853c… | 0de6a79818c2c625 | WARN | batch-processing | POST /imports | Отклонена строка 6 файла file:/data/wh-02/2026-12-04_1.csv: ошибка формата: Incorrect number of toke
-    5fd0853c… | 0de6a79818c2c625 | WARN | batch-processing | POST /imports | Отклонена строка 7 файла file:/data/wh-02/2026-12-04_1.csv: productAmount не может быть отрицательны
-    5fd0853c… | 0de6a79818c2c625 | WARN | batch-processing | POST /imports | Отклонена строка 8 файла file:/data/wh-02/2026-12-04_1.csv: productName длиннее 20 символов: very_lo
-    5fd0853c… | 0de6a79818c2c625 | WARN | batch-processing | POST /imports | Отклонена строка 9 файла file:/data/wh-02/2026-12-04_1.csv: productData должен быть Loyality_on или 
-    5fd0853c… | efd262419ae78c3e | INFO | batch-processing | POST /imports | Step: [loadStep] executed in 103ms
-    5fd0853c… | efd262419ae78c3e | INFO | batch-processing | POST /imports | Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 4
-    5fd0853c… | efd262419ae78c3e | INFO | batch-processing | POST /imports | Executing step: [applyStep]
-    5fd0853c… | c56d867ee4694045 | INFO | batch-processing | POST /imports | Отчёт применён к остаткам (склад wh-02, 2026-12-04, смена 1): строк файла 4, применено 4, не примене
-    5fd0853c… | efd262419ae78c3e | INFO | batch-processing | POST /imports | Step: [applyStep] executed in 23ms
-    5fd0853c… | 584c008c4f9232de | INFO | batch-processing | POST /imports | Загрузка COMPLETED: файл file:/data/wh-02/2026-12-04_1.csv, запуск 2, прочитано 7, в промежуточную т
-    5fd0853c… | 584c008c4f9232de | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{v
-    5fd0853c… | 584c008c4f9232de | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-02/2026-12-04_1.csv (версия sha256:20506f369d05): COMPLETED, код выхода 
-  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 5fd0853c… — 18
-  OK   в Elasticsearch все 20 строки трассы (клиент 2 + сервис 18) (через 10 с)
+  [23:43:33] сервис: строк с этим trace.id 18, разных span.id 4
+    acd0817e… | 942e597872436794 | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-02/2026-12-04_1.csv
+    acd0817e… | 942e597872436794 | INFO | batch-processing | POST /imports | Файл file:/data/wh-02/2026-12-04_1.csv: склад wh-02, 2026-12-04, смена 1, версия sha256:20506f369d05
+    acd0817e… | 942e597872436794 | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{va
+    acd0817e… | 6bfb9f5f2a44a1d9 | INFO | batch-processing | POST /imports | Старт загрузки: файл file:/data/wh-02/2026-12-04_1.csv, запуск 2, экземпляр задания 2
+    acd0817e… | 6bfb9f5f2a44a1d9 | INFO | batch-processing | POST /imports | Executing step: [loadStep]
+    acd0817e… | b8b7721c4a8898ce | WARN | batch-processing | POST /imports | Отклонена строка 5 файла file:/data/wh-02/2026-12-04_1.csv: ошибка формата: For input string: "12a" 
+    acd0817e… | b8b7721c4a8898ce | WARN | batch-processing | POST /imports | Отклонена строка 6 файла file:/data/wh-02/2026-12-04_1.csv: ошибка формата: Incorrect number of toke
+    acd0817e… | b8b7721c4a8898ce | WARN | batch-processing | POST /imports | Отклонена строка 7 файла file:/data/wh-02/2026-12-04_1.csv: productAmount не может быть отрицательны
+    acd0817e… | b8b7721c4a8898ce | WARN | batch-processing | POST /imports | Отклонена строка 8 файла file:/data/wh-02/2026-12-04_1.csv: productName длиннее 20 символов: very_lo
+    acd0817e… | b8b7721c4a8898ce | WARN | batch-processing | POST /imports | Отклонена строка 9 файла file:/data/wh-02/2026-12-04_1.csv: productData должен быть Loyality_on или 
+    acd0817e… | 6bfb9f5f2a44a1d9 | INFO | batch-processing | POST /imports | Step: [loadStep] executed in 68ms
+    acd0817e… | 6bfb9f5f2a44a1d9 | INFO | batch-processing | POST /imports | Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 4
+    acd0817e… | 6bfb9f5f2a44a1d9 | INFO | batch-processing | POST /imports | Executing step: [applyStep]
+    acd0817e… | 402f789ee885d53c | INFO | batch-processing | POST /imports | Отчёт применён к остаткам (склад wh-02, 2026-12-04, смена 1): строк файла 4, применено 4, не примене
+    acd0817e… | 6bfb9f5f2a44a1d9 | INFO | batch-processing | POST /imports | Step: [applyStep] executed in 22ms
+    acd0817e… | 942e597872436794 | INFO | batch-processing | POST /imports | Загрузка COMPLETED: файл file:/data/wh-02/2026-12-04_1.csv, запуск 2, прочитано 7, в промежуточную т
+    acd0817e… | 942e597872436794 | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{v
+    acd0817e… | 942e597872436794 | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-02/2026-12-04_1.csv (версия sha256:20506f369d05): COMPLETED, код выхода 
+  OK   сервис продолжил трассу клиента: строк сервиса с trace.id acd0817e… — 18
+  OK   в Elasticsearch все 20 строки трассы (клиент 2 + сервис 18) (через 9 с)
   OK   строки WARN сервиса этой трассы (5) — все в batch-errors
 
 == 4. 12 ошибочных строк: DATA_ERROR, HTTP 422 (Pub/Sub получил бы 200), остатки не изменены
-  [10:42:07] клиент (код выхода 1):
-    15ebfb8e… | 4b0a52cd7653d72a | INFO | import-client | POST /imports | Запускаю загрузку файла wh-03/2026-12-05_1.csv: POST http://loader:8080/imports, traceparent 00-15eb
-    15ebfb8e… | 4b0a52cd7653d72a | ERROR | import-client | POST /imports | Файл wh-03/2026-12-05_1.csv: HTTP 422, DATA_ERROR — ошибок в данных больше лимита, остатки не измене
+  [23:43:47] клиент (код выхода 1):
+    2f7639c5… | 95237a948c3c37bb | INFO | import-client | POST /imports | Запускаю загрузку файла wh-03/2026-12-05_1.csv: POST http://loader:8080/imports, traceparent 00-2f76
+    2f7639c5… | 95237a948c3c37bb | ERROR | import-client | POST /imports | Файл wh-03/2026-12-05_1.csv: HTTP 422, DATA_ERROR — ошибок в данных больше лимита, остатки не измене
   OK   клиент: код 1, HTTP 422, DATA_ERROR
-  [10:42:09] сервис: строк с этим trace.id 23, разных span.id 3
-    15ebfb8e… | 8f81d268edf3433e | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-03/2026-12-05_1.csv
-    15ebfb8e… | 8f81d268edf3433e | INFO | batch-processing | POST /imports | Файл file:/data/wh-03/2026-12-05_1.csv: склад wh-03, 2026-12-05, смена 1, версия sha256:1625a8677828
-    15ebfb8e… | 8f81d268edf3433e | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{va
-    15ebfb8e… | 88dbfb55b06bf7be | INFO | batch-processing | POST /imports | Старт загрузки: файл file:/data/wh-03/2026-12-05_1.csv, запуск 3, экземпляр задания 3
-    15ebfb8e… | 88dbfb55b06bf7be | INFO | batch-processing | POST /imports | Executing step: [loadStep]
-    15ebfb8e… | 2c295a2cc47be162 | WARN | batch-processing | POST /imports | Отклонена строка 1 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
-    15ebfb8e… | 2c295a2cc47be162 | WARN | batch-processing | POST /imports | Отклонена строка 2 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
-    15ebfb8e… | 2c295a2cc47be162 | WARN | batch-processing | POST /imports | Отклонена строка 3 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
-    15ebfb8e… | 2c295a2cc47be162 | WARN | batch-processing | POST /imports | Отклонена строка 4 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
-    15ebfb8e… | 2c295a2cc47be162 | WARN | batch-processing | POST /imports | Отклонена строка 5 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
-    15ebfb8e… | 2c295a2cc47be162 | WARN | batch-processing | POST /imports | Отклонена строка 6 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
-    15ebfb8e… | 2c295a2cc47be162 | WARN | batch-processing | POST /imports | Отклонена строка 7 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
-    15ebfb8e… | 2c295a2cc47be162 | WARN | batch-processing | POST /imports | Отклонена строка 8 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
-    15ebfb8e… | 2c295a2cc47be162 | WARN | batch-processing | POST /imports | Отклонена строка 9 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
-    15ebfb8e… | 2c295a2cc47be162 | WARN | batch-processing | POST /imports | Отклонена строка 10 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательн
-    15ebfb8e… | 2c295a2cc47be162 | WARN | batch-processing | POST /imports | Отклонена строка 11 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательн
-    15ebfb8e… | 88dbfb55b06bf7be | ERROR | batch-processing | POST /imports | Encountered an error executing step loadStep in job importProductJob
-    15ebfb8e… | 88dbfb55b06bf7be | INFO | batch-processing | POST /imports | Step: [loadStep] executed in 103ms
-    15ebfb8e… | 88dbfb55b06bf7be | INFO | batch-processing | POST /imports | Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 0
-    15ebfb8e… | 8f81d268edf3433e | INFO | batch-processing | POST /imports | Загрузка FAILED: файл file:/data/wh-03/2026-12-05_1.csv, запуск 3, прочитано 12, в промежуточную таб
-    15ebfb8e… | 8f81d268edf3433e | ERROR | batch-processing | POST /imports | Причина остановки: SkipLimitExceededException: Skip limit of '10' exceeded ← InvalidProductException
-    15ebfb8e… | 8f81d268edf3433e | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{v
-    15ebfb8e… | 8f81d268edf3433e | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-03/2026-12-05_1.csv (версия sha256:1625a8677828): DATA_ERROR, код выхода
-  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 15ebfb8e… — 23
-  OK   в Elasticsearch все 25 строки трассы (клиент 2 + сервис 23) (через 9 с)
+  [23:43:48] сервис: строк с этим trace.id 23, разных span.id 3
+    2f7639c5… | 12c86e9dd55922b3 | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-03/2026-12-05_1.csv
+    2f7639c5… | 12c86e9dd55922b3 | INFO | batch-processing | POST /imports | Файл file:/data/wh-03/2026-12-05_1.csv: склад wh-03, 2026-12-05, смена 1, версия sha256:1625a8677828
+    2f7639c5… | 12c86e9dd55922b3 | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{va
+    2f7639c5… | a8ac8f207e4b412e | INFO | batch-processing | POST /imports | Старт загрузки: файл file:/data/wh-03/2026-12-05_1.csv, запуск 3, экземпляр задания 3
+    2f7639c5… | a8ac8f207e4b412e | INFO | batch-processing | POST /imports | Executing step: [loadStep]
+    2f7639c5… | 241c57be201f335d | WARN | batch-processing | POST /imports | Отклонена строка 1 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
+    2f7639c5… | 241c57be201f335d | WARN | batch-processing | POST /imports | Отклонена строка 2 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
+    2f7639c5… | 241c57be201f335d | WARN | batch-processing | POST /imports | Отклонена строка 3 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
+    2f7639c5… | 241c57be201f335d | WARN | batch-processing | POST /imports | Отклонена строка 4 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
+    2f7639c5… | 241c57be201f335d | WARN | batch-processing | POST /imports | Отклонена строка 5 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
+    2f7639c5… | 241c57be201f335d | WARN | batch-processing | POST /imports | Отклонена строка 6 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
+    2f7639c5… | 241c57be201f335d | WARN | batch-processing | POST /imports | Отклонена строка 7 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
+    2f7639c5… | 241c57be201f335d | WARN | batch-processing | POST /imports | Отклонена строка 8 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
+    2f7639c5… | 241c57be201f335d | WARN | batch-processing | POST /imports | Отклонена строка 9 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательны
+    2f7639c5… | 241c57be201f335d | WARN | batch-processing | POST /imports | Отклонена строка 10 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательн
+    2f7639c5… | 241c57be201f335d | WARN | batch-processing | POST /imports | Отклонена строка 11 файла file:/data/wh-03/2026-12-05_1.csv: productAmount не может быть отрицательн
+    2f7639c5… | a8ac8f207e4b412e | ERROR | batch-processing | POST /imports | Encountered an error executing step loadStep in job importProductJob
+    2f7639c5… | a8ac8f207e4b412e | INFO | batch-processing | POST /imports | Step: [loadStep] executed in 79ms
+    2f7639c5… | a8ac8f207e4b412e | INFO | batch-processing | POST /imports | Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 0
+    2f7639c5… | 12c86e9dd55922b3 | INFO | batch-processing | POST /imports | Загрузка FAILED: файл file:/data/wh-03/2026-12-05_1.csv, запуск 3, прочитано 12, в промежуточную таб
+    2f7639c5… | 12c86e9dd55922b3 | ERROR | batch-processing | POST /imports | Причина остановки: SkipLimitExceededException: Skip limit of '10' exceeded ← InvalidProductException
+    2f7639c5… | 12c86e9dd55922b3 | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{v
+    2f7639c5… | 12c86e9dd55922b3 | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-03/2026-12-05_1.csv (версия sha256:1625a8677828): DATA_ERROR, код выхода
+  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 2f7639c5… — 23
+  OK   в Elasticsearch все 25 строки трассы (клиент 2 + сервис 23) (через 10 с)
   OK   строка ERROR клиента этой трассы — в batch-errors
   OK   строка итога сервиса: import.outcome=DATA_ERROR, import.api_status=422, event.outcome=failure от Logstash
   OK   строки итога и «Загрузка FAILED» (уровень INFO) — в batch-errors
 
 == 5. Файла нет: FILE_NOT_FOUND, HTTP 404
-  [10:42:22] клиент (код выхода 1):
-    3ef4c4dd… | 677aa8e808b912bf | INFO | import-client | POST /imports | Запускаю загрузку файла wh-01/2026-12-03_1.csv: POST http://loader:8080/imports, traceparent 00-3ef4
-    3ef4c4dd… | 677aa8e808b912bf | ERROR | import-client | POST /imports | Файл wh-01/2026-12-03_1.csv: HTTP 404, FILE_NOT_FOUND — файл не найден, 25 мс
+  [23:44:02] клиент (код выхода 1):
+    0e4b93b8… | 8ec0d6a351f2874f | INFO | import-client | POST /imports | Запускаю загрузку файла wh-01/2026-12-03_1.csv: POST http://loader:8080/imports, traceparent 00-0e4b
+    0e4b93b8… | 8ec0d6a351f2874f | ERROR | import-client | POST /imports | Файл wh-01/2026-12-03_1.csv: HTTP 404, FILE_NOT_FOUND — файл не найден, 24 мс
   OK   клиент: код 1, HTTP 404, FILE_NOT_FOUND
-  [10:42:24] сервис: строк с этим trace.id 3, разных span.id 1
-    3ef4c4dd… | 3e367f5a737e061c | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2026-12-03_1.csv
-    3ef4c4dd… | 3e367f5a737e061c | ERROR | batch-processing | POST /imports | Файл file:/data/wh-01/2026-12-03_1.csv не найден
-    3ef4c4dd… | 3e367f5a737e061c | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2026-12-03_1.csv (версия —): FILE_NOT_FOUND, код выхода 1, HTTP для P
-  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 3ef4c4dd… — 3
-  OK   в Elasticsearch все 5 строки трассы (клиент 2 + сервис 3) (через 10 с)
+  [23:44:03] сервис: строк с этим trace.id 3, разных span.id 1
+    0e4b93b8… | 002f384c3e54053b | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2026-12-03_1.csv
+    0e4b93b8… | 002f384c3e54053b | ERROR | batch-processing | POST /imports | Файл file:/data/wh-01/2026-12-03_1.csv не найден
+    0e4b93b8… | 002f384c3e54053b | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2026-12-03_1.csv (версия —): FILE_NOT_FOUND, код выхода 1, HTTP для P
+  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 0e4b93b8… — 3
+  OK   в Elasticsearch все 5 строки трассы (клиент 2 + сервис 3) (через 9 с)
 
 == 6. Дата отчёта позже сегодняшней: FUTURE_DATE, HTTP 422
-  [10:42:37] клиент (код выхода 1):
-    0439df81… | ed8bdc5745f74b70 | INFO | import-client | POST /imports | Запускаю загрузку файла wh-01/2099-01-01_1.csv: POST http://loader:8080/imports, traceparent 00-0439
-    0439df81… | ed8bdc5745f74b70 | ERROR | import-client | POST /imports | Файл wh-01/2099-01-01_1.csv: HTTP 422, FUTURE_DATE — дата отчёта в пути позже сегодняшней, загрузка 
+  [23:44:16] клиент (код выхода 1):
+    0efa02c7… | e5873cfcb2307d84 | INFO | import-client | POST /imports | Запускаю загрузку файла wh-01/2099-01-01_1.csv: POST http://loader:8080/imports, traceparent 00-0efa
+    0efa02c7… | e5873cfcb2307d84 | ERROR | import-client | POST /imports | Файл wh-01/2099-01-01_1.csv: HTTP 422, FUTURE_DATE — дата отчёта в пути позже сегодняшней, загрузка 
   OK   клиент: код 1, HTTP 422, FUTURE_DATE
-  [10:42:39] сервис: строк с этим trace.id 3, разных span.id 1
-    0439df81… | 5db3dbc07cfe0adb | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2099-01-01_1.csv
-    0439df81… | 5db3dbc07cfe0adb | ERROR | batch-processing | POST /imports | Дата отчёта 2099-01-01 в пути file:/data/wh-01/2099-01-01_1.csv позже сегодняшней (2026-12-08, часов
-    0439df81… | 5db3dbc07cfe0adb | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2099-01-01_1.csv (версия —): FUTURE_DATE, код выхода 1, HTTP для Pub/
-  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 0439df81… — 3
+  [23:44:18] сервис: строк с этим trace.id 3, разных span.id 1
+    0efa02c7… | 5fc28b88f6fb3e70 | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2099-01-01_1.csv
+    0efa02c7… | 5fc28b88f6fb3e70 | ERROR | batch-processing | POST /imports | Дата отчёта 2099-01-01 в пути file:/data/wh-01/2099-01-01_1.csv позже сегодняшней (2026-12-10, часов
+    0efa02c7… | 5fc28b88f6fb3e70 | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2099-01-01_1.csv (версия —): FUTURE_DATE, код выхода 1, HTTP для Pub/
+  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 0efa02c7… — 3
   OK   в Elasticsearch все 5 строки трассы (клиент 2 + сервис 3) (через 9 с)
 
 == 7. Путь за пределами бакета: HTTP 400, загрузка не начата
-  [10:42:52] клиент (код выхода 1):
-    2d92ad1b… | b83d9bc8e7071153 | INFO | import-client | POST /imports | Запускаю загрузку файла ../etc/passwd: POST http://loader:8080/imports, traceparent 00-2d92ad1b06a02
-    2d92ad1b… | b83d9bc8e7071153 | ERROR | import-client | POST /imports | Файл ../etc/passwd: HTTP 400, BAD_NAME — нужен objectId — путь файла внутри бакета: латинские буквы,
+  [23:44:31] клиент (код выхода 1):
+    1faae43f… | 0b2935c117b6fcf0 | INFO | import-client | POST /imports | Запускаю загрузку файла ../etc/passwd: POST http://loader:8080/imports, traceparent 00-1faae43fe429a
+    1faae43f… | 0b2935c117b6fcf0 | ERROR | import-client | POST /imports | Файл ../etc/passwd: HTTP 400, BAD_NAME — нужен objectId — путь файла внутри бакета: латинские буквы,
   OK   клиент: код 1, HTTP 400, BAD_NAME
-  [10:42:54] сервис: строк с этим trace.id 1, разных span.id 1
-    2d92ad1b… | 8ea6a9063dd71981 | ERROR | batch-processing | POST /imports | Запрос на загрузку без корректного objectId: ../etc/passwd
-  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 2d92ad1b… — 1
-  OK   в Elasticsearch все 3 строки трассы (клиент 2 + сервис 1) (через 9 с)
+  [23:44:32] сервис: строк с этим trace.id 1, разных span.id 1
+    1faae43f… | d26ccdac916c7b08 | ERROR | batch-processing | POST /imports | Запрос на загрузку без корректного objectId: ../etc/passwd
+  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 1faae43f… — 1
+  OK   в Elasticsearch все 3 строки трассы (клиент 2 + сервис 1) (через 10 с)
 
 == 8. Запрос без traceparent и со строкой запроса: сервис начинает свою трассу и возвращает её id; строки запроса в логе нет
-  [10:43:04] ответ: {"outcome":"COMPLETED","objectId":"wh-01/2026-12-01_1.csv","fileVersion":"sha256:7b46b30fe20e32ec7514728e1ce6ce66195d55b799d3741bc4441f31441fae21","description":"загружен","detail":"применено строк 6, не применено — в остатках отчёт новее: 0","traceId":"771b7ea945d54e9e8bcee5ab6fbc8a50"}
-  [10:43:06] сервис: строк с этим trace.id 13, разных span.id 3
-    771b7ea9… | be9205ba2b68b996 | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2026-12-01_1.csv
-    771b7ea9… | be9205ba2b68b996 | INFO | batch-processing | POST /imports | Файл file:/data/wh-01/2026-12-01_1.csv: склад wh-01, 2026-12-01, смена 1, версия sha256:7b46b30fe20e
-    771b7ea9… | be9205ba2b68b996 | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{va
-    771b7ea9… | 75ad005c4a65b083 | INFO | batch-processing | POST /imports | Старт загрузки: файл file:/data/wh-01/2026-12-01_1.csv, запуск 4, экземпляр задания 4
-    771b7ea9… | 75ad005c4a65b083 | INFO | batch-processing | POST /imports | Executing step: [loadStep]
-    771b7ea9… | 75ad005c4a65b083 | INFO | batch-processing | POST /imports | Step: [loadStep] executed in 33ms
-    771b7ea9… | 75ad005c4a65b083 | INFO | batch-processing | POST /imports | Лояльность по loyality_data: найдено в справочнике 4, признак изменён у 3, нет в справочнике 2
-    771b7ea9… | 75ad005c4a65b083 | INFO | batch-processing | POST /imports | Executing step: [applyStep]
-    771b7ea9… | 833bc9d7688b8351 | INFO | batch-processing | POST /imports | Отчёт применён к остаткам (склад wh-01, 2026-12-01, смена 1): строк файла 6, применено 6, не примене
-    771b7ea9… | 75ad005c4a65b083 | INFO | batch-processing | POST /imports | Step: [applyStep] executed in 36ms
-    771b7ea9… | be9205ba2b68b996 | INFO | batch-processing | POST /imports | Загрузка COMPLETED: файл file:/data/wh-01/2026-12-01_1.csv, запуск 4, прочитано 6, в промежуточную т
-    771b7ea9… | be9205ba2b68b996 | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{v
-    771b7ea9… | be9205ba2b68b996 | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2026-12-01_1.csv (версия sha256:7b46b30fe20e): COMPLETED, код выхода 
-  OK   сервис создал свою трассу (771b7ea9…), строк с ней 13
+  [23:44:43] ответ: {"outcome":"COMPLETED","objectId":"wh-01/2026-12-01_1.csv","fileVersion":"sha256:7b46b30fe20e32ec7514728e1ce6ce66195d55b799d3741bc4441f31441fae21","description":"загружен","detail":"применено строк 6, не применено — в остатках отчёт новее: 0","traceId":"26cd1d9ac69394ea98d46942abd820e0"}
+  [23:44:44] сервис: строк с этим trace.id 13, разных span.id 3
+    26cd1d9a… | 93484c96dca8079c | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2026-12-01_1.csv
+    26cd1d9a… | 93484c96dca8079c | INFO | batch-processing | POST /imports | Файл file:/data/wh-01/2026-12-01_1.csv: склад wh-01, 2026-12-01, смена 1, версия sha256:7b46b30fe20e
+    26cd1d9a… | 93484c96dca8079c | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{va
+    26cd1d9a… | a7d252847c133970 | INFO | batch-processing | POST /imports | Старт загрузки: файл file:/data/wh-01/2026-12-01_1.csv, запуск 4, экземпляр задания 4
+    26cd1d9a… | a7d252847c133970 | INFO | batch-processing | POST /imports | Executing step: [loadStep]
+    26cd1d9a… | a7d252847c133970 | INFO | batch-processing | POST /imports | Step: [loadStep] executed in 25ms
+    26cd1d9a… | a7d252847c133970 | INFO | batch-processing | POST /imports | Лояльность по loyality_data: найдено в справочнике 4, признак изменён у 3, нет в справочнике 2
+    26cd1d9a… | a7d252847c133970 | INFO | batch-processing | POST /imports | Executing step: [applyStep]
+    26cd1d9a… | b13ec83e7e996bb8 | INFO | batch-processing | POST /imports | Отчёт применён к остаткам (склад wh-01, 2026-12-01, смена 1): строк файла 6, применено 6, не примене
+    26cd1d9a… | a7d252847c133970 | INFO | batch-processing | POST /imports | Step: [applyStep] executed in 22ms
+    26cd1d9a… | 93484c96dca8079c | INFO | batch-processing | POST /imports | Загрузка COMPLETED: файл file:/data/wh-01/2026-12-01_1.csv, запуск 4, прочитано 6, в промежуточную т
+    26cd1d9a… | 93484c96dca8079c | INFO | batch-processing | POST /imports | Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{v
+    26cd1d9a… | 93484c96dca8079c | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2026-12-01_1.csv (версия sha256:7b46b30fe20e): COMPLETED, код выхода 
+  OK   сервис создал свою трассу (26cd1d9a…), строк с ней 13
   OK   строки этой трассы в Elasticsearch (13) (через 13 с)
   OK   слова secret нет ни в выводе сервиса, ни в Elasticsearch
 
 == 9. Push-запрос Pub/Sub по-прежнему работает: своя трасса, url.path=/pubsub/push
-  [10:43:21] push: HTTP 200
+  [23:44:59] push: HTTP 200
   OK   строки запроса /pubsub/push с trace.id есть (12)
-    9175891b… | b12cc33ce1874307 | INFO | batch-processing | POST /pubsub/push | Файл file:/data/wh-01/2026-12-01_2.csv: склад wh-01, 2026-12-01, смена 2, версия sha256:2b6c9adb9340
-    9175891b… | b12cc33ce1874307 | INFO | batch-processing | POST /pubsub/push | Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{va
-    9175891b… | 94e664b21794f944 | INFO | batch-processing | POST /pubsub/push | Старт загрузки: файл file:/data/wh-01/2026-12-01_2.csv, запуск 5, экземпляр задания 5
-    9175891b… | 94e664b21794f944 | INFO | batch-processing | POST /pubsub/push | Executing step: [loadStep]
-    9175891b… | 94e664b21794f944 | INFO | batch-processing | POST /pubsub/push | Step: [loadStep] executed in 25ms
-    9175891b… | 94e664b21794f944 | INFO | batch-processing | POST /pubsub/push | Лояльность по loyality_data: найдено в справочнике 1, признак изменён у 1, нет в справочнике 2
-    9175891b… | 94e664b21794f944 | INFO | batch-processing | POST /pubsub/push | Executing step: [applyStep]
-    9175891b… | 7099a9831329a567 | INFO | batch-processing | POST /pubsub/push | Отчёт применён к остаткам (склад wh-01, 2026-12-01, смена 2): строк файла 3, применено 3, не примене
-    9175891b… | 94e664b21794f944 | INFO | batch-processing | POST /pubsub/push | Step: [applyStep] executed in 20ms
-    9175891b… | b12cc33ce1874307 | INFO | batch-processing | POST /pubsub/push | Загрузка COMPLETED: файл file:/data/wh-01/2026-12-01_2.csv, запуск 5, прочитано 3, в промежуточную т
-    9175891b… | b12cc33ce1874307 | INFO | batch-processing | POST /pubsub/push | Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{v
-    9175891b… | b12cc33ce1874307 | INFO | batch-processing | POST /pubsub/push | Итог по файлу file:/data/wh-01/2026-12-01_2.csv (версия sha256:2b6c9adb9340): COMPLETED, код выхода 
+    ac32df7b… | c75d10c79c43d7ae | INFO | batch-processing | POST /pubsub/push | Файл file:/data/wh-01/2026-12-01_2.csv: склад wh-01, 2026-12-01, смена 2, версия sha256:2b6c9adb9340
+    ac32df7b… | c75d10c79c43d7ae | INFO | batch-processing | POST /pubsub/push | Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{va
+    ac32df7b… | eac6c688a79085ca | INFO | batch-processing | POST /pubsub/push | Старт загрузки: файл file:/data/wh-01/2026-12-01_2.csv, запуск 5, экземпляр задания 5
+    ac32df7b… | eac6c688a79085ca | INFO | batch-processing | POST /pubsub/push | Executing step: [loadStep]
+    ac32df7b… | eac6c688a79085ca | INFO | batch-processing | POST /pubsub/push | Step: [loadStep] executed in 22ms
+    ac32df7b… | eac6c688a79085ca | INFO | batch-processing | POST /pubsub/push | Лояльность по loyality_data: найдено в справочнике 1, признак изменён у 1, нет в справочнике 2
+    ac32df7b… | eac6c688a79085ca | INFO | batch-processing | POST /pubsub/push | Executing step: [applyStep]
+    ac32df7b… | b987251335c3e8c4 | INFO | batch-processing | POST /pubsub/push | Отчёт применён к остаткам (склад wh-01, 2026-12-01, смена 2): строк файла 3, применено 3, не примене
+    ac32df7b… | eac6c688a79085ca | INFO | batch-processing | POST /pubsub/push | Step: [applyStep] executed in 20ms
+    ac32df7b… | c75d10c79c43d7ae | INFO | batch-processing | POST /pubsub/push | Загрузка COMPLETED: файл file:/data/wh-01/2026-12-01_2.csv, запуск 5, прочитано 3, в промежуточную т
+    ac32df7b… | c75d10c79c43d7ae | INFO | batch-processing | POST /pubsub/push | Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{v
+    ac32df7b… | c75d10c79c43d7ae | INFO | batch-processing | POST /pubsub/push | Итог по файлу file:/data/wh-01/2026-12-01_2.csv (версия sha256:2b6c9adb9340): COMPLETED, код выхода 
 
 == 10. Метрики задания 5 видят и новый эндпоинт: RED для POST /imports, таймеры задания Spring Batch
-  [10:43:42] запросы POST /imports по статусу (http_server_requests_seconds_count):
+  [23:45:20] запросы POST /imports по статусу (http_server_requests_seconds_count):
     {status="400"} => 1
     {status="404"} => 1
     {status="409"} => 0
@@ -206,11 +206,11 @@ prometheus-agent: prom/prometheus:v3.16.0 — Up 56 seconds (healthy)
     {status="200"} => 4
   OK   ряды 409 и 503 для POST /imports есть с нулём ещё до первого такого ответа (панель «Errors — ответы POST /imports с ошибкой»)
   OK   в основном Prometheus есть запросы /imports со статусами 200, 404 и 422
-  [10:43:44] таймер задания Spring Batch (его ряды даёт BatchObservabilityBeanPostProcessor из автонастройки actuator):
+  [23:45:21] таймер задания Spring Batch (его ряды даёт BatchObservabilityBeanPostProcessor из автонастройки actuator):
     {spring_batch_job_status="COMPLETED"} => 4
     {spring_batch_job_status="FAILED"} => 1
   OK   таймер spring_batch_job_seconds_count считает завершённые задания
-  [10:43:45] таймеры шагов (ряды loadStep и applyStep создаются при старте с нулём, задание 5):
+  [23:45:22] таймеры шагов (ряды loadStep и applyStep создаются при старте с нулём, задание 5):
     {spring_batch_step_name="applyStep", spring_batch_step_status="COMPLETED"} => 4
     {spring_batch_step_name="applyStep", spring_batch_step_status="FAILED"} => 0
     {spring_batch_step_name="loadStep", spring_batch_step_status="COMPLETED"} => 4
@@ -218,87 +218,87 @@ prometheus-agent: prom/prometheus:v3.16.0 — Up 56 seconds (healthy)
   OK   есть ряды таймеров шагов loadStep и applyStep для COMPLETED и FAILED (4)
 
 == 11. Сервис остановлен: клиент пишет ERROR со своим trace.id и выходит с кодом 2
-  [10:43:56] клиент (код выхода 2):
-    29af4895… | 9070448bda7481c0 | INFO | import-client | POST /imports | Запускаю загрузку файла wh-01/2026-12-02_1.csv: POST http://loader:8080/imports, traceparent 00-29af
-    29af4895… | 9070448bda7481c0 | ERROR | import-client | POST /imports | Сервис загрузки недоступен: curl: (6) Could not resolve host: loader (Domain name not found)
+  [23:45:35] клиент (код выхода 2):
+    b0b2bcab… | 78837cc38925ee91 | INFO | import-client | POST /imports | Запускаю загрузку файла wh-01/2026-12-02_1.csv: POST http://loader:8080/imports, traceparent 00-b0b2
+    b0b2bcab… | 78837cc38925ee91 | ERROR | import-client | POST /imports | Сервис загрузки недоступен: curl: (6) Could not resolve host: loader (Domain name not found)
   OK   клиент: код выхода 2
-  OK   строки клиента этой трассы в Elasticsearch (2), сервиса нет (через 13 с)
+  OK   строки клиента этой трассы в Elasticsearch (2), сервиса нет (через 12 с)
   OK   в Jaeger трасса сценария 11 — один спан клиента со статусом ERROR (через 1 с)
-    import-client | POST /imports | 9070448bda7481c0 | - | 8236 мс | ERROR
-  [10:44:24] loader снова: Up 11 seconds (healthy)
+    import-client | POST /imports | 78837cc38925ee91 | - | 8893 мс | ERROR
+  [23:46:02] loader снова: Up 11 seconds (healthy)
 
 == 12. Параметры пути: POST /imports;token=secret — в url.path только путь, данных клиента в логе нет
-  [10:44:24] ответ: HTTP 200 {"outcome":"ALREADY_LOADED","objectId":"wh-01/2026-11-30_1.csv","fileVersion":"sha256:b90b4ffffcd2b0147f5470c06c0acd89073a8f35175c1ac4e01bc9aa4c9c2f4f","description":"эта версия файла уже загружена","detail":null,"traceId":"5754cbc66d90e3aa25e3937d1d53cae2"}
-  [10:44:25] сервис: строк с этим trace.id 4, разных span.id 1
-    5754cbc6… | 60a503cbc992f13b | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2026-11-30_1.csv
-    5754cbc6… | 60a503cbc992f13b | INFO | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv: склад wh-01, 2026-11-30, смена 1, версия sha256:b90b4ffffcd2
-    5754cbc6… | 60a503cbc992f13b | WARN | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv этой версии уже загружен успешно, повторная загрузка не нужна
-    5754cbc6… | 60a503cbc992f13b | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2026-11-30_1.csv (версия sha256:b90b4ffffcd2): ALREADY_LOADED, код вы
+  [23:46:02] ответ: HTTP 200 {"outcome":"ALREADY_LOADED","objectId":"wh-01/2026-11-30_1.csv","fileVersion":"sha256:b90b4ffffcd2b0147f5470c06c0acd89073a8f35175c1ac4e01bc9aa4c9c2f4f","description":"эта версия файла уже загружена","detail":null,"traceId":"34c603c4dd9c532f6124961a5c7f19b9"}
+  [23:46:03] сервис: строк с этим trace.id 4, разных span.id 1
+    34c603c4… | 4b3dd412823113bb | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2026-11-30_1.csv
+    34c603c4… | 4b3dd412823113bb | INFO | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv: склад wh-01, 2026-11-30, смена 1, версия sha256:b90b4ffffcd2
+    34c603c4… | 4b3dd412823113bb | WARN | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv этой версии уже загружен успешно, повторная загрузка не нужна
+    34c603c4… | 4b3dd412823113bb | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2026-11-30_1.csv (версия sha256:b90b4ffffcd2): ALREADY_LOADED, код вы
   OK   HTTP 200, строки сервиса с trace.id запроса (4)
   OK   во всех строках этой трассы url.path=/imports
   OK   строки этой трассы в Elasticsearch (4) (через 3 с)
 
 == 13. Обход пути через %2e%2e: HTTP 400 BAD_NAME, загрузка не начата — и для /imports, и для /pubsub/push
-  [10:44:32] клиент (код выхода 1):
-    5e189b74… | b5f79c5606384a96 | INFO | import-client | POST /imports | Запускаю загрузку файла %2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv: POST http://loader:8080/imports, t
-    5e189b74… | b5f79c5606384a96 | ERROR | import-client | POST /imports | Файл %2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv: HTTP 400, BAD_NAME — нужен objectId — путь файла внут
+  [23:46:09] клиент (код выхода 1):
+    db95e277… | 62e550a8496b311e | INFO | import-client | POST /imports | Запускаю загрузку файла %2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv: POST http://loader:8080/imports, t
+    db95e277… | 62e550a8496b311e | ERROR | import-client | POST /imports | Файл %2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv: HTTP 400, BAD_NAME — нужен objectId — путь файла внут
   OK   клиент: код 1, HTTP 400, BAD_NAME
-  [10:44:34] сервис: строк с этим trace.id 1, разных span.id 1
-    5e189b74… | fb047943a9f82c46 | ERROR | batch-processing | POST /imports | Запрос на загрузку без корректного objectId: %2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv
-  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 5e189b74… — 1
+  [23:46:11] сервис: строк с этим trace.id 1, разных span.id 1
+    db95e277… | fd60850beacf5415 | ERROR | batch-processing | POST /imports | Запрос на загрузку без корректного objectId: %2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv
+  OK   сервис продолжил трассу клиента: строк сервиса с trace.id db95e277… — 1
   OK   в Elasticsearch все 3 строки трассы (клиент 2 + сервис 1) (через 9 с)
   OK   у сервиса одна строка — отказ, файл не открывался
   OK   push с тем же objectId: HTTP 400 (400)
 
 == 14. Нет ответа за TIMEOUT_SECONDS: клиент выходит с кодом 3, а загрузка продолжается — её итог находится по trace.id
-  [10:44:44] файл на 400000 строк, клиент ждёт 3 с
-  [10:44:50] клиент (код выхода 3):
-    1dccd8f9… | c5cfb626b1263585 | INFO | import-client | POST /imports | Запускаю загрузку файла generated/wh-big/2026-12-05_1.csv: POST http://loader:8080/imports, tracepar
-    1dccd8f9… | c5cfb626b1263585 | ERROR | import-client | POST /imports | Нет ответа за 3 с, загрузка могла продолжиться — проверить по trace.id 1dccd8f9d9a05918de5e68165618b
+  [23:46:23] файл на 400000 строк, клиент ждёт 3 с
+  [23:46:28] клиент (код выхода 3):
+    02b53e35… | a38e8b955c32e9f3 | INFO | import-client | POST /imports | Запускаю загрузку файла generated/wh-big/2026-12-05_1.csv: POST http://loader:8080/imports, tracepar
+    02b53e35… | a38e8b955c32e9f3 | ERROR | import-client | POST /imports | Нет ответа за 3 с, загрузка могла продолжиться — проверить по trace.id 02b53e3521a4478bf2383b7d923bc
   OK   клиент: код выхода 3, ERROR «Нет ответа за 3 с … проверить по trace.id»
-  OK   сервис закончил загрузку этой трассы и написал строку итога (через 93 с)
-  [10:46:25] строки сервиса этой трассы — 13, итог:
-    1dccd8f9… | 4a36739bdc235ef7 | INFO | batch-processing | POST /imports | Итог по файлу file:/data/generated/wh-big/2026-12-05_1.csv (версия sha256:702876e64766): COMPLETED, 
+  OK   сервис закончил загрузку этой трассы и написал строку итога (через 91 с)
+  [23:48:02] строки сервиса этой трассы — 13, итог:
+    02b53e35… | e4961fdb85d85085 | INFO | batch-processing | POST /imports | Итог по файлу file:/data/generated/wh-big/2026-12-05_1.csv (версия sha256:702876e64766): COMPLETED, 
   OK   итог загрузки, от которой клиент не дождался ответа, — COMPLETED
-  OK   строка итога этой трассы в Elasticsearch (через 13 с)
+  OK   строка итога этой трассы в Elasticsearch (через 9 с)
 
 == 15. Jaeger недоступен: клиент пишет WARN, что спан не отправлен, а загрузка и код выхода — как обычно
-  [10:46:50] клиент (код выхода 0):
-    1a307536… | 05feea8bcd3cf676 | INFO | import-client | POST /imports | Запускаю загрузку файла wh-01/2026-11-30_1.csv: POST http://loader:8080/imports, traceparent 00-1a30
-    1a307536… | 05feea8bcd3cf676 | INFO | import-client | POST /imports | Файл wh-01/2026-11-30_1.csv: HTTP 200, ALREADY_LOADED — эта версия файла уже загружена, 47 мс
-    1a307536… | 05feea8bcd3cf676 | WARN | import-client | POST /imports | Спан клиента не отправлен в Jaeger (http://jaeger-missing:4318/v1/traces): curl 28, HTTP 000. Загруз
+  [23:48:23] клиент (код выхода 0):
+    67aa0a03… | 93f5f53ac39a0c85 | INFO | import-client | POST /imports | Запускаю загрузку файла wh-01/2026-11-30_1.csv: POST http://loader:8080/imports, traceparent 00-67aa
+    67aa0a03… | 93f5f53ac39a0c85 | INFO | import-client | POST /imports | Файл wh-01/2026-11-30_1.csv: HTTP 200, ALREADY_LOADED — эта версия файла уже загружена, 40 мс
+    67aa0a03… | 93f5f53ac39a0c85 | WARN | import-client | POST /imports | Спан клиента не отправлен в Jaeger (http://jaeger-missing:4318/v1/traces): curl 28, HTTP 000. Загруз
   OK   клиент: код 0, HTTP 200, ALREADY_LOADED
   OK   третья строка клиента — WARN «Спан клиента не отправлен в Jaeger»
-  [10:46:51] сервис: строк с этим trace.id 4, разных span.id 1
-    1a307536… | cd3c0660da8f009f | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2026-11-30_1.csv
-    1a307536… | cd3c0660da8f009f | INFO | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv: склад wh-01, 2026-11-30, смена 1, версия sha256:b90b4ffffcd2
-    1a307536… | cd3c0660da8f009f | WARN | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv этой версии уже загружен успешно, повторная загрузка не нужна
-    1a307536… | cd3c0660da8f009f | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2026-11-30_1.csv (версия sha256:b90b4ffffcd2): ALREADY_LOADED, код вы
-  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 1a307536… — 4
+  [23:48:25] сервис: строк с этим trace.id 4, разных span.id 1
+    67aa0a03… | 5769861cdb86cef3 | INFO | batch-processing | POST /imports | Запрос на загрузку файла wh-01/2026-11-30_1.csv
+    67aa0a03… | 5769861cdb86cef3 | INFO | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv: склад wh-01, 2026-11-30, смена 1, версия sha256:b90b4ffffcd2
+    67aa0a03… | 5769861cdb86cef3 | WARN | batch-processing | POST /imports | Файл file:/data/wh-01/2026-11-30_1.csv этой версии уже загружен успешно, повторная загрузка не нужна
+    67aa0a03… | 5769861cdb86cef3 | INFO | batch-processing | POST /imports | Итог по файлу file:/data/wh-01/2026-11-30_1.csv (версия sha256:b90b4ffffcd2): ALREADY_LOADED, код вы
+  OK   сервис продолжил трассу клиента: строк сервиса с trace.id 67aa0a03… — 4
   OK   в Elasticsearch все 7 строки трассы (клиент 3 + сервис 4) (через 0 с)
   OK   спаны сервиса этой трассы в Jaeger есть (через 1 с)
   OK   спана клиента этой трассы в Jaeger нет
 
 == 16. Режим cli: тот же образ с профилем cli загружает файл при старте и выходит с кодом 0, строки задания — с trace.id и span.id
-  [10:47:03] контейнер app с профилем cli: код выхода 0, строк 22, из них с trace.id 7:
+  [23:48:36] контейнер app с профилем cli: код выхода 0, строк 22, из них с trace.id 7:
     -… | - | INFO | batch-processing |   | Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar st
     -… | - | INFO | batch-processing |   | The following 1 profile is active: "cli"
     -… | - | INFO | batch-processing |   | HikariPool-1 - Starting...
-    -… | - | INFO | batch-processing |   | HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@2f74900b
+    -… | - | INFO | batch-processing |   | HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7650ded6
     -… | - | INFO | batch-processing |   | HikariPool-1 - Start completed.
-    -… | - | INFO | batch-processing |   | Started BatchProcessingApplication in 5.894 seconds (process running for 6.767)
+    -… | - | INFO | batch-processing |   | Started BatchProcessingApplication in 5.121 seconds (process running for 5.933)
     -… | - | INFO | batch-processing |   | Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты
     -… | - | INFO | batch-processing |   | Файл file:/data/wh-01/2026-12-02_1.csv: склад wh-01, 2026-12-02, смена 1, версия sha256:38240af09329
     -… | - | INFO | batch-processing |   | Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{va
-    786ffaea… | edf51329d768aad2 | INFO | batch-processing |   | Старт загрузки: файл file:/data/wh-01/2026-12-02_1.csv, запуск 7, экземпляр задания 7
-    786ffaea… | edf51329d768aad2 | INFO | batch-processing |   | Executing step: [loadStep]
-    786ffaea… | edf51329d768aad2 | INFO | batch-processing |   | Step: [loadStep] executed in 185ms
-    786ffaea… | edf51329d768aad2 | INFO | batch-processing |   | Лояльность по loyality_data: найдено в справочнике 1, признак изменён у 1, нет в справочнике 1
-    786ffaea… | edf51329d768aad2 | INFO | batch-processing |   | Executing step: [applyStep]
-    786ffaea… | 5983eecece85d9c7 | INFO | batch-processing |   | Отчёт применён к остаткам (склад wh-01, 2026-12-02, смена 1): строк файла 2, применено 2, не примене
-    786ffaea… | edf51329d768aad2 | INFO | batch-processing |   | Step: [applyStep] executed in 66ms
+    a0af2a0d… | 5c07e14da0430461 | INFO | batch-processing |   | Старт загрузки: файл file:/data/wh-01/2026-12-02_1.csv, запуск 7, экземпляр задания 7
+    a0af2a0d… | 5c07e14da0430461 | INFO | batch-processing |   | Executing step: [loadStep]
+    a0af2a0d… | 5c07e14da0430461 | INFO | batch-processing |   | Step: [loadStep] executed in 190ms
+    a0af2a0d… | 5c07e14da0430461 | INFO | batch-processing |   | Лояльность по loyality_data: найдено в справочнике 1, признак изменён у 1, нет в справочнике 1
+    a0af2a0d… | 5c07e14da0430461 | INFO | batch-processing |   | Executing step: [applyStep]
+    a0af2a0d… | 588b83294052e084 | INFO | batch-processing |   | Отчёт применён к остаткам (склад wh-01, 2026-12-02, смена 1): строк файла 2, применено 2, не примене
+    a0af2a0d… | 5c07e14da0430461 | INFO | batch-processing |   | Step: [applyStep] executed in 28ms
     -… | - | INFO | batch-processing |   | Загрузка COMPLETED: файл file:/data/wh-01/2026-12-02_1.csv, запуск 7, прочитано 2, в промежуточную т
-    -… | - | INFO | batch-processing |   | Время шагов: чтение 9 мс, обработка с поиском лояльности 3 мс, запись в промежуточную таблицу 60 мс,
+    -… | - | INFO | batch-processing |   | Время шагов: чтение 62 мс, обработка с поиском лояльности 3 мс, запись в промежуточную таблицу 10 мс
     -… | - | INFO | batch-processing |   | Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{v
     -… | - | INFO | batch-processing |   | Итог по файлу file:/data/wh-01/2026-12-02_1.csv (версия sha256:38240af09329): COMPLETED, код выхода 
     -… | - | INFO | batch-processing |   | HikariPool-1 - Shutdown initiated...
@@ -306,41 +306,59 @@ prometheus-agent: prom/prometheus:v3.16.0 — Up 56 seconds (healthy)
   OK   код выхода 0
   OK   профиль cli, веб-сервер не запускался
   OK   задание запущено при старте и завершилось: «Загрузка COMPLETED»
-  OK   строки задания (старт, шаги, применение отчёта) — с trace.id 786ffaea… и span.id: 7
-  OK   строки задания с этим trace.id в Elasticsearch (7) (через 7 с)
-  OK   трасса режима cli в Jaeger: задание — корень, под ним шаги (через 1 с)
-    batch-processing | import-product-job | edf51329d768aad2 | - | 326 мс | -
-    batch-processing | load-step | 6ed044d9351c8b44 | edf51329d768aad2 | 195 мс | -
-    batch-processing | apply-step | 5983eecece85d9c7 | edf51329d768aad2 | 71 мс | -
+  OK   строки задания (старт, шаги, применение отчёта) — с trace.id a0af2a0d… и span.id: 7
+  OK   строки задания с этим trace.id в Elasticsearch (7) (через 6 с)
+  OK   трасса режима cli в Jaeger: задание — корень, под ним шаги (через 2 с)
+    batch-processing | apply-step | 588b83294052e084 | 5c07e14da0430461 | 33 мс | -
+    batch-processing | load-step | 4a8bf838c90692ce | 5c07e14da0430461 | 252 мс | -
+    batch-processing | import-product-job | 5c07e14da0430461 | - | 343 мс | -
   OK   loader по-прежнему в режиме service: POST /imports того же файла — HTTP 200 ALREADY_LOADED
 
 == Итог
-  [10:47:12] logstash --config.test_and_exit для конвейера стенда (отдельный контейнер, только каталог конвейера):
+  [23:48:45] logstash --config.test_and_exit для конвейера стенда (отдельный контейнер, только каталог конвейера):
     Configuration OK
   OK   конвейер Logstash: Configuration OK
   OK   строк о spring.batch.job.active в логе сервиса за прогон — 0
   OK   слова secret нет ни в выводе сервиса, ни в Elasticsearch (в том числе url.path:*secret*)
-  [10:47:25] память контейнеров стенда (docker stats --no-stream):
-msa5-task6-alertmanager-1: 27.98MiB / 100MiB (27.98%)
-msa5-task6-elasticsearch-1: 1.229GiB / 1.5GiB (81.96%)
-msa5-task6-filebeat-1: 57.85MiB / 200MiB (28.92%)
-msa5-task6-grafana-1: 346.4MiB / 448MiB (77.33%)
-msa5-task6-jaeger-1: 17.88MiB / 256MiB (6.98%)
-msa5-task6-kibana-1: 967.6MiB / 1.367GiB (69.11%)
-msa5-task6-loader-1: 218.5MiB / 512MiB (42.67%)
-msa5-task6-logstash-1: 621.5MiB / 768MiB (80.92%)
-msa5-task6-mailpit-1: 20.51MiB / 100MiB (20.51%)
-msa5-task6-postgresdb-1: 184.6MiB / 256MiB (72.13%)
-msa5-task6-prometheus-1: 59.48MiB / 400MiB (14.87%)
-msa5-task6-prometheus-agent-1: 53.68MiB / 200MiB (26.84%)
-  [10:47:28] строк по сервисам и потокам за прогон:
-    {"aggregations":{"s":{"buckets":[{"key":"batch-processing","doc_count":177,"i":{"buckets":[{"key":".ds-batch-app-2026.12.08-000001","doc_count":146},{"key":".ds-batch-errors-2026.12.08-000001","doc_count":31}]}},{"key":"import-client","doc_count":23,"i":{"buckets":[{"key":".ds-batch-app-2026.12.08-000001","doc_count":15},{"key":".ds-batch-errors-2026.12.08-000001","doc_count":8}]}}]}}}
-  [10:47:28] сервисы в Jaeger: {"services":["jaeger","import-client","batch-processing"]} (jaeger — собственные трассы Jaeger во встроенной конфигурации)
+  [23:48:57] память контейнеров стенда (docker stats --no-stream):
+msa5-t6c-alertmanager-1: 28.89MiB / 100MiB (28.89%)
+msa5-t6c-elasticsearch-1: 1.236GiB / 1.5GiB (82.38%)
+msa5-t6c-filebeat-1: 71.06MiB / 200MiB (35.53%)
+msa5-t6c-grafana-1: 352.6MiB / 448MiB (78.72%)
+msa5-t6c-jaeger-1: 41.7MiB / 256MiB (16.29%)
+msa5-t6c-kibana-1: 1000MiB / 1.367GiB (71.45%)
+msa5-t6c-loader-1: 211.6MiB / 512MiB (41.34%)
+msa5-t6c-logstash-1: 600.4MiB / 768MiB (78.18%)
+msa5-t6c-mailpit-1: 11.69MiB / 100MiB (11.69%)
+msa5-t6c-postgresdb-1: 181.8MiB / 256MiB (71.01%)
+msa5-t6c-prometheus-1: 56.3MiB / 400MiB (14.08%)
+msa5-t6c-prometheus-agent-1: 48.31MiB / 200MiB (24.15%)
+  [23:49:00] состояние контейнеров в конце прогона: имя | сервис | статус | health | перезапусков | код выхода | OOMKilled | время запуска; снимок до сценариев — logs/state-before.txt
+    msa5-t6c-alertmanager-1 alertmanager running healthy 0 0 false 2026-12-10T20:41:21.659588139Z
+    msa5-t6c-elasticsearch-1 elasticsearch running healthy 0 0 false 2026-12-10T20:41:20.442471597Z
+    msa5-t6c-es-setup-1 es-setup exited - 0 0 false 2026-12-10T20:41:41.27195737Z
+    msa5-t6c-filebeat-1 filebeat running healthy 0 0 false 2026-12-10T20:41:58.821061378Z
+    msa5-t6c-grafana-1 grafana running healthy 0 0 false 2026-12-10T20:41:33.58821907Z
+    msa5-t6c-jaeger-1 jaeger running healthy 0 0 false 2026-12-10T20:41:21.038273548Z
+    msa5-t6c-kibana-1 kibana running healthy 0 0 false 2026-12-10T20:41:42.663436443Z
+    msa5-t6c-kibana-setup-1 kibana-setup exited - 0 0 false 2026-12-10T20:42:28.491418898Z
+    msa5-t6c-loader-1 loader running healthy 0 0 false 2026-12-10T20:45:50.610353592Z
+    msa5-t6c-logstash-1 logstash running healthy 0 0 false 2026-12-10T20:41:42.981901299Z
+    msa5-t6c-mailpit-1 mailpit running healthy 0 0 false 2026-12-10T20:41:20.772691322Z
+    msa5-t6c-postgresdb-1 postgresdb running healthy 0 0 false 2026-12-10T20:41:21.352185668Z
+    msa5-t6c-prometheus-1 prometheus running healthy 0 0 false 2026-12-10T20:41:27.480388553Z
+    msa5-t6c-prometheus-agent-1 prometheus-agent running healthy 0 0 false 2026-12-10T20:41:33.292294409Z
+  OK   все контейнеры стенда работают и healthy; разовые es-setup и kibana-setup завершились с кодом 0
+  OK   ни один контейнер не был убит нехваткой памяти (OOMKilled=false)
+  OK   ни один контейнер не перезапускался: RestartCount и время запуска те же, что до сценариев (loader исключён — его останавливает сценарий 11)
+  [23:49:00] строк по сервисам и потокам за прогон:
+    {"aggregations":{"s":{"buckets":[{"key":"batch-processing","doc_count":177,"i":{"buckets":[{"key":".ds-batch-app-2026.12.10-000001","doc_count":146},{"key":".ds-batch-errors-2026.12.10-000001","doc_count":31}]}},{"key":"import-client","doc_count":23,"i":{"buckets":[{"key":".ds-batch-app-2026.12.10-000001","doc_count":15},{"key":".ds-batch-errors-2026.12.10-000001","doc_count":8}]}}]}}}
+  [23:49:01] сервисы в Jaeger: {"services":["import-client","batch-processing","jaeger"]} (jaeger — собственные трассы Jaeger во встроенной конфигурации)
   OK   в Jaeger есть сервисы batch-processing и import-client
-  [10:47:28] спаны batch-processing в Jaeger: import-product-job,http post /imports,http post /pubsub/push,apply-step,load-step
+  [23:49:01] спаны batch-processing в Jaeger: apply-step,load-step,import-product-job,http post /imports,http post /pubsub/push
   OK   спанов служебных путей (/ready, /actuator) в Jaeger нет, хотя проверка здоровья ходит на /ready каждые 2 с
   OK   в batch-app нет WARN, ERROR и неуспешных итогов
-  [10:47:28] trace.id для скриншотов Kibana — logs/traces.env
-  [10:47:29] контейнеры клиента удалены
+  [23:49:01] trace.id для скриншотов Kibana — logs/traces.env
+  [23:49:02] разовые контейнеры прогона удалены: клиент (сценарии 1–15) и app профиля cli (сценарий 16)
 
 ИТОГ: проверок не прошло — 0, прогон 6 мин

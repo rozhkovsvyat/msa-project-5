@@ -12,7 +12,7 @@ set -uo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash на Windows не должен переписывать пути вида /data/...
 cd "$(dirname "$0")"
 eval "$(grep -E '^[A-Z_]+=' .env | tr -d '\r')"
-P=msa5-task6
+P=${COMPOSE_PROJECT_NAME:-msa5-task6} # имя проекта compose: по умолчанию из compose-файла, можно задать своё, чтобы поднять стенд рядом с другим
 FAILS=0
 T0=$(date +%s)
 LOADER=http://127.0.0.1:18080
