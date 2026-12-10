@@ -1,7 +1,30 @@
-# Скрипты и конфигурации стендов выполняются в Linux-контейнерах и bash — только LF.
-*.sh   text eol=lf
-*.py   text eol=lf
-*.sql  text eol=lf
-*.yml  text eol=lf
-*.yaml text eol=lf
-*.md   text eol=lf
+# Один файл на весь репозиторий: правила действуют во всех папках заданий.
+# Эти файлы читают Linux-контейнеры (PostgreSQL, bash, Gradle, Logstash, Elasticsearch, Prometheus, Kibana)
+# и скрипты стендов, поэтому переводы строк — только LF. Без этого Git на Windows (core.autocrlf=true)
+# при клоне поставит CRLF, и `sh ./gradlew`, `set -eu` в скриптах настройки ELK, скрипт клиента
+# и конфиги контейнеров сломаются.
+*.sh         text eol=lf
+*.py         text eol=lf
+*.sql        text eol=lf
+*.csv        text eol=lf
+*.yml        text eol=lf
+*.yaml       text eol=lf
+*.conf       text eol=lf
+*.json       text eol=lf
+*.ndjson     text eol=lf
+*.jsonl      text eol=lf
+*.properties text eol=lf
+*.env        text eol=lf
+.env         text eol=lf
+.env.example text eol=lf
+Dockerfile   text eol=lf
+gradlew      text eol=lf
+*.md         text eol=lf
+*.puml       text eol=lf
+*.log        text eol=lf
+*.txt        text eol=lf
+.gitignore     text eol=lf
+.gitattributes text eol=lf
+gradlew.bat  text eol=crlf
+*.jar        binary
+*.png        binary
