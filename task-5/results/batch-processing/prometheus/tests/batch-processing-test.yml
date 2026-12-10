@@ -124,7 +124,7 @@ tests:
               team: warehouse-integration
             exp_annotations:
               summary: "Загрузка отчётов медленнее цели: 40.0 с на 2 000 строк при цели 30 с"
-              description: "Среднее время загрузки за 15 минут — 40.0 с на 2 000 строк. Смотрите в Grafana время шагов (чтение, обработка, запись, применение) и насыщенность пула соединений."
+              description: "Среднее время загрузки за 15 минут — 40.0 с на 2 000 строк. Смотрите в Grafana время шагов loadStep и applyStep и насыщенность пула соединений."
               runbook: "README.md, раздел «Что делать по тревоге»: ImportJobSlow"
 
   - name: большой файл в норме — 400 000 строк за 98 с тревоги не дают
@@ -158,6 +158,20 @@ tests:
         values: '0+0.2x20'
       - series: 'import_rows_read_total{job="batch-processing"}'
         values: '0x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ImportJobSlow
+        exp_alerts: []
+
+  - name: медленные, но мелкие файлы (75 строк в минуту) тревоги не дают — за 15 минут меньше 2 000 строк
+    # Слепое пятно правила, оно записано риском в ADR-006: при потоке меньше 2 000 строк за 15 минут тревоги нет,
+    # хотя скорость в пересчёте на 2 000 строк больше 1 000 с.
+    interval: 1m
+    input_series:
+      - series: 'spring_batch_job_seconds_sum{job="batch-processing", spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}'
+        values: '0+40x20'
+      - series: 'import_rows_read_total{job="batch-processing"}'
+        values: '0+75x20'
     alert_rule_test:
       - eval_time: 10m
         alertname: ImportJobSlow

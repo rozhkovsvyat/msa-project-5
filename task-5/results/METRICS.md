@@ -28,7 +28,7 @@
 | `import_rows_applied_total`<br>счётчик без меток, свой | Сколько строк изменили остатки. Строки, где в остатках отчёт новее, прочитаны, но не применены |
 | `import_rejected_lines_total`<br>счётчик без меток, свой | Отклонённые строки: ошибка формата или проверки. Рост — склад шлёт кривые файлы |
 | `import_last_success_timestamp_seconds`<br>gauge, метка `warehouse`, свой | Когда у склада последний раз применился отчёт. Склад молчит сутки — повод позвонить. Значение живёт в памяти процесса, поэтому в запросе `max_over_time` за 7 дней: склад не пропадает после рестарта |
-| `spring_batch_job_active_seconds_count`<br>gauge (long task timer), метка `spring_batch_job_active_name`, Spring Batch | Сколько заданий идёт сейчас. Близко к 20 — экземпляр на пределе |
+| `spring_batch_job_active_seconds_count`<br>gauge (long task timer), метка `spring_batch_job_active_name`, Spring Batch | Сколько заданий идёт сейчас (сумма по экземплярам). Близко к 20 на экземпляр — предел |
 | `spring_batch_step_seconds`<br>таймер, метки `spring_batch_step_name` и `spring_batch_step_status`, Spring Batch | Время шагов `loadStep` и `applyStep`. Показывает, где задержка, когда сработала `ImportJobSlow` |
 
 Примеры запросов PromQL, в том же порядке:
@@ -38,7 +38,7 @@
 sum by (outcome) (increase(import_outcomes_total[24h]))
 
 # p95 длительности успешного задания
-histogram_quantile(0.95, sum by (le) (rate(spring_batch_job_seconds_bucket{spring_batch_job_status="COMPLETED"}[15m])))
+histogram_quantile(0.95, sum by (le) (rate(spring_batch_job_seconds_bucket{spring_batch_job_name="importProductJob", spring_batch_job_status="COMPLETED"}[15m])))
 
 # среднее время на 2 000 строк (Н1) — только при ≥ 2 000 строк за 15 мин (ADR-006)
 (
@@ -56,7 +56,7 @@ rate(import_rejected_lines_total[5m]) * 60
 # сколько часов назад у склада последний раз применился отчёт
 (time() - max by (warehouse) (max_over_time(import_last_success_timestamp_seconds[7d]))) / 3600
 
-# сколько заданий идёт сейчас
+# сколько заданий идёт сейчас (сумма по экземплярам; предел 20 — на экземпляр)
 sum(spring_batch_job_active_seconds_count)
 
 # среднее время шага
@@ -94,13 +94,13 @@ sum by (outcome) (rate(import_outcomes_total{outcome=~"BAD_NAME|FUTURE_DATE|IN_P
 histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_bucket[5m])))
 ```
 
-Почему ошибки считаются по исходам, а не по `http_server_requests_seconds_count{status!~"2.."}`: ряд со статусом 400 появляется только с первой ошибкой и сразу равен 1, `rate()` первую ошибку после рестарта не видит. Счётчик исходов создан при старте с нулём.
+Почему ошибки считаются по исходам, а не по `http_server_requests_seconds_count{status!~"2.."}`: ряд со статусом 400 появляется только с первой ошибкой и сразу равен 1, `rate()` первую ошибку после рестарта не видит. Счётчик исходов создан при старте с нулём. Обратная сторона: ответы, которые Spring отдаёт сам до `ImportService` (битый JSON тела, 404, 500), в исходы не попадают — их видно только по `http_server_requests_seconds_count{status!~"2.."}`.
 
-Загрузка идёт в потоке запроса, поэтому время ответа близко ко времени загрузки файла. Граница 30 с — под Н1, верхние до 300 с — под большие файлы.
+Загрузка идёт в потоке запроса, поэтому время ответа близко ко времени загрузки файла. Граница 30 с — под Н1, верхние до 300 с — под большие файлы. p95 в примере считается по всем ответам `/pubsub/push`, и быстрые отказы (400) тянут его вниз: время именно загрузок смотрите по гистограмме `spring_batch_job_seconds` в бизнес-ряду.
 
 ## USE: ресурсы экземпляра
 
-**U** — utilization, загрузка; **S** — saturation, насыщение; **E** — errors, ошибки. Где метрики нет, строка пропущена.
+**U** — utilization, загрузка; **S** — saturation, насыщение; **E** — errors, ошибки. Где своей метрики нет, строка ссылается на метрику другого раздела: у потоков Tomcat насыщение и ошибки видны в RED.
 
 | Ресурс | Метрики |
 |---|---|
@@ -117,7 +117,7 @@ histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_buc
 |---|---|
 | `up{job="batch-processing"}` | Агент собрал метрики сервиса (1) или нет (0). По нему и по `absent(up{...})` — тревога `LoaderDown` |
 | `scrape_duration_seconds` | Сколько длится сбор. Рост — сервис еле отвечает |
-| `process_start_time_seconds` | Рестарты: на дашборде отметки «Рестарт сервиса» |
+| `process_start_time_seconds` | Рестарты: на дашборде отметки «Рестарт сервиса» — первые 60 с жизни процесса |
 
 ## Правила для меток
 
@@ -136,17 +136,11 @@ histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_buc
 
 ## Тревоги
 
-| Тревога | Метрика | Условие | Важность | Кому |
-|---|---|---|---|---|
-| `ImportJobFailed` | `import_outcomes_total` | ошибка данных или пути — сразу; `INFRA_ERROR` — 3 за 10 мин | critical | дежурному |
-| `ImportJobSlow` | `spring_batch_job_seconds_sum`, `import_rows_read_total` | среднее за 15 мин > 30 с на 2 000 строк, держится 5 мин | warning | команде интеграции складов |
-| `LoaderDown` | `up` | 0 или ряда нет 1 мин | critical | дежурному |
-
-Почему эти метрики и пороги, как устроены маршруты и подавление — ADR-006. Что делать по каждой тревоге — README, раздел «Что делать по тревоге».
+Три тревоги: `ImportJobFailed` (critical, дежурному), `ImportJobSlow` (warning, команде интеграции складов) и `LoaderDown` (critical, дежурному). Почему эти метрики и пороги, как устроены маршруты и подавление — [ADR-006](ADR-006-alerting.md). Что делать по каждой тревоге — README, раздел «Что делать по тревоге».
 
 ## Дашборд «Загрузка отчётов об остатках — Spring Batch»
 
-Ставится сам при старте Grafana (provisioning), папка «Загрузка отчётов». Источник данных — основной Prometheus с явным `uid: prometheus-main`. Переменная `instance` — экземпляр сервиса. Счётчики показаны через `rate()` и `increase()`, а не сырыми значениями: сырой счётчик обнуляется при рестарте. Гистограммы — через `histogram_quantile`, gauge (CPU, куча, пул соединений, `up`) — как есть. Пропуски данных (сервис лежал) на графиках видны разрывом, а не соединены линией. На графиках два вида отметок: тревоги в состоянии firing и рестарты сервиса.
+Ставится сам при старте Grafana (provisioning), папка «Загрузка отчётов». Источник данных — основной Prometheus с явным `uid: prometheus-main`. Переменная `instance` — экземпляр сервиса. Счётчики показаны через `rate()` и `increase()`, а не сырыми значениями: сырой счётчик обнуляется при рестарте. Гистограммы — через `histogram_quantile`, gauge (CPU, куча, пул соединений, `up`) — как есть. Пропуски данных (сервис лежал) на графиках видны разрывом, а не соединены линией. На графиках два вида отметок: тревоги в состоянии firing и рестарты сервиса (первые 60 с после старта процесса).
 
 | Ряд | Панели |
 |---|---|

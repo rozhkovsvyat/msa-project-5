@@ -5,7 +5,7 @@
 #   ./scripts/generate-data.sh
 #   ./run-scenarios.sh 2>&1 | tee run-scenarios.log
 # Нужны bash, curl, awk и Docker Compose. Проверено на Git Bash 5 (Windows 11) и Docker Compose v5.5.1.
-# Прогон идёт около 35 минут: тревоги ждут свои окна (for, increase за 5 и 15 минут, group_interval Alertmanager),
+# Прогон идёт около 32 минут: тревоги ждут свои окна (for, increase за 5 и 15 минут, group_interval Alertmanager),
 # сценарий 10 ждёт два group_interval получателя batch-team.
 # Метрики смотрим promtool в контейнере Prometheus, тревоги в Alertmanager — через его API, письма — через API Mailpit.
 set -uo pipefail
@@ -162,9 +162,17 @@ wait_for 150 "письмо [FIRING] warning: ImportJobSlow пришло на bat
 am_alerts
 
 # ---------------------------------------------------------------------------------------------------------------------
-step "5. Новых ошибок нет 5 минут → ImportJobFailed решена, письмо RESOLVED"
+step "5. Новых ошибок нет 5 минут → ImportJobFailed решена; письма RESOLVED по ней нет (send_resolved: false)"
 wait_for 420 "ImportJobFailed ушла из Prometheus" alert_gone ImportJobFailed
-wait_for 150 "письмо [RESOLVED] critical: ImportJobFailed" mail_has 'oncall@tradeware.local +\[RESOLVED\] critical: ImportJobFailed'
+# group_interval получателя oncall-event — 1 минута: за 2 минуты письмо RESOLVED успело бы прийти, если бы отправлялось.
+sleep 120
+if mail_has 'oncall@tradeware.local +\[RESOLVED\] critical: ImportJobFailed'; then
+  fail "письма [RESOLVED] critical: ImportJobFailed быть не должно (получатель oncall-event, send_resolved: false)"
+else
+  ok "письма [RESOLVED] critical: ImportJobFailed нет: тревога о событии, а остатки так и не исправлены (ADR-006)"
+fi
+say "письма по ImportJobFailed — только FIRING:"
+mails | grep 'ImportJobFailed'
 mails
 
 # ---------------------------------------------------------------------------------------------------------------------

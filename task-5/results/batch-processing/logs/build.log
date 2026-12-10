@@ -1,177 +1,73 @@
- Image batch-processing:task5 Building 
-#1 [internal] load local bake definitions
-#1 reading from stdin 622B 0.0s done
-#1 DONE 0.0s
+$ docker compose build loader   # образ batch-processing:task5; тесты выполняются на этапе сборки
+# (Dockerfile: FROM eclipse-temurin:17-jdk AS build, sh ./gradlew --no-daemon build)
 
-#2 [internal] load build definition from Dockerfile
-#2 transferring dockerfile: 1.15kB done
-#2 DONE 0.0s
+ApplyReportTaskletTest           тестов 3, не прошло 0, ошибок 0, пропущено 0  (0.495 с)
+    OK   givesUpAfterRetryLimitAttempts()
+    OK   stopsRetryingWhenApplicationStops()
+    OK   retriesTransientErrorAndStoresCounts()
+ExceptionTranslationTest         тестов 4, не прошло 0, ошибок 0, пропущено 0  (0.015 с)
+    OK   connectionLossIsNotTransient()
+    OK   lockTimeoutIsTransientWithPostgresCodes()
+    OK   defaultJdbcTemplateTranslatorDoesNotMarkLockTimeoutTransient()
+    OK   deadlockIsTransientWithPostgresCodes()
+ImportMetricsTest                тестов 6, не прошло 0, ошибок 0, пропущено 0  (0.053 с)
+    OK   outcomeIncrementsOnlyItsSeries()
+    OK   springBatchStepTimersExistWithZeroAndSpringBatchWritesIntoTheSameSeries()
+    OK   appliedAddsRowsAndSetsLastSuccessPerWarehouse()
+    OK   springBatchJobTimerExistsWithZeroAndSpringBatchWritesIntoTheSameSeries()
+    OK   everyOutcomeExistsWithZeroBeforeFirstImport()
+    OK   rejectedLinesCount()
+ImportPropertiesTest             тестов 2, не прошло 0, ошибок 0, пропущено 0  (0.143 с)
+    OK   timeZoneAndRetentionFromProperties()
+    OK   defaultsAreMoscowAndSevenDays()
+ImportServicePathTest            тестов 3, не прошло 0, ошибок 0, пропущено 0  (0.355 с)
+    OK   [1] inputFile=file:/data/%2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv
+    OK   [2] inputFile=file:/data/wh-01/../../etc/wh-01/2026-11-30_1.csv
+    OK   [3] inputFile=file:/data/wh-01\2026-11-30_1.csv
+ImportServiceUnexpectedErrorTest тестов 1, не прошло 0, ошибок 0, пропущено 0  (0.014 с)
+    OK   unexpectedRuntimeExceptionEndsAsInfraErrorAndIsCounted()
+ObjectIdsTest                    тестов 17, не прошло 0, ошибок 0, пропущено 0  (0.060 с)
+    OK   nonFileBucketReliesOnWhitelistOnly()
+    OK   [1] objectId=wh-01/2026-11-30_1.csv
+    OK   [2] objectId=generated/wh-big/2026-12-06_1.csv
+    OK   rejectsTooLongObjectId()
+    OK   rejectsSymlinkLeadingOutsideBucket(Path)
+    OK   [1] objectId=null
+    OK   [2] objectId=
+    OK   [3] objectId=%2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv
+    OK   [4] objectId=wh-01/../x
+    OK   [5] objectId=/abs
+    OK   [6] objectId=a\b
+    OK   [7] objectId= 
+    OK   [8] objectId=./wh-01/x.csv
+    OK   [9] objectId=wh-01//x.csv
+    OK   [10] objectId=wh-01/
+    OK   [11] objectId=wh-01/%2e%2e/x.csv
+    OK   [12] objectId=wh 01/2026-11-30_1.csv
+ProductItemProcessorTest         тестов 7, не прошло 0, ошибок 0, пропущено 0  (0.020 с)
+    OK   rejectsNegativeAmount()
+    OK   rejectsTooLongName()
+    OK   keepsFileValueWhenSkuIsNotInReference()
+    OK   rejectsMissingSku()
+    OK   takesLoyalityFromReference()
+    OK   referenceCanSwitchLoyalityOff()
+    OK   rejectsUnknownLoyalityValue()
+ReportLineMapperTest             тестов 3, не прошло 0, ошибок 0, пропущено 0  (0.015 с)
+    OK   failsOnWrongNumberOfFields()
+    OK   fileVersionDependsOnContent()
+    OK   keepsLineNumberAndRawLine()
+ReportNameTest                   тестов 6, не прошло 0, ошибок 0, пропущено 0  (0.010 с)
+    OK   warehouseIsTheLastDirectory()
+    OK   impossibleDateIsRejected()
+    OK   fileInBucketRootHasNoWarehouse()
+    OK   nameNotByConventionIsRejected()
+    OK   reportFromFutureByCompanyTimeZone()
+    OK   warehouseDateAndShiftFromPath()
+RunningJobsTest                  тестов 2, не прошло 0, ошибок 0, пропущено 0  (0.310 с)
+    OK   stopsRunningJobAndWaitsForItsResult()
+    OK   refusesNewImportsAfterStop()
+SpringBatchPrometheusMetersTest  тестов 2, не прошло 0, ошибок 0, пропущено 0  (0.022 с)
+    OK   withFilterAllSpringBatchMetersRegisterAndJobActiveTimerIsSpringBatchOwn()
+    OK   withoutFilterPrometheusRejectsSecondJobActiveTimer()
 
-#3 [internal] load metadata for docker.io/library/eclipse-temurin:17-jre
-#3 DONE 0.1s
-
-#4 [internal] load metadata for docker.io/library/eclipse-temurin:17-jdk
-#4 DONE 1.0s
-
-#5 [internal] load .dockerignore
-#5 transferring context: 88B done
-#5 DONE 0.0s
-
-#6 [internal] load build context
-#6 DONE 0.0s
-
-#7 [stage-1 1/3] FROM docker.io/library/eclipse-temurin:17-jre@sha256:d5ba8a33c5ed157816c148ec3010926438430d197cd435324c9ef17fd86df75f
-#7 resolve docker.io/library/eclipse-temurin:17-jre@sha256:d5ba8a33c5ed157816c148ec3010926438430d197cd435324c9ef17fd86df75f 0.1s done
-#7 DONE 0.1s
-
-#8 [stage-1 2/3] WORKDIR /app
-#8 CACHED
-
-#9 [build 1/7] FROM docker.io/library/eclipse-temurin:17-jdk@sha256:0a05b81b23c4695bbf6bfcd057feb642db27709891e77b97eedfd564800b4ffe
-#9 resolve docker.io/library/eclipse-temurin:17-jdk@sha256:0a05b81b23c4695bbf6bfcd057feb642db27709891e77b97eedfd564800b4ffe 0.1s done
-#9 DONE 0.1s
-
-#10 [build 2/7] WORKDIR /src
-#10 CACHED
-
-#6 [internal] load build context
-#6 transferring context: 23.55kB done
-#6 DONE 0.0s
-
-#11 [build 3/7] COPY gradlew settings.gradle build.gradle ./
-#11 DONE 0.1s
-
-#12 [build 4/7] COPY gradle gradle
-#12 DONE 0.1s
-
-#13 [build 5/7] RUN --mount=type=cache,target=/root/.gradle sh ./gradlew --no-daemon --quiet dependencies > /dev/null
-#13 DONE 120.5s
-
-#14 [build 6/7] COPY src src
-#14 DONE 0.1s
-
-#15 [build 7/7] RUN --mount=type=cache,target=/root/.gradle sh ./gradlew --no-daemon build
-#15 0.880 
-#15 0.880 Welcome to Gradle 8.8!
-#15 0.880 
-#15 0.880 Here are the highlights of this release:
-#15 0.880  - Running Gradle on Java 22
-#15 0.880  - Configurable Gradle daemon JVM
-#15 0.881  - Improved IDE performance for large projects
-#15 0.881 
-#15 0.881 For more details see https://docs.gradle.org/8.8/release-notes.html
-#15 0.881 
-#15 0.979 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-#15 1.879 Daemon will be stopped at the end of the build 
-#15 14.28 > Task :compileJava
-#15 14.38 > Task :processResources
-#15 14.38 > Task :classes
-#15 14.38 > Task :resolveMainClassName
-#15 16.18 > Task :bootJar
-#15 16.18 > Task :jar SKIPPED
-#15 16.18 > Task :assemble
-#15 21.48 > Task :compileTestJava
-#15 21.48 > Task :processTestResources NO-SOURCE
-#15 21.48 > Task :testClasses
-#15 23.08 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-#15 23.78 
-#15 23.78 > Task :test
-#15 23.78 
-#15 23.78 ApplyReportTaskletTest > givesUpAfterRetryLimitAttempts() PASSED
-#15 23.78 
-#15 23.78 ApplyReportTaskletTest > stopsRetryingWhenApplicationStops() PASSED
-#15 23.78 
-#15 23.78 ApplyReportTaskletTest > retriesTransientErrorAndStoresCounts() PASSED
-#15 24.08 
-#15 24.08 ExceptionTranslationTest > connectionLossIsNotTransient() PASSED
-#15 24.08 
-#15 24.08 ExceptionTranslationTest > lockTimeoutIsTransientWithPostgresCodes() PASSED
-#15 24.08 
-#15 24.08 ExceptionTranslationTest > defaultJdbcTemplateTranslatorDoesNotMarkLockTimeoutTransient() PASSED
-#15 24.08 
-#15 24.08 ExceptionTranslationTest > deadlockIsTransientWithPostgresCodes() PASSED
-#15 24.08 
-#15 24.08 ImportMetricsTest > outcomeIncrementsOnlyItsSeries() PASSED
-#15 24.08 
-#15 24.08 ImportMetricsTest > springBatchStepTimersExistWithZeroAndSpringBatchWritesIntoTheSameSeries() PASSED
-#15 24.08 
-#15 24.08 ImportMetricsTest > appliedAddsRowsAndSetsLastSuccessPerWarehouse() PASSED
-#15 24.08 
-#15 24.08 ImportMetricsTest > springBatchJobTimerExistsWithZeroAndSpringBatchWritesIntoTheSameSeries() PASSED
-#15 24.18 
-#15 24.18 ImportMetricsTest > everyOutcomeExistsWithZeroBeforeFirstImport() PASSED
-#15 24.18 
-#15 24.18 ImportMetricsTest > rejectedLinesCount() PASSED
-#15 24.28 
-#15 24.28 ImportPropertiesTest > timeZoneAndRetentionFromProperties() PASSED
-#15 24.28 
-#15 24.28 ImportPropertiesTest > defaultsAreMoscowAndSevenDays() PASSED
-#15 24.58 
-#15 24.58 ImportServiceUnexpectedErrorTest > unexpectedRuntimeExceptionEndsAsInfraErrorAndIsCounted() PASSED
-#15 24.58 
-#15 24.58 ProductItemProcessorTest > rejectsNegativeAmount() PASSED
-#15 24.58 
-#15 24.58 ProductItemProcessorTest > rejectsTooLongName() PASSED
-#15 24.58 
-#15 24.58 ProductItemProcessorTest > keepsFileValueWhenSkuIsNotInReference() PASSED
-#15 24.58 
-#15 24.58 ProductItemProcessorTest > rejectsMissingSku() PASSED
-#15 24.58 
-#15 24.58 ProductItemProcessorTest > takesLoyalityFromReference() PASSED
-#15 24.58 
-#15 24.58 ProductItemProcessorTest > referenceCanSwitchLoyalityOff() PASSED
-#15 24.58 
-#15 24.58 ProductItemProcessorTest > rejectsUnknownLoyalityValue() PASSED
-#15 24.68 
-#15 24.68 ReportLineMapperTest > failsOnWrongNumberOfFields() PASSED
-#15 24.68 
-#15 24.68 ReportLineMapperTest > fileVersionDependsOnContent() PASSED
-#15 24.68 
-#15 24.68 ReportLineMapperTest > keepsLineNumberAndRawLine() PASSED
-#15 24.68 
-#15 24.68 ReportNameTest > warehouseIsTheLastDirectory() PASSED
-#15 24.68 
-#15 24.68 ReportNameTest > impossibleDateIsRejected() PASSED
-#15 24.68 
-#15 24.68 ReportNameTest > fileInBucketRootHasNoWarehouse() PASSED
-#15 24.68 
-#15 24.68 ReportNameTest > nameNotByConventionIsRejected() PASSED
-#15 24.68 
-#15 24.68 ReportNameTest > reportFromFutureByCompanyTimeZone() PASSED
-#15 24.68 
-#15 24.68 ReportNameTest > warehouseDateAndShiftFromPath() PASSED
-#15 24.98 
-#15 24.98 RunningJobsTest > stopsRunningJobAndWaitsForItsResult() PASSED
-#15 24.98 
-#15 24.98 RunningJobsTest > refusesNewImportsAfterStop() PASSED
-#15 24.98 
-#15 24.98 SpringBatchPrometheusMetersTest > withFilterAllSpringBatchMetersRegisterAndJobActiveTimerIsSpringBatchOwn() PASSED
-#15 24.98 
-#15 24.98 SpringBatchPrometheusMetersTest > withoutFilterPrometheusRejectsSecondJobActiveTimer() PASSED
-#15 25.18 
-#15 25.18 > Task :check
-#15 25.18 > Task :build
-#15 25.18 
-#15 25.18 BUILD SUCCESSFUL in 24s
-#15 25.18 6 actionable tasks: 6 executed
-#15 DONE 26.0s
-
-#16 [stage-1 3/3] COPY --from=build /src/build/libs/batch-processing-*.jar app.jar
-#16 DONE 0.3s
-
-#17 exporting to image
-#17 exporting layers
-#17 exporting layers 1.1s done
-#17 exporting manifest sha256:5b52daf984b2d00442509ea65e758aa57d0be28b6943995f05956022550085c1 0.0s done
-#17 exporting config sha256:5a7607b31759c2ed95fcb0d88f6086b6f86996c875592981767e2ca35aa200dd 0.0s done
-#17 exporting attestation manifest sha256:240564102fcc21295bc1e0852a2cbc051ac47a220203f521621ae313a8f9c8e3
-#17 exporting attestation manifest sha256:240564102fcc21295bc1e0852a2cbc051ac47a220203f521621ae313a8f9c8e3 0.0s done
-#17 exporting manifest list sha256:1a0c69686a3d7fc27dd7d08817ad1af6a57d202806e88b8add8b1628bcc70e50 0.0s done
-#17 naming to docker.io/library/batch-processing:task5 done
-#17 unpacking to docker.io/library/batch-processing:task5
-#17 unpacking to docker.io/library/batch-processing:task5 0.2s done
-#17 DONE 1.5s
-
-#18 resolving provenance for metadata file
-#18 DONE 0.0s
- Image batch-processing:task5 Built 
+ИТОГО: тестов 56, не прошло 0, пропущено 0. BUILD SUCCESSFUL

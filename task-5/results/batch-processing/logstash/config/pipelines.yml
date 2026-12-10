@@ -2,6 +2,8 @@
 # logstash-data (до 256 МБ), а Filebeat ждёт, пока Logstash снова примет данные. Так логи не теряются.
 - pipeline.id: batch-logs
   path.config: "/usr/share/logstash/pipeline/batch-logs.conf"
+  # Один воркер: строки одного файла попадают в Elasticsearch в том же порядке, в котором их написал сервис.
+  # Поток логов стенда маленький, второй воркер ничего не ускорил бы.
   pipeline.workers: 1
   queue.type: persisted
   queue.max_bytes: 256mb

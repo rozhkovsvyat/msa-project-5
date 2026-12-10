@@ -18,6 +18,7 @@ title Задание 5 — развёртывание POC: docker compose, пр�
 Deployment_Node(host, "Машина разработчика", "Docker Desktop, WSL2") {
   Deployment_Node(net, "Сеть compose msa5-task5_default", "") {
     Container(loader, "loader", "batch-processing:task5,\nпрофиль service, 1 vCPU, 512 МиБ", "8080 → 127.0.0.1:18080;\nметка co.elastic.logs/enabled", $tags="changed")
+    Container(app, "app", "batch-processing:task5,\nпрофиль cli (compose run)", "один файл на запуск,\nпроцесс живёт секунды;\nметка co.elastic.logs/enabled", $tags="changed")
     ContainerDb(pg, "postgresdb", "postgres:16-alpine", "том pgdata")
     Container(agent, "prometheus-agent", "prom/prometheus:v3.16.0 --agent", "→ 127.0.0.1:19091;\nтом WAL", $tags="new")
     ContainerDb(prom, "prometheus", "prom/prometheus:v3.16.0", "→ 127.0.0.1:19090;\nremote write receiver,\nrules/*.yml", $tags="new")
@@ -33,12 +34,13 @@ Deployment_Node(host, "Машина разработчика", "Docker Desktop, 
 }
 
 Rel_D(loader, pg, "JDBC", "5432")
+Rel_D(app, pg, "JDBC", "5432")
 Rel_R(agent, loader, "/actuator/prometheus", "HTTP 8080")
 Rel_D(agent, prom, "remote write", "HTTP 9090")
 Rel_R(prom, am, "тревоги", "HTTP 9093")
 Rel_D(am, mailpit, "письма", "SMTP 1025")
 Rel_L(grafana, prom, "PromQL", "HTTP 9090")
-Rel_U(filebeat, loader, "stdout контейнера", "файлы json-file")
+Rel_U(filebeat, loader, "stdout контейнеров loader и app", "файлы json-file")
 Rel_D(filebeat, logstash, "события", "Beats 5044")
 Rel_D(logstash, es, "bulk", "HTTP 9200")
 Rel_L(kibana, es, "поиск", "HTTP 9200")

@@ -30,7 +30,7 @@ import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Плановая очистка промежуточной таблицы (решение владельца 04.12.2026). Строки остаются в products_staging у загрузок,
+ * Плановая очистка промежуточной таблицы (принято 04.12.2026). Строки остаются в products_staging у загрузок,
  * остановленных на лимите ошибок, и у прерванных загрузок, которые никто не продолжил. Если у загрузки дольше
  * product-import.staging-retention (7 дней — столько подписка Pub/Sub хранит сообщения) не было ни запусков, ни фиксаций,
  * её строки удаляются.

@@ -85,7 +85,7 @@
         "enable": true,
         "iconColor": "orange",
         "name": "Рестарт сервиса",
-        "expr": "changes(process_start_time_seconds{job=\"batch-processing\"}[1m]) > 0",
+        "expr": "(time() - process_start_time_seconds{job=\"batch-processing\"}) < 60",
         "step": "1m",
         "titleFormat": "Рестарт {{instance}}"
       }

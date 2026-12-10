@@ -16,7 +16,17 @@ route:
   group_interval: 5m
   repeat_interval: 12h
   routes:
-    # Отчёт не применён или сервис недоступен — дежурному сразу, повтор раз в час, пока не решено.
+    # Отчёт не применён к остаткам — дежурному сразу, повтор раз в час, пока тревога активна.
+    # Письмо RESOLVED по ней не шлём (получатель oncall-event): тревога живёт 5 минут после ошибки и уходит сама,
+    # а остатки так и не исправлены. «Решено» без исправленного файла вводило бы дежурного в заблуждение (ADR-006).
+    - matchers:
+        - alertname="ImportJobFailed"
+      receiver: oncall-event
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 1h
+    # Сервис недоступен — дежурному сразу, повтор раз в час, пока тревога активна.
+    # Это тревога о состоянии: когда сервис поднят, письмо RESOLVED приходит.
     - matchers:
         - severity="critical"
       receiver: oncall
@@ -31,12 +41,15 @@ route:
       group_interval: 5m
       repeat_interval: 12h
 
-# Пока сервис недоступен, тревоги об ошибках и медленных загрузках этого сервиса не шлём: причина уже известна.
+# Пока сервис недоступен, не шлём warning о медленных загрузках того же сервиса: причина известна — сервис лежит.
+# ImportJobFailed намеренно НЕ подавляется: DATA_ERROR и BAD_NAME — ошибки склада и ERP, с доступностью сервиса
+# они не связаны. При нескольких экземплярах (Cloud Run) equal: [service] совпадает у всех, и падение одного
+# экземпляра заглушило бы critical-письмо об ошибке данных, пришедшей на другой.
 inhibit_rules:
   - source_matchers:
       - alertname="LoaderDown"
     target_matchers:
-      - alertname=~"ImportJobFailed|ImportJobSlow"
+      - alertname="ImportJobSlow"
     equal: [service]
 
 receivers:
@@ -44,6 +57,13 @@ receivers:
     email_configs:
       - to: oncall@tradeware.local
         send_resolved: true
+        headers:
+          Subject: '[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] critical: {{ .GroupLabels.alertname }} ({{ .GroupLabels.service }})'
+  # Тот же дежурный, но без письма RESOLVED — см. маршрут ImportJobFailed выше.
+  - name: oncall-event
+    email_configs:
+      - to: oncall@tradeware.local
+        send_resolved: false
         headers:
           Subject: '[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] critical: {{ .GroupLabels.alertname }} ({{ .GroupLabels.service }})'
   - name: batch-team

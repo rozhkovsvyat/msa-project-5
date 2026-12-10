@@ -1,4 +1,4 @@
-# Настройки Logstash (ADR-007). Адрес API мониторинга — api.http.host (http.host из урока устарел).
+# Настройки Logstash (ADR-007). Адрес API мониторинга — api.http.host: имя http.host из урока убрано в 9.0.
 api.http.host: "0.0.0.0"
 api.http.port: 9600
 log.level: info

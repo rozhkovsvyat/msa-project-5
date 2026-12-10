@@ -1,64 +1,89 @@
 @startuml
 !include <C4/C4_Container>
 LAYOUT_TOP_DOWN()
-skinparam nodesep 40
-skinparam ranksep 55
+skinparam nodesep 45
+skinparam ranksep 60
 skinparam defaultFontName Arial
 skinparam dpi 110
 show stereotype
 
 !$LEGEND_TITLE_TEXT = "Легенда"
 UpdateElementStyle("person", $legendText="человек")
-UpdateElementStyle("container", $legendText="контейнер из задания 4")
+UpdateElementStyle("container", $legendText="контейнер, уже есть")
 UpdateElementStyle("container_db", $legendText="хранилище данных")
-UpdateElementStyle("container_queue", $legendText="очередь сообщений")
+UpdateElementStyle("external_system", $legendText="внешняя система, в том числе управляемый сервис GCP")
 UpdateSystemBoundaryStyle($type="система", $legendText="граница системы")
 AddElementTag("new", $bgColor="#2E7D32", $borderColor="#1B5E20", $legendText="новое в задании 5")
 AddElementTag("changed", $bgColor="#5B7FA6", $borderColor="#3E5F84", $legendText="дорабатывается в задании 5")
 AddRelTag("metrics", $textColor="#C62828", $lineColor="#C62828", $legendText="метрики и тревоги")
 AddRelTag("logs", $textColor="#1565C0", $lineColor="#1565C0", $legendText="логи")
 
-title TradeWare — C2 To Be: мониторинг, оповещения и логи сервиса пакетной загрузки (задание 5)
+title TradeWare — C2 To Be: загрузка отчётов об остатках\nплюс мониторинг, оповещения и логи (задание 5)
 
+Person(worker, "Сотрудник склада", "В конце смены загружает\nCSV-отчёт об остатках\nи перемещениях")
 Person(oncall, "Дежурный инженер", "Получает critical-тревоги,\nсмотрит дашборды и логи")
 Person(team, "Команда интеграции\nскладов", "Получает warning-тревоги,\nразбирает медленные загрузки")
 
-System_Boundary(tw, "TradeWare") {
-  ContainerQueue(pubsub, "Очередь событий", "Google Cloud Pub/Sub", "report-uploaded → push в сервис;\nповтор при ответе не 2xx")
-  Container(batch, "Сервис пакетной загрузки", "Java 17, Spring Boot 3.5,\nSpring Batch 5.2", "Загрузка отчёта склада.\nНовое: Actuator /actuator/prometheus\n(Micrometer: Spring Batch, HTTP, JVM,\nHikariCP, свои import_*);\nлоги — JSON ECS в stdout\nс полями import.* из MDC", $tags="changed")
-  ContainerDb(nom_db, "БД номенклатуры", "PostgreSQL", "products, products_staging,\nproducts_rejected, BATCH_*")
+System_Ext(partners, "Логистические партнёры\nи региональные склады", "Складские системы")
+System_Ext(pubsub, "Google Cloud Pub/Sub", "Управляемый брокер сообщений:\nтопики report-uploaded,\nreport-processed\nи report-uploaded-dlq")
+System_Ext(scheduler, "Google Cloud Scheduler", "Управляемый планировщик")
+
+System_Boundary(tw, "TradeWare, GCP") {
+  Container(web, "Web-приложение", "Angular, WebSockets", "Загрузка отчёта,\nостатки, итог загрузки", $tags="changed")
+  Container(erp, "ERP-монолит", "Java 11, WildFly,\nCompute Engine", "Проверка формата файла,\nостатки, перемещения,\nотчёты, API партнёров", $tags="changed")
+  ContainerDb(gcs, "Файловое хранилище", "Google Cloud Storage", "Файлы отчётов,\nверсия файла — generation")
+  Container(batch, "Сервис пакетной загрузки", "Java 17, Spring Boot 3.5,\nSpring Batch 5.2; Cloud Run", "Склад, дата и смена из пути,\nдата не позже сегодняшней;\nфайл → проверка строк →\nпризнак лояльности →\nпромежуточная таблица чанками по 500 →\nостатки одной транзакцией;\nпродолжение после сбоя.\nДобавлено в задании 5:\nActuator /actuator/prometheus\n(Micrometer: Spring Batch, HTTP, JVM,\nHikariCP, свои import_*)\nи логи JSON ECS в stdout\nс полями import.* из MDC", $tags="changed")
+  ContainerDb(ref_db, "БД справочных данных о товарах", "Cloud SQL, PostgreSQL", "Характеристики товаров,\nпромоакции, loyality_data")
+  ContainerDb(nom_db, "БД номенклатуры", "Cloud SQL, PostgreSQL", "products — остатки по складу и товару;\nproducts_staging; products_rejected;\nBATCH_* — JobRepository")
 }
 
-System_Boundary(obs, "Наблюдаемость") {
+System_Boundary(obs, "Наблюдаемость (задание 5)") {
   Container(agent, "Prometheus Agent", "Prometheus 3.16, --agent", "Собирает метрики рядом\nс сервисом каждые 15 с,\nхранит только WAL\nдо отправки.\nВ GCP: сборщик Managed Service\nfor Prometheus или OTel Collector", $tags="new")
   ContainerDb(prom, "Prometheus", "Prometheus 3.16", "Хранит ряды 15 дней,\nправила тревог:\nImportJobFailed, ImportJobSlow,\nLoaderDown.\nВ GCP: Managed Service\nfor Prometheus (те же правила)", $tags="new")
-  Container(am, "Alertmanager", "Alertmanager 0.35", "Группировка, critical → дежурному,\nwarning → команде, подавление\nпри LoaderDown, «решено».\nВ GCP: управляемый Alertmanager\nManaged Service for Prometheus", $tags="new")
+  Container(am, "Alertmanager", "Alertmanager 0.35", "Группировка, critical → дежурному,\nwarning → команде, подавление\nImportJobSlow при LoaderDown.\nВ GCP: управляемый Alertmanager\nManaged Service for Prometheus", $tags="new")
   Container(mail, "Почта", "SMTP (в POC — Mailpit)", "Письма о тревогах.\nВ облаке: корпоративный SMTP", $tags="new")
   Container(grafana, "Grafana", "Grafana 13.3", "Дашборд: загрузки, RED, USE,\nтревоги; provisioning из файлов.\nВ GCP: Grafana на Cloud Run\nс источником Managed Prometheus", $tags="new")
   Container(filebeat, "Filebeat", "Filebeat 9.6", "Читает логи контейнеров\nсервиса (filestream).\nВ GCP: не нужен — stdout\nCloud Run идёт в Cloud Logging", $tags="new")
-  Container(logstash, "Logstash", "Logstash 9.6", "Разбор JSON, отсев DEBUG,\nevent.outcome и import.action,\nраскладка по потокам;\nочередь на диске.\nВ GCP: Logstash на GCE/GKE\nс входом из Pub/Sub (лог-sink)", $tags="new")
-  ContainerDb(es, "Elasticsearch", "Elasticsearch 9.6", "Потоки batch-app (7 дней)\nи batch-errors (30 дней),\nявный маппинг, ILM.\nВ GCP: Elastic Cloud\nили Cloud Logging", $tags="new")
-  Container(kibana, "Kibana", "Kibana 9.6", "Discover, дашборд логов,\nпредставление batch-*.\nВ GCP: Kibana Elastic Cloud\nили Logs Explorer", $tags="new")
+  Container(logstash, "Logstash", "Logstash 9.6", "Разбор JSON, отсев DEBUG,\nevent.outcome и import.action,\nраскладка по потокам;\nочередь на диске.\nВ GCP: не нужен — разбор и сроки\nхранения настраиваются\nв Cloud Logging", $tags="new")
+  ContainerDb(es, "Elasticsearch", "Elasticsearch 9.6", "Потоки batch-app (7 дней)\nи batch-errors (30 дней),\nявный маппинг, ILM.\nВ GCP: Cloud Logging\n(сроки хранения — у лога)", $tags="new")
+  Container(kibana, "Kibana", "Kibana 9.6", "Discover, дашборд логов,\nпредставление batch-*.\nВ GCP: Logs Explorer\nи дашборды Cloud Logging", $tags="new")
 }
 
-Rel_D(pubsub, batch, "Push о новом файле", "HTTPS")
-Rel_D(batch, nom_db, "Остатки, отклонённые строки,\nJobRepository", "JDBC")
+' --- Загрузка отчёта: связи задания 4 ---
+Rel_D(worker, web, "Загружает отчёт,\nвидит итог", "HTTPS")
+Rel_R(web, erp, "Передаёт файл,\nполучает итог", "REST JSON / HTTPS,\nWebSocket")
+Rel_L(partners, erp, "Остатки и заявки", "REST API")
+Rel_D(erp, gcs, "Сохраняет файл по пути\n<склад>/<ГГГГ-ММ-ДД>_<смена>.csv", "GCS API")
+Rel_R(gcs, pubsub, "OBJECT_FINALIZE\nв топик report-uploaded", "уведомление бакета")
+Rel_L(pubsub, batch, "Push-доставка сообщения\nиз топика report-uploaded;\nответ 200 подтверждает", "HTTPS, OIDC")
+Rel_U(batch, gcs, "Читает версию файла\nпотоком", "GCS API")
+Rel_D(batch, ref_db, "Признак лояльности\nпо артикулу", "JDBC")
+Rel_D(batch, nom_db, "Строки файла чанками,\nостатки целым файлом,\nотклонённые строки,\nсостояние запусков", "JDBC")
+Rel_U(batch, pubsub, "Публикует итог\nв топик report-processed", "Pub/Sub API")
+Rel_L(scheduler, batch, "Раз в сутки — очистка\nброшенных загрузок", "HTTPS, OIDC")
+Rel(erp, pubsub, "Читает топик\nreport-processed", "Pub/Sub API, pull")
+Rel(erp, nom_db, "Остатки и\nотклонённые строки", "JDBC")
+Rel(erp, ref_db, "Справочные данные", "JDBC")
 
-Rel_R(agent, batch, "GET /actuator/prometheus", "HTTP, pull каждые 15 с", $tags="metrics")
+' --- Метрики и тревоги: добавлено в задании 5 ---
+Rel_R(agent, batch, "GET /actuator/prometheus", "HTTP, pull 15 с", $tags="metrics")
 Rel_D(agent, prom, "Пересылает ряды", "remote write", $tags="metrics")
 Rel_R(prom, am, "Тревоги firing и resolved", "HTTP", $tags="metrics")
 Rel_D(am, mail, "Письма", "SMTP", $tags="metrics")
-Rel_U(mail, oncall, "critical", "", $tags="metrics")
-Rel_U(mail, team, "warning", "", $tags="metrics")
+Rel_U(mail, oncall, "critical", "SMTP/IMAP", $tags="metrics")
+Rel_U(mail, team, "warning", "SMTP/IMAP", $tags="metrics")
 Rel_L(grafana, prom, "PromQL, ALERTS", "HTTP", $tags="metrics")
 
+' --- Логи: добавлено в задании 5 ---
 Rel_D(filebeat, batch, "Читает stdout контейнера\n(json-file Docker)", "файлы логов", $tags="logs")
 Rel_D(filebeat, logstash, "События", "Beats, 5044", $tags="logs")
 Rel_D(logstash, es, "Документы в потоки данных", "HTTP bulk", $tags="logs")
 Rel_L(kibana, es, "Поиск и агрегации", "HTTP", $tags="logs")
 
+' --- Кто и что смотрит ---
 Rel(oncall, grafana, "Дашборды", "HTTPS")
 Rel(oncall, kibana, "Логи по времени тревоги,\nскладу, файлу", "HTTPS")
+Rel(team, grafana, "Разбор медленных загрузок:\nвремя шагов, пул соединений", "HTTPS")
 
 SHOW_LEGEND()
 @enduml
