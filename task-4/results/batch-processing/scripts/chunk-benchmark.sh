@@ -16,6 +16,8 @@ eval "$(grep -E '^[A-Z_]+=' .env | tr -d '\r')"
 RUNS=${RUNS:-3}
 TAG=${TAG:-bench}
 QUIET_LEFT=${QUIET_BUDGET:-600}
+# Имя compose-проекта: COMPOSE_PROJECT_NAME переопределяет имя из compose-файла (msa5-task4).
+PROJ=${COMPOSE_PROJECT_NAME:-msa5-task4}
 src=data/generated/wh-perf-400k/2026-12-04_1.csv
 [ -f "$src" ] || ./scripts/generate-data.sh > /dev/null
 mkdir -p logs
@@ -27,7 +29,7 @@ mem_mib() {
 }
 other_cpu() {
   docker stats --no-stream --format '{{.Name}} {{.CPUPerc}}' 2>/dev/null \
-    | awk '$1 !~ /^msa5-task4-/ { gsub(/%/, "", $2); s += $2 } END { printf "%d", s }'
+    | awk -v pre="^$PROJ-" '$1 !~ pre { gsub(/%/, "", $2); s += $2 } END { printf "%d", s }'
 }
 quiet_host() {
   LOAD=$(other_cpu)
@@ -48,7 +50,7 @@ results=logs/$TAG-results.txt
 : > "$results"
 for run in $(seq "$RUNS"); do
   for chunk in "$@"; do
-    obj=generated/wh-bench-c$chunk-r$run/2026-12-04_1.csv name=msa5-task4-bench-$chunk-$run peak=0
+    obj=generated/wh-bench-c$chunk-r$run/2026-12-04_1.csv name=${PROJ}-bench-$chunk-$run peak=0
     mkdir -p "$(dirname "data/$obj")"; cp "$src" "data/$obj"
     docker rm -f "$name" > /dev/null 2>&1
     quiet_host; before=$LOAD

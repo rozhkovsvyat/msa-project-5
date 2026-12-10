@@ -1,18 +1,18 @@
 
 ===== было: s10a.log =====
-2026-12-04T16:57:54.051Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-04T16:57:54.053Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-04T16:57:55.834Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-04T16:57:56.359Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6eb17ec8
-2026-12-04T16:57:56.361Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-04T16:57:57.920Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.611 seconds (process running for 5.542)
-2026-12-04T16:57:57.923Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
-2026-12-04T16:57:57.965Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-pause/2026-12-04_1.csv: склад wh-pause, 2026-12-04, смена 1, версия sha256:909ffc351794
-2026-12-04T16:57:58.046Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
-2026-12-04T16:57:58.068Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 14, экземпляр задания 11
-2026-12-04T16:57:58.124Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
-2026-12-04T16:59:25.205Z  WARN 1 --- [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1m28s745ms881µs184ns).
-2026-12-04T16:59:25.236Z ERROR 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : JobRepository failure forcing rollback
+2026-12-10T20:03:34.396Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-10T20:03:34.399Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T20:03:35.911Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T20:03:36.387Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@277bf091
+2026-12-10T20:03:36.388Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T20:03:37.517Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.019 seconds (process running for 4.844)
+2026-12-10T20:03:37.520Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-10T20:03:37.618Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-pause/2026-12-04_1.csv: склад wh-pause, 2026-12-04, смена 1, версия sha256:909ffc351794
+2026-12-10T20:03:37.653Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
+2026-12-10T20:03:37.694Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 14, экземпляр задания 11
+2026-12-10T20:03:37.705Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-10T20:05:01.612Z  WARN 1 --- [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1m25s126ms36µs134ns).
+2026-12-10T20:05:01.665Z ERROR 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : JobRepository failure forcing rollback
 
 org.springframework.dao.OptimisticLockingFailureException: Attempt to update step execution id=23 with wrong version (46), where current version is 47
 	at org.springframework.batch.core.repository.dao.JdbcStepExecutionDao.updateStepExecution(JdbcStepExecutionDao.java:294) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
@@ -45,8 +45,8 @@ org.springframework.dao.OptimisticLockingFailureException: Attempt to update ste
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:165) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:134) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:183) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:140) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -76,8 +76,8 @@ org.springframework.dao.OptimisticLockingFailureException: Attempt to update ste
 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[app.jar:0.0.1-SNAPSHOT]
 	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[app.jar:0.0.1-SNAPSHOT]
 
-2026-12-04T16:59:25.292Z  INFO 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : Commit failed while step execution data was already updated. Reverting to old version.
-2026-12-04T16:59:25.295Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error executing step loadStep in job importProductJob
+2026-12-10T20:05:01.670Z  INFO 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : Commit failed while step execution data was already updated. Reverting to old version.
+2026-12-10T20:05:01.671Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error executing step loadStep in job importProductJob
 
 org.springframework.batch.core.step.FatalStepExecutionException: JobRepository failure forcing rollback
 	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:442) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
@@ -97,8 +97,8 @@ org.springframework.batch.core.step.FatalStepExecutionException: JobRepository f
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:165) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:134) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:183) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:140) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -144,9 +144,9 @@ Caused by: org.springframework.dao.OptimisticLockingFailureException: Attempt to
 	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:435) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	... 46 common frames omitted
 
-2026-12-04T16:59:25.296Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 1m27s171ms
-2026-12-04T16:59:25.296Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 23000
-2026-12-04T16:59:25.355Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error saving batch meta data for step loadStep in job importProductJob. This job is now in an unknown state and should not be restarted.
+2026-12-10T20:05:01.672Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 1m23s967ms
+2026-12-10T20:05:01.672Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 23000
+2026-12-10T20:05:01.678Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error saving batch meta data for step loadStep in job importProductJob. This job is now in an unknown state and should not be restarted.
 
 org.springframework.dao.OptimisticLockingFailureException: Attempt to update step execution id=23 with wrong version (46), where current version is 47
 	at org.springframework.batch.core.repository.dao.JdbcStepExecutionDao.updateStepExecution(JdbcStepExecutionDao.java:294) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
@@ -170,8 +170,8 @@ org.springframework.dao.OptimisticLockingFailureException: Attempt to update ste
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:165) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:134) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:183) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:140) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -201,70 +201,70 @@ org.springframework.dao.OptimisticLockingFailureException: Attempt to update ste
 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[app.jar:0.0.1-SNAPSHOT]
 	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[app.jar:0.0.1-SNAPSHOT]
 
-2026-12-04T16:59:25.364Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка UNKNOWN: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 14, прочитано 23000, в промежуточную таблицу 22500, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 45, откатов 1, 87302 мс
-2026-12-04T16:59:25.365Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: FatalStepExecutionException: JobRepository failure forcing rollback ← OptimisticLockingFailureException: Attempt to update step execution id=23 with wrong version (46), where current version is 47
-2026-12-04T16:59:25.365Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: OptimisticLockingFailureException: Attempt to update step execution id=23 with wrong version (46), where current version is 47
-2026-12-04T16:59:25.375Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [UNKNOWN] in 1m27s302ms
-2026-12-04T16:59:25.376Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-pause/2026-12-04_1.csv (версия sha256:909ffc351794): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
-2026-12-04T16:59:25.380Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-04T16:59:25.383Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-10T20:05:01.687Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка UNKNOWN: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 14, прочитано 23000, в промежуточную таблицу 22500, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 45, откатов 1, 84000 мс
+2026-12-10T20:05:01.688Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: OptimisticLockingFailureException: Attempt to update step execution id=23 with wrong version (46), where current version is 47
+2026-12-10T20:05:01.688Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: FatalStepExecutionException: JobRepository failure forcing rollback ← OptimisticLockingFailureException: Attempt to update step execution id=23 with wrong version (46), where current version is 47
+2026-12-10T20:05:01.695Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [UNKNOWN] in 1m24s0ms
+2026-12-10T20:05:01.696Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-pause/2026-12-04_1.csv (версия sha256:909ffc351794): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
+2026-12-10T20:05:01.700Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T20:05:01.702Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
 
 ===== было: s10b.log =====
-2026-12-04T16:59:11.506Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-04T16:59:11.508Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-04T16:59:13.306Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-04T16:59:13.791Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@587a1cfb
-2026-12-04T16:59:13.793Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-04T16:59:15.107Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.523 seconds (process running for 5.433)
-2026-12-04T16:59:15.112Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
-2026-12-04T16:59:15.207Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-pause/2026-12-04_1.csv: склад wh-pause, 2026-12-04, смена 1, версия sha256:909ffc351794
-2026-12-04T16:59:15.237Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Запуск 14 файла file:/data/generated/wh-pause/2026-12-04_1.csv прерван: статус STARTED, фиксаций нет 70 с при пороге 60 с. Помечаю FAILED и продолжаю с последнего коммита
-2026-12-04T16:59:15.312Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
-2026-12-04T16:59:15.376Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 15, экземпляр задания 11
-2026-12-04T16:59:15.389Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
-2026-12-04T16:59:20.796Z  WARN 1 --- [ionShutdownHook] c.example.batchprocessing.RunningJobs    : Остановка приложения: загрузок в работе 1, новые не принимаю, идущие останавливаю на границе чанка или между попытками применения отчёта
-2026-12-04T16:59:20.900Z  INFO 1 --- [           main] o.s.b.c.r.support.SimpleJobRepository    : Parent JobExecution is stopped, so passing message on to StepExecution
-2026-12-04T16:59:20.904Z  INFO 1 --- [           main] o.s.b.c.s.ThreadStepInterruptionPolicy   : Step interrupted through StepExecution
-2026-12-04T16:59:20.906Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered interruption executing step loadStep in job importProductJob : Job interrupted status detected.
-2026-12-04T16:59:20.907Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 5s516ms
-2026-12-04T16:59:20.907Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 14000
-2026-12-04T16:59:20.913Z  INFO 1 --- [           main] o.s.b.c.r.support.SimpleJobRepository    : Parent JobExecution is stopped, so passing message on to StepExecution
-2026-12-04T16:59:20.920Z  INFO 1 --- [           main] o.s.batch.core.job.AbstractJob           : Encountered interruption executing job: Job interrupted by step execution
-2026-12-04T16:59:20.923Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка STOPPED: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 15, прочитано 14000, в промежуточную таблицу 14000, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 28, откатов 0, 5597 мс
-2026-12-04T16:59:20.924Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: JobInterruptedException: Job interrupted status detected.
-2026-12-04T16:59:20.925Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: JobInterruptedException: Job interrupted by step execution
-2026-12-04T16:59:20.932Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [STOPPED] in 5s597ms
-2026-12-04T16:59:20.932Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-pause/2026-12-04_1.csv (версия sha256:909ffc351794): STOPPED, код выхода 3, HTTP 503 — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
-2026-12-04T16:59:21.014Z  WARN 1 --- [ionShutdownHook] c.example.batchprocessing.RunningJobs    : Загрузки остановлены, продолжение — с последнего коммита
-2026-12-04T16:59:21.016Z  INFO 1 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-04T16:59:21.019Z  INFO 1 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-10T20:04:49.363Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-10T20:04:49.366Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T20:04:50.954Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T20:04:51.446Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@2f37f1f9
+2026-12-10T20:04:51.448Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T20:04:52.640Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.995 seconds (process running for 4.786)
+2026-12-10T20:04:52.642Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-10T20:04:52.687Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-pause/2026-12-04_1.csv: склад wh-pause, 2026-12-04, смена 1, версия sha256:909ffc351794
+2026-12-10T20:04:52.744Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Запуск 14 файла file:/data/generated/wh-pause/2026-12-04_1.csv прерван: статус STARTED, фиксаций нет 67 с при пороге 60 с. Помечаю FAILED и продолжаю с последнего коммита
+2026-12-10T20:04:52.788Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
+2026-12-10T20:04:52.803Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 15, экземпляр задания 11
+2026-12-10T20:04:52.835Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-10T20:04:57.752Z  WARN 1 --- [ionShutdownHook] c.example.batchprocessing.RunningJobs    : Остановка приложения: загрузок в работе 1, новые не принимаю, идущие останавливаю на границе чанка или между попытками применения отчёта
+2026-12-10T20:04:57.868Z  INFO 1 --- [           main] o.s.b.c.r.support.SimpleJobRepository    : Parent JobExecution is stopped, so passing message on to StepExecution
+2026-12-10T20:04:57.872Z  INFO 1 --- [           main] o.s.b.c.s.ThreadStepInterruptionPolicy   : Step interrupted through StepExecution
+2026-12-10T20:04:57.873Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered interruption executing step loadStep in job importProductJob : Job interrupted status detected.
+2026-12-10T20:04:57.873Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 5s37ms
+2026-12-10T20:04:57.873Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 14000
+2026-12-10T20:04:57.878Z  INFO 1 --- [           main] o.s.b.c.r.support.SimpleJobRepository    : Parent JobExecution is stopped, so passing message on to StepExecution
+2026-12-10T20:04:57.885Z  INFO 1 --- [           main] o.s.batch.core.job.AbstractJob           : Encountered interruption executing job: Job interrupted by step execution
+2026-12-10T20:04:57.888Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка STOPPED: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 15, прочитано 14000, в промежуточную таблицу 14000, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 28, откатов 0, 5088 мс
+2026-12-10T20:04:57.888Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: JobInterruptedException: Job interrupted status detected.
+2026-12-10T20:04:57.889Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: JobInterruptedException: Job interrupted by step execution
+2026-12-10T20:04:57.895Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [STOPPED] in 5s88ms
+2026-12-10T20:04:57.895Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-pause/2026-12-04_1.csv (версия sha256:909ffc351794): STOPPED, код выхода 3, HTTP 503 — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
+2026-12-10T20:04:57.967Z  WARN 1 --- [ionShutdownHook] c.example.batchprocessing.RunningJobs    : Загрузки остановлены, продолжение — с последнего коммита
+2026-12-10T20:04:57.968Z  INFO 1 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T20:04:57.971Z  INFO 1 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
 
 ===== было: s10c.log =====
- Container msa5-task4-postgresdb-1 Running 
- Container msa5-task4-postgresdb-1 Waiting 
- Container msa5-task4-postgresdb-1 Healthy 
- Container msa5-task4-app-run-6cb79b130ee7 Creating 
- Container msa5-task4-app-run-6cb79b130ee7 Created 
-2026-12-04T16:59:32.838Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-04T16:59:32.840Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-04T16:59:34.508Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-04T16:59:34.917Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6eb17ec8
-2026-12-04T16:59:34.918Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-04T16:59:36.113Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.072 seconds (process running for 4.828)
-2026-12-04T16:59:36.116Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
-2026-12-04T16:59:36.207Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-pause/2026-12-04_1.csv: склад wh-pause, 2026-12-04, смена 1, версия sha256:909ffc351794
-2026-12-04T16:59:36.238Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Запуск 14 файла file:/data/generated/wh-pause/2026-12-04_1.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
-2026-12-04T16:59:36.319Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
-2026-12-04T16:59:36.337Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 16, экземпляр задания 11
-2026-12-04T16:59:36.402Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
-2026-12-04T16:59:52.344Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 15s940ms
-2026-12-04T16:59:52.344Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 63500
-2026-12-04T16:59:52.362Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [applyStep]
-2026-12-04T16:59:55.032Z  INFO 1 --- [           main] c.e.batchprocessing.ApplyReportTasklet   : Отчёт применён к остаткам (склад wh-pause, 2026-12-04, смена 1): строк файла 100000, применено 100000, не применено — в остатках отчёт новее: 0, 2658 мс
-2026-12-04T16:59:55.043Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [applyStep] executed in 2s680ms
-2026-12-04T16:59:55.062Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 16, прочитано 63500, в промежуточную таблицу 63500, применено к остаткам 100000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 129, откатов 0, 18727 мс
-2026-12-04T16:59:55.069Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шагов: чтение 681 мс, обработка с поиском лояльности 11472 мс, запись в промежуточную таблицу 2100 мс, применение к остаткам 2658 мс
-2026-12-04T16:59:55.078Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [COMPLETED] in 18s727ms
-2026-12-04T16:59:55.079Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-pause/2026-12-04_1.csv (версия sha256:909ffc351794): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 100000, не применено — в остатках отчёт новее: 0)
-2026-12-04T16:59:55.082Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-04T16:59:55.084Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+ Container msa5-t4c-postgresdb-1 Running 
+ Container msa5-t4c-postgresdb-1 Waiting 
+ Container msa5-t4c-postgresdb-1 Healthy 
+ Container msa5-t4c-app-run-d950d7f7fe00 Creating 
+ Container msa5-t4c-app-run-d950d7f7fe00 Created 
+2026-12-10T20:05:08.785Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-10T20:05:08.787Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T20:05:10.280Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T20:05:10.674Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@277bf091
+2026-12-10T20:05:10.675Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T20:05:11.762Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.637 seconds (process running for 4.448)
+2026-12-10T20:05:11.765Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-10T20:05:11.806Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-pause/2026-12-04_1.csv: склад wh-pause, 2026-12-04, смена 1, версия sha256:909ffc351794
+2026-12-10T20:05:11.872Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Запуск 14 файла file:/data/generated/wh-pause/2026-12-04_1.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
+2026-12-10T20:05:11.908Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
+2026-12-10T20:05:11.968Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 16, экземпляр задания 11
+2026-12-10T20:05:11.979Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-10T20:05:26.889Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 14s910ms
+2026-12-10T20:05:26.890Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 63500
+2026-12-10T20:05:26.909Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [applyStep]
+2026-12-10T20:05:29.204Z  INFO 1 --- [           main] c.e.batchprocessing.ApplyReportTasklet   : Отчёт применён к остаткам (склад wh-pause, 2026-12-04, смена 1): строк файла 100000, применено 100000, не применено — в остатках отчёт новее: 0, 2284 мс
+2026-12-10T20:05:29.212Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [applyStep] executed in 2s302ms
+2026-12-10T20:05:29.226Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 16, прочитано 63500, в промежуточную таблицу 63500, применено к остаткам 100000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 129, откатов 0, 17260 мс
+2026-12-10T20:05:29.229Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шагов: чтение 635 мс, обработка с поиском лояльности 10652 мс, запись в промежуточную таблицу 1981 мс, применение к остаткам 2284 мс
+2026-12-10T20:05:29.236Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [COMPLETED] in 17s260ms
+2026-12-10T20:05:29.237Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-pause/2026-12-04_1.csv (версия sha256:909ffc351794): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 100000, не применено — в остатках отчёт новее: 0)
+2026-12-10T20:05:29.240Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T20:05:29.242Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

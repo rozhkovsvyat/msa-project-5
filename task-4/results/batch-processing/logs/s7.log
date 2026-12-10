@@ -1,63 +1,63 @@
 
 ===== было: s7a.log =====
-2026-12-04T16:54:32.213Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-04T16:54:32.216Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-04T16:54:33.826Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-04T16:54:34.301Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@660f0c
-2026-12-04T16:54:34.303Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-04T16:54:35.509Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.109 seconds (process running for 5.03)
-2026-12-04T16:54:35.512Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
-2026-12-04T16:54:35.602Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-kill/2026-12-04_1.csv: склад wh-kill, 2026-12-04, смена 1, версия sha256:4eeb20d324af
-2026-12-04T16:54:35.643Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-kill/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-kill, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:4eeb20d324af848b738c5d40505d42c1258706f83157dbe54d7e6c3c2e1bb7ee, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
-2026-12-04T16:54:35.701Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-kill/2026-12-04_1.csv, запуск 8, экземпляр задания 8
-2026-12-04T16:54:35.713Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-10T20:00:22.151Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-10T20:00:22.153Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T20:00:23.751Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T20:00:24.228Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7add323c
+2026-12-10T20:00:24.229Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T20:00:25.450Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.016 seconds (process running for 4.794)
+2026-12-10T20:00:25.453Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-10T20:00:25.551Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-kill/2026-12-04_1.csv: склад wh-kill, 2026-12-04, смена 1, версия sha256:4eeb20d324af
+2026-12-10T20:00:25.590Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-kill/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-kill, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:4eeb20d324af848b738c5d40505d42c1258706f83157dbe54d7e6c3c2e1bb7ee, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
+2026-12-10T20:00:25.606Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-kill/2026-12-04_1.csv, запуск 8, экземпляр задания 8
+2026-12-10T20:00:25.631Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
 
 ===== было: s7b.log =====
- Container msa5-task4-postgresdb-1 Running 
- Container msa5-task4-postgresdb-1 Waiting 
- Container msa5-task4-postgresdb-1 Healthy 
- Container msa5-task4-app-run-a97d0156d3ac Creating 
- Container msa5-task4-app-run-a97d0156d3ac Created 
-2026-12-04T16:54:50.800Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-04T16:54:50.803Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-04T16:54:52.394Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-04T16:54:52.868Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@587a1cfb
-2026-12-04T16:54:52.869Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-04T16:54:53.997Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.991 seconds (process running for 4.809)
-2026-12-04T16:54:54.000Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
-2026-12-04T16:54:54.106Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-kill/2026-12-04_1.csv: склад wh-kill, 2026-12-04, смена 1, версия sha256:4eeb20d324af
-2026-12-04T16:54:54.172Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-kill/2026-12-04_1.csv загружает запуск 8: последняя фиксация 8 с назад, порог прерванного запуска 60 с
-2026-12-04T16:54:54.173Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-kill/2026-12-04_1.csv (версия sha256:4eeb20d324af): IN_PROGRESS, код выхода 2, HTTP 409 — эту версию файла загружает другой запуск, повторить позже
-2026-12-04T16:54:54.177Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-04T16:54:54.180Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+ Container msa5-t4c-postgresdb-1 Running 
+ Container msa5-t4c-postgresdb-1 Waiting 
+ Container msa5-t4c-postgresdb-1 Healthy 
+ Container msa5-t4c-app-run-01434168c472 Creating 
+ Container msa5-t4c-app-run-01434168c472 Created 
+2026-12-10T20:00:39.103Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-10T20:00:39.158Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T20:00:40.595Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T20:00:41.004Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1b1f5012
+2026-12-10T20:00:41.058Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T20:00:42.095Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.71 seconds (process running for 4.517)
+2026-12-10T20:00:42.097Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-10T20:00:42.197Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-kill/2026-12-04_1.csv: склад wh-kill, 2026-12-04, смена 1, версия sha256:4eeb20d324af
+2026-12-10T20:00:42.222Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-kill/2026-12-04_1.csv загружает запуск 8: последняя фиксация 8 с назад, порог прерванного запуска 60 с
+2026-12-10T20:00:42.222Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-kill/2026-12-04_1.csv (версия sha256:4eeb20d324af): IN_PROGRESS, код выхода 2, HTTP 409 — эту версию файла загружает другой запуск, повторить позже
+2026-12-10T20:00:42.258Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T20:00:42.260Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
 
 
 ===== было: s7c.log =====
- Container msa5-task4-postgresdb-1 Running 
- Container msa5-task4-postgresdb-1 Waiting 
- Container msa5-task4-postgresdb-1 Healthy 
- Container msa5-task4-app-run-1cb16bca776a Creating 
- Container msa5-task4-app-run-1cb16bca776a Created 
-2026-12-04T16:55:50.969Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-04T16:55:50.972Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-04T16:55:52.576Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-04T16:55:53.067Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7a0ef219
-2026-12-04T16:55:53.068Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-04T16:55:54.246Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.062 seconds (process running for 4.883)
-2026-12-04T16:55:54.250Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
-2026-12-04T16:55:54.302Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-kill/2026-12-04_1.csv: склад wh-kill, 2026-12-04, смена 1, версия sha256:4eeb20d324af
-2026-12-04T16:55:54.365Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Запуск 8 файла file:/data/generated/wh-kill/2026-12-04_1.csv прерван: статус STARTED, фиксаций нет 68 с при пороге 60 с. Помечаю FAILED и продолжаю с последнего коммита
-2026-12-04T16:55:54.451Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-kill/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-kill, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:4eeb20d324af848b738c5d40505d42c1258706f83157dbe54d7e6c3c2e1bb7ee, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
-2026-12-04T16:55:54.467Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-kill/2026-12-04_1.csv, запуск 9, экземпляр задания 8
-2026-12-04T16:55:54.479Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
-2026-12-04T16:56:10.787Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 16s307ms
-2026-12-04T16:56:10.788Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 67500
-2026-12-04T16:56:10.808Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [applyStep]
-2026-12-04T16:56:13.132Z  INFO 1 --- [           main] c.e.batchprocessing.ApplyReportTasklet   : Отчёт применён к остаткам (склад wh-kill, 2026-12-04, смена 1): строк файла 100000, применено 100000, не применено — в остатках отчёт новее: 0, 2311 мс
-2026-12-04T16:56:13.140Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [applyStep] executed in 2s332ms
-2026-12-04T16:56:13.156Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/generated/wh-kill/2026-12-04_1.csv, запуск 9, прочитано 67500, в промежуточную таблицу 67500, применено к остаткам 100000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 137, откатов 0, 18691 мс
-2026-12-04T16:56:13.160Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шагов: чтение 646 мс, обработка с поиском лояльности 11816 мс, запись в промежуточную таблицу 2220 мс, применение к остаткам 2311 мс
-2026-12-04T16:56:13.168Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-kill/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-kill, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:4eeb20d324af848b738c5d40505d42c1258706f83157dbe54d7e6c3c2e1bb7ee, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [COMPLETED] in 18s691ms
-2026-12-04T16:56:13.169Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-kill/2026-12-04_1.csv (версия sha256:4eeb20d324af): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 100000, не применено — в остатках отчёт новее: 0)
-2026-12-04T16:56:13.172Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-04T16:56:13.175Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+ Container msa5-t4c-postgresdb-1 Running 
+ Container msa5-t4c-postgresdb-1 Waiting 
+ Container msa5-t4c-postgresdb-1 Healthy 
+ Container msa5-t4c-app-run-a9fe45d5d573 Creating 
+ Container msa5-t4c-app-run-a9fe45d5d573 Created 
+2026-12-10T20:01:39.129Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-10T20:01:39.131Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T20:01:40.612Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T20:01:41.021Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7add323c
+2026-12-10T20:01:41.022Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T20:01:42.125Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.72 seconds (process running for 4.5)
+2026-12-10T20:01:42.128Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-10T20:01:42.221Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-kill/2026-12-04_1.csv: склад wh-kill, 2026-12-04, смена 1, версия sha256:4eeb20d324af
+2026-12-10T20:01:42.249Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Запуск 8 файла file:/data/generated/wh-kill/2026-12-04_1.csv прерван: статус STARTED, фиксаций нет 68 с при пороге 60 с. Помечаю FAILED и продолжаю с последнего коммита
+2026-12-10T20:01:42.332Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-kill/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-kill, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:4eeb20d324af848b738c5d40505d42c1258706f83157dbe54d7e6c3c2e1bb7ee, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
+2026-12-10T20:01:42.347Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-kill/2026-12-04_1.csv, запуск 9, экземпляр задания 8
+2026-12-10T20:01:42.403Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-10T20:01:57.983Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 15s580ms
+2026-12-10T20:01:57.984Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 68500
+2026-12-10T20:01:58.001Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [applyStep]
+2026-12-10T20:02:00.286Z  INFO 1 --- [           main] c.e.batchprocessing.ApplyReportTasklet   : Отчёт применён к остаткам (склад wh-kill, 2026-12-04, смена 1): строк файла 100000, применено 100000, не применено — в остатках отчёт новее: 0, 2274 мс
+2026-12-10T20:02:00.295Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [applyStep] executed in 2s293ms
+2026-12-10T20:02:00.310Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/generated/wh-kill/2026-12-04_1.csv, запуск 9, прочитано 68500, в промежуточную таблицу 68500, применено к остаткам 100000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 139, откатов 0, 17965 мс
+2026-12-10T20:02:00.314Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шагов: чтение 774 мс, обработка с поиском лояльности 11091 мс, запись в промежуточную таблицу 2144 мс, применение к остаткам 2274 мс
+2026-12-10T20:02:00.321Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-kill/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-kill, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:4eeb20d324af848b738c5d40505d42c1258706f83157dbe54d7e6c3c2e1bb7ee, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [COMPLETED] in 17s965ms
+2026-12-10T20:02:00.322Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-kill/2026-12-04_1.csv (версия sha256:4eeb20d324af): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 100000, не применено — в остатках отчёт новее: 0)
+2026-12-10T20:02:00.326Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T20:02:00.328Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

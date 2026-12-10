@@ -1,17 +1,17 @@
 
 ===== было: s9a.log =====
-2026-12-04T16:57:05.661Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-04T16:57:05.663Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-04T16:57:07.451Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-04T16:57:07.930Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@730f9695
-2026-12-04T16:57:07.931Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-04T16:57:09.147Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.319 seconds (process running for 5.266)
-2026-12-04T16:57:09.150Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
-2026-12-04T16:57:09.253Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-conn/2026-12-04_1.csv: склад wh-conn, 2026-12-04, смена 1, версия sha256:c349872a65b2
-2026-12-04T16:57:09.333Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-conn/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-conn, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:c349872a65b2d49460f727c6d1a76f4f790903f971512c84b86fefbbda2c8a8e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
-2026-12-04T16:57:09.352Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-conn/2026-12-04_1.csv, запуск 12, экземпляр задания 10
-2026-12-04T16:57:09.363Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
-2026-12-04T16:57:19.300Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.ProxyConnection   : HikariPool-1 - Connection org.postgresql.jdbc.PgConnection@730f9695 marked as broken because of SQLSTATE(57P01), ErrorCode(0)
+2026-12-10T20:02:49.558Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-10T20:02:49.619Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T20:02:51.129Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T20:02:51.539Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1b1f5012
+2026-12-10T20:02:51.540Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T20:02:52.729Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.89 seconds (process running for 4.69)
+2026-12-10T20:02:52.732Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-10T20:02:52.818Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-conn/2026-12-04_1.csv: склад wh-conn, 2026-12-04, смена 1, версия sha256:c349872a65b2
+2026-12-10T20:02:52.853Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-conn/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-conn, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:c349872a65b2d49460f727c6d1a76f4f790903f971512c84b86fefbbda2c8a8e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
+2026-12-10T20:02:52.870Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-conn/2026-12-04_1.csv, запуск 12, экземпляр задания 10
+2026-12-10T20:02:52.923Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-10T20:03:02.131Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.ProxyConnection   : HikariPool-1 - Connection org.postgresql.jdbc.PgConnection@1b1f5012 marked as broken because of SQLSTATE(57P01), ErrorCode(0)
 
 org.postgresql.util.PSQLException: FATAL: terminating connection due to administrator command
 	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2734) ~[postgresql-42.7.7.jar!/:42.7.7]
@@ -67,8 +67,8 @@ org.postgresql.util.PSQLException: FATAL: terminating connection due to administ
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:165) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:134) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:183) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:140) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -98,8 +98,8 @@ org.postgresql.util.PSQLException: FATAL: terminating connection due to administ
 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[app.jar:0.0.1-SNAPSHOT]
 	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[app.jar:0.0.1-SNAPSHOT]
 
-2026-12-04T16:57:19.312Z ERROR 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : Rolling back with transaction in unknown state
-2026-12-04T16:57:19.313Z ERROR 1 --- [           main] o.s.t.support.TransactionTemplate        : Application exception overridden by rollback exception
+2026-12-10T20:03:02.138Z ERROR 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : Rolling back with transaction in unknown state
+2026-12-10T20:03:02.138Z ERROR 1 --- [           main] o.s.t.support.TransactionTemplate        : Application exception overridden by rollback exception
 
 org.springframework.dao.DataAccessResourceFailureException: PreparedStatementCallback; SQL [SELECT productSku, loyalityData FROM loyality_data WHERE productSku = ?]; FATAL: terminating connection due to administrator command
 	at org.springframework.jdbc.support.SQLStateSQLExceptionTranslator.doTranslate(SQLStateSQLExceptionTranslator.java:121) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
@@ -149,8 +149,8 @@ org.springframework.dao.DataAccessResourceFailureException: PreparedStatementCal
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:165) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:134) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:183) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:140) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -193,7 +193,7 @@ Caused by: org.postgresql.util.PSQLException: FATAL: terminating connection due 
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:658) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	... 72 common frames omitted
 
-2026-12-04T16:57:19.319Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error executing step loadStep in job importProductJob
+2026-12-10T20:03:02.140Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error executing step loadStep in job importProductJob
 
 org.springframework.transaction.TransactionSystemException: JDBC rollback failed
 	at org.springframework.jdbc.datasource.DataSourceTransactionManager.translateException(DataSourceTransactionManager.java:439) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
@@ -217,8 +217,8 @@ org.springframework.transaction.TransactionSystemException: JDBC rollback failed
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
 	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
 	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
-	at com.example.batchprocessing.ImportService.launch(ImportService.java:165) ~[!/:0.0.1-SNAPSHOT]
-	at com.example.batchprocessing.ImportService.importFile(ImportService.java:134) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:183) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:140) ~[!/:0.0.1-SNAPSHOT]
 	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
 	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
 	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
@@ -255,44 +255,44 @@ Caused by: java.sql.SQLException: Connection is closed
 	at org.springframework.jdbc.datasource.DataSourceTransactionManager.doRollback(DataSourceTransactionManager.java:352) ~[spring-jdbc-6.2.8.jar!/:6.2.8]
 	... 48 common frames omitted
 
-2026-12-04T16:57:19.321Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 9s957ms
-2026-12-04T16:57:19.322Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 34892
-2026-12-04T16:57:19.323Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@2ca3d826 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
-2026-12-04T16:57:19.323Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@5d194314 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
-2026-12-04T16:57:19.324Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@76396509 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
-2026-12-04T16:57:19.363Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка UNKNOWN: файл file:/data/generated/wh-conn/2026-12-04_1.csv, запуск 12, прочитано 35000, в промежуточную таблицу 34500, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 69, откатов 1, 10013 мс
-2026-12-04T16:57:19.365Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: TransactionSystemException: JDBC rollback failed ← SQLException: Connection is closed
-2026-12-04T16:57:19.421Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-conn/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-conn, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:c349872a65b2d49460f727c6d1a76f4f790903f971512c84b86fefbbda2c8a8e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [UNKNOWN] in 10s13ms
-2026-12-04T16:57:19.422Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-conn/2026-12-04_1.csv (версия sha256:c349872a65b2): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
-2026-12-04T16:57:19.428Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-04T16:57:19.456Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-10T20:03:02.141Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 9s217ms
+2026-12-10T20:03:02.141Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 34633
+2026-12-10T20:03:02.142Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@2e6d76ba (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-10T20:03:02.142Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@22a6d75c (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-10T20:03:02.143Z  WARN 1 --- [           main] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@5a9840f3 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-10T20:03:02.169Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка UNKNOWN: файл file:/data/generated/wh-conn/2026-12-04_1.csv, запуск 12, прочитано 35000, в промежуточную таблицу 34500, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 69, откатов 1, 9303 мс
+2026-12-10T20:03:02.170Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: TransactionSystemException: JDBC rollback failed ← SQLException: Connection is closed
+2026-12-10T20:03:02.177Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-conn/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-conn, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:c349872a65b2d49460f727c6d1a76f4f790903f971512c84b86fefbbda2c8a8e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [UNKNOWN] in 9s303ms
+2026-12-10T20:03:02.178Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-conn/2026-12-04_1.csv (версия sha256:c349872a65b2): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
+2026-12-10T20:03:02.182Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T20:03:02.249Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
 
 ===== было: s9b.log =====
- Container msa5-task4-postgresdb-1 Running 
- Container msa5-task4-postgresdb-1 Waiting 
- Container msa5-task4-postgresdb-1 Healthy 
- Container msa5-task4-app-run-cc26a27c6ae1 Creating 
- Container msa5-task4-app-run-cc26a27c6ae1 Created 
-2026-12-04T16:57:26.227Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by root in /app)
-2026-12-04T16:57:26.230Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
-2026-12-04T16:57:27.924Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-04T16:57:28.341Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7a0ef219
-2026-12-04T16:57:28.342Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-04T16:57:29.537Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.186 seconds (process running for 5.008)
-2026-12-04T16:57:29.540Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
-2026-12-04T16:57:29.625Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-conn/2026-12-04_1.csv: склад wh-conn, 2026-12-04, смена 1, версия sha256:c349872a65b2
-2026-12-04T16:57:29.650Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Запуск 12 файла file:/data/generated/wh-conn/2026-12-04_1.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
-2026-12-04T16:57:29.735Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-conn/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-conn, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:c349872a65b2d49460f727c6d1a76f4f790903f971512c84b86fefbbda2c8a8e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
-2026-12-04T16:57:29.753Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-conn/2026-12-04_1.csv, запуск 13, экземпляр задания 10
-2026-12-04T16:57:29.765Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
-2026-12-04T16:57:46.193Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 16s426ms
-2026-12-04T16:57:46.194Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 65500
-2026-12-04T16:57:46.218Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [applyStep]
-2026-12-04T16:57:48.631Z  INFO 1 --- [           main] c.e.batchprocessing.ApplyReportTasklet   : Отчёт применён к остаткам (склад wh-conn, 2026-12-04, смена 1): строк файла 100000, применено 100000, не применено — в остатках отчёт новее: 0, 2395 мс
-2026-12-04T16:57:48.640Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [applyStep] executed in 2s421ms
-2026-12-04T16:57:48.656Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/generated/wh-conn/2026-12-04_1.csv, запуск 13, прочитано 65500, в промежуточную таблицу 65500, применено к остаткам 100000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 133, откатов 0, 18905 мс
-2026-12-04T16:57:48.662Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шагов: чтение 696 мс, обработка с поиском лояльности 11801 мс, запись в промежуточную таблицу 2220 мс, применение к остаткам 2395 мс
-2026-12-04T16:57:48.669Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-conn/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-conn, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:c349872a65b2d49460f727c6d1a76f4f790903f971512c84b86fefbbda2c8a8e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [COMPLETED] in 18s905ms
-2026-12-04T16:57:48.670Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-conn/2026-12-04_1.csv (версия sha256:c349872a65b2): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 100000, не применено — в остатках отчёт новее: 0)
-2026-12-04T16:57:48.676Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-04T16:57:48.679Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+ Container msa5-t4c-postgresdb-1 Running 
+ Container msa5-t4c-postgresdb-1 Waiting 
+ Container msa5-t4c-postgresdb-1 Healthy 
+ Container msa5-t4c-app-run-27e68735bff6 Creating 
+ Container msa5-t4c-app-run-27e68735bff6 Created 
+2026-12-10T20:03:08.667Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-10T20:03:08.669Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T20:03:10.089Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T20:03:10.487Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@fab35b1
+2026-12-10T20:03:10.488Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T20:03:11.651Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.77 seconds (process running for 4.515)
+2026-12-10T20:03:11.654Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-10T20:03:11.695Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-conn/2026-12-04_1.csv: склад wh-conn, 2026-12-04, смена 1, версия sha256:c349872a65b2
+2026-12-10T20:03:11.759Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Запуск 12 файла file:/data/generated/wh-conn/2026-12-04_1.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
+2026-12-10T20:03:11.798Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-conn/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-conn, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:c349872a65b2d49460f727c6d1a76f4f790903f971512c84b86fefbbda2c8a8e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
+2026-12-10T20:03:11.859Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-conn/2026-12-04_1.csv, запуск 13, экземпляр задания 10
+2026-12-10T20:03:11.870Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-10T20:03:27.255Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 15s385ms
+2026-12-10T20:03:27.256Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 65500
+2026-12-10T20:03:27.275Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [applyStep]
+2026-12-10T20:03:29.441Z  INFO 1 --- [           main] c.e.batchprocessing.ApplyReportTasklet   : Отчёт применён к остаткам (склад wh-conn, 2026-12-04, смена 1): строк файла 100000, применено 100000, не применено — в остатках отчёт новее: 0, 2155 мс
+2026-12-10T20:03:29.449Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [applyStep] executed in 2s173ms
+2026-12-10T20:03:29.465Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/generated/wh-conn/2026-12-04_1.csv, запуск 13, прочитано 65500, в промежуточную таблицу 65500, применено к остаткам 100000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 133, откатов 0, 17608 мс
+2026-12-10T20:03:29.468Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шагов: чтение 710 мс, обработка с поиском лояльности 10907 мс, запись в промежуточную таблицу 2065 мс, применение к остаткам 2155 мс
+2026-12-10T20:03:29.474Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-conn/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-conn, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:c349872a65b2d49460f727c6d1a76f4f790903f971512c84b86fefbbda2c8a8e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [COMPLETED] in 17s608ms
+2026-12-10T20:03:29.475Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-conn/2026-12-04_1.csv (версия sha256:c349872a65b2): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 100000, не применено — в остатках отчёт новее: 0)
+2026-12-10T20:03:29.479Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T20:03:29.481Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

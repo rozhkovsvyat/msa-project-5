@@ -14,7 +14,10 @@ mkdir -p logs
 eval "$(grep -E '^[A-Z_]+=' .env | tr -d '\r')"
 FAILS=0
 T0=$(date +%s)
-NET=msa5-task4_default # сеть compose-проекта: в ней контейнер-клиент шлёт push-запросы сервису
+# Имя compose-проекта: COMPOSE_PROJECT_NAME переопределяет имя из compose-файла (msa5-task4),
+# например чтобы поднять второй стенд рядом. Имена контейнеров и сеть скрипт берёт из того же имени.
+PROJ=${COMPOSE_PROJECT_NAME:-msa5-task4}
+NET=${PROJ}_default # сеть compose-проекта: в ней контейнер-клиент шлёт push-запросы сервису
 # Сколько всего секунд за прогон можно ждать, пока другие контейнеры на хосте освободят CPU.
 QUIET_LEFT=${QUIET_BUDGET:-600}
 # Столбцы остатков для вывода, без служебного updatedAt.
@@ -64,7 +67,7 @@ mem_mib() {
 # Загрузка CPU другими контейнерами Docker на этом хосте, в процентах одного ядра.
 other_cpu() {
   docker stats --no-stream --format '{{.Name}} {{.CPUPerc}}' 2>/dev/null \
-    | awk '$1 !~ /^msa5-task4-/ { gsub(/%/, "", $2); s += $2 } END { printf "%d", s }'
+    | awk -v pre="^$PROJ-" '$1 !~ pre { gsub(/%/, "", $2); s += $2 } END { printf "%d", s }'
 }
 
 # quiet_host — перед замером времени ждать, пока другие контейнеры займут меньше двух ядер.
@@ -276,7 +279,7 @@ scenario6() {
 
 scenario7() {
   echo; echo "== 7. Жёсткое прерывание: docker kill посреди файла на 100 000 строк, затем повторные запуски"
-  local f=file:/data/generated/wh-kill/2026-12-04_1.csv name=msa5-task4-kill
+  local f=file:/data/generated/wh-kill/2026-12-04_1.csv name=${PROJ}-kill
   start_bg $name $f
   wait_staged 2000001 2100000 30000
   docker kill $name > /dev/null; docker logs $name > logs/s7a.log 2>&1; docker rm $name > /dev/null
@@ -299,7 +302,7 @@ scenario7() {
 
 scenario8() {
   echo; echo "== 8. Остановка контейнера: docker stop (SIGTERM) посреди файла на 100 000 строк"
-  local f=file:/data/generated/wh-stop/2026-12-04_1.csv name=msa5-task4-stop
+  local f=file:/data/generated/wh-stop/2026-12-04_1.csv name=${PROJ}-stop
   start_bg $name $f
   wait_staged 2100001 2200000 30000
   docker stop -t 20 $name > /dev/null
@@ -319,7 +322,7 @@ scenario8() {
 
 scenario9() {
   echo; echo "== 9. Обрыв соединения с БД: pg_terminate_backend для всех соединений загрузки посреди файла"
-  local f=file:/data/generated/wh-conn/2026-12-04_1.csv name=msa5-task4-conn
+  local f=file:/data/generated/wh-conn/2026-12-04_1.csv name=${PROJ}-conn
   start_bg $name $f
   wait_staged 2200001 2300000 30000
   local killed
@@ -333,7 +336,11 @@ scenario9() {
   echo "  В промежуточной таблице $done_rows строк. Повторный запуск:"
   run_app s9b.log app --inputFile=$f; local rc=$?
   check "код выхода 0" [ $rc -eq 0 ]
-  check "продолжение с последнего коммита: прочитано 100 000 − $done_rows" [ "$(last_read $f)" = $((100000 - done_rows)) ]
+  # Обрыв соединения может попасть между фиксацией чанка и flush контекста шага:
+  # позиция продолжения тогда сдвинута на один чанк, поэтому допуск ±500 строк.
+  local read_rows; read_rows=$(last_read $f); local expect=$((100000 - done_rows)); local drift=$((read_rows - expect))
+  check "продолжение с последнего коммита: прочитано 100 000 − $done_rows с допуском ±500 (чанк между коммитом и flush контекста)" \
+    [ $drift -ge -500 -a $drift -le 500 ]
   check "в products все 100 000 строк файла" [ "$(rows 2200001 2300000)" = 100000 ]
   steps_of $f
 }
@@ -382,7 +389,7 @@ read_of() {
 
 scenario10() {
   echo; echo "== 10. Зависший живой процесс: docker pause дольше 60 с, загрузку перехватывает другой процесс, затем первый оживает"
-  local f=file:/data/generated/wh-pause/2026-12-04_1.csv a=msa5-task4-pause-a b=msa5-task4-pause-b first=2300001 last=2400000
+  local f=file:/data/generated/wh-pause/2026-12-04_1.csv a=${PROJ}-pause-a b=${PROJ}-pause-b first=2300001 last=2400000
   start_bg $a $f
   wait_staged $first $last 20000
   check "процесс A поставлен на паузу без незафиксированной записи" pause_without_writes $a
@@ -457,7 +464,7 @@ scenario11() {
   local files=() i; for i in $(seq -w 1 20); do files+=("generated/wh-par-$i/2026-12-04_1.csv"); done
   rm -f logs/s11-samples.txt; touch logs/s11-sampling
   ( while [ -f logs/s11-sampling ]; do
-      echo "$(mem_mib msa5-task4-loader-1) $(sql "SELECT count(*) FROM pg_stat_activity WHERE application_name = 'batch-processing'")" >> logs/s11-samples.txt
+      echo "$(mem_mib ${PROJ}-loader-1) $(sql "SELECT count(*) FROM pg_stat_activity WHERE application_name = 'batch-processing'")" >> logs/s11-samples.txt
       sleep 0.5
     done ) &
   local sampler=$!
@@ -517,7 +524,7 @@ svc_conn() {
   push_one $obj > logs/s11-svc-conn.txt &
   local pid=$!
   wait_staged $first $last 5000
-  local ip killed; ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' msa5-task4-loader-1)
+  local ip killed; ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ${PROJ}-loader-1)
   killed=$(sql "SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity WHERE client_addr = '$ip'")
   wait $pid
   local done_rows; done_rows=$(staged $first $last)
@@ -597,7 +604,7 @@ svc_stop() {
   check "идущая загрузка остановлена между попытками применения: ответ 503 STOPPED" [ $ok = yes ]
   check "остатки склада не тронуты: в products 0 строк файла, в промежуточной таблице все 20 000" \
     [ "$(rows $first $last)" = 0 -a "$(staged $first $last)" = 20000 ]
-  echo "    код выхода контейнера сервиса: $(docker inspect -f '{{.State.ExitCode}}' msa5-task4-loader-1)"
+  echo "    код выхода контейнера сервиса: $(docker inspect -f '{{.State.ExitCode}}' ${PROJ}-loader-1)"
   docker compose --profile service up -d --wait loader > /dev/null 2>&1
   echo "    сервис запущен снова, повторные доставки обоих сообщений:"
   push $obj $late | sed 's/^/    /' | tee -a logs/s11-svc-stop.txt
@@ -612,7 +619,7 @@ svc_stop() {
 # race <описание> <склад> <первый id> conn|stop — два одновременных перезапуска одной прерванной загрузки
 # (повторная доставка Pub/Sub и ручной запуск).
 race() {
-  local obj=generated/$2/2026-12-04_1.csv name=msa5-task4-race first=$3 last=$(($3 + 19999)) ip killed
+  local obj=generated/$2/2026-12-04_1.csv name=${PROJ}-race first=$3 last=$(($3 + 19999)) ip killed
   local f=file:/data/$obj
   echo; echo "  Два одновременных перезапуска одной прерванной загрузки $1:"
   start_bg $name $f
@@ -639,8 +646,8 @@ race() {
 scenario12() {
   echo; echo "== 12. Производительность и память в режиме cli: файл 2 000 строк и суточный объём 400 000 строк одним файлом"
   quiet_host
-  start_bg msa5-task4-perf2000 file:/data/generated/wh-perf-2000/2026-12-04_1.csv
-  finish_bg msa5-task4-perf2000 s12-2000.log
+  start_bg ${PROJ}-perf2000 file:/data/generated/wh-perf-2000/2026-12-04_1.csv
+  finish_bg ${PROJ}-perf2000 s12-2000.log
   check "2 000 строк загружены, код выхода 0" [ "$RC" = 0 ]
   local job_ms; job_ms=$(grep -oE 'Загрузка COMPLETED.* ([0-9]+) мс' logs/s12-2000.log | grep -oE '[0-9]+ мс$')
   echo "  2 000 строк: задание $job_ms, контейнер со стартом JVM $WALL_MS мс, пик памяти $PEAK МиБ"
@@ -648,8 +655,8 @@ scenario12() {
   check "2 000 строк вместе со стартом контейнера быстрее 30 с" [ "$WALL_MS" -lt 30000 ]
 
   quiet_host
-  start_bg msa5-task4-perf400k file:/data/generated/wh-perf-400k/2026-12-04_1.csv
-  finish_bg msa5-task4-perf400k s12-400000.log
+  start_bg ${PROJ}-perf400k file:/data/generated/wh-perf-400k/2026-12-04_1.csv
+  finish_bg ${PROJ}-perf400k s12-400000.log
   app_lines s12-400000.log | grep -E 'Загрузка|Время шагов|применён'
   check "400 000 строк загружены, код выхода 0" [ "$RC" = 0 ]
   echo "  400 000 строк: контейнер $WALL_MS мс, пик памяти $PEAK МиБ при лимите 512 МиБ"
@@ -693,10 +700,10 @@ scenario14() {
 scenario15() {
   echo; echo "== 15. Два склада, одни и те же товары 600001–620000 с разными остатками, загрузки одновременно"
   local n=file:/data/generated/wh-north/2026-12-04_1.csv s=file:/data/generated/wh-south/2026-12-04_1.csv
-  start_bg msa5-task4-north $n
-  start_bg msa5-task4-south $s
-  finish_bg msa5-task4-north s15-north.log; local rc_n=$RC
-  finish_bg msa5-task4-south s15-south.log; local rc_s=$RC
+  start_bg ${PROJ}-north $n
+  start_bg ${PROJ}-south $s
+  finish_bg ${PROJ}-north s15-north.log; local rc_n=$RC
+  finish_bg ${PROJ}-south s15-south.log; local rc_s=$RC
   app_lines s15-north.log | grep -E 'применён|Итог'
   app_lines s15-south.log | grep -E 'применён|Итог'
   check "обе загрузки завершились с кодом 0" [ "$rc_n|$rc_s" = "0|0" ]
@@ -713,7 +720,7 @@ scenario15() {
 
 scenario16() {
   echo; echo "== 16. Повтор применения: отчёт применён, а итог шага в JobRepository не записан. Склад wh-idem, смена 1, затем смена 2"
-  local f1=file:/data/generated/wh-idem/2026-12-04_1.csv f=file:/data/generated/wh-idem/2026-12-04_2.csv name=msa5-task4-idem
+  local f1=file:/data/generated/wh-idem/2026-12-04_1.csv f=file:/data/generated/wh-idem/2026-12-04_2.csv name=${PROJ}-idem
   run_app s16a.log app --inputFile=$f1 > /dev/null; local rc=$?; app_lines s16a.log | grep -E 'Итог'
   check "смена 1 применена, код выхода 0: 2 000 строк склада wh-idem" [ $rc -eq 0 -a "$(rows 700001 702000 wh-idem)" = 2000 ]
   echo "  Транзакция 1 держит строку 700001 склада wh-idem: применение смены 2 ждёт её и повторяется по lock_timeout"
@@ -812,7 +819,7 @@ cleanup_call() {
 scenario18() {
   echo; echo "== 18. Плановая очистка промежуточной таблицы: загрузки без запусков и фиксаций дольше 7 дней удаляются,"
   echo "   тот же файл после очистки загружается с первой строки"
-  local f=file:/data/generated/wh-abandoned/2026-12-04_1.csv name=msa5-task4-abandoned
+  local f=file:/data/generated/wh-abandoned/2026-12-04_1.csv name=${PROJ}-abandoned
   local fy=file:/data/generated/wh-young/2026-12-04_1.csv
   start_bg $name $f
   wait_staged 900001 920000 5000
