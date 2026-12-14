@@ -1,0 +1,88 @@
+@startuml
+' Задание 6: контейнерная схема пути загрузки по HTTP-запросу клиента и наблюдаемости вокруг него.
+' Показаны контейнеры, которые участвуют в вызове POST /imports и в телеметрии этого вызова; полная схема
+' TradeWare с веб-приложением и ERP — в task-4/results/c4-container-to-be.png и task-5/results/c4-container-to-be.png.
+' Рендер: java -jar plantuml.jar -tpng c4-container-to-be.puml
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+!$LEGEND_TITLE_TEXT = "Легенда"
+UpdateElementStyle("person", $legendText="человек")
+UpdateElementStyle("container", $legendText="контейнер без изменений")
+UpdateElementStyle("container_db", $legendText="хранилище данных")
+UpdateElementStyle("external_system", $legendText="внешняя система, в том числе управляемый сервис GCP")
+UpdateBoundaryStyle($legendText="граница стенда наблюдаемости")
+UpdateSystemBoundaryStyle($type="система", $legendText="граница системы")
+AddElementTag("new", $bgColor="#2E7D32", $borderColor="#1B5E20", $legendText="новое в задании 6")
+AddElementTag("changed", $bgColor="#5B7FA6", $borderColor="#3E5F84", $legendText="доработано в задании 6")
+AddRelTag("tracing", $textColor="#6A1B9A", $lineColor="#6A1B9A", $legendText="трассы")
+AddRelTag("logs", $textColor="#1565C0", $lineColor="#1565C0", $legendText="логи")
+AddRelTag("metrics", $textColor="#C62828", $lineColor="#C62828", $legendText="метрики")
+
+title TradeWare — C2 To Be: загрузка отчёта по HTTP-запросу клиента (задание 6):\nтрассы в Jaeger, логи в ELK, метрики из задания 5;\nпоказаны только контейнеры, участвующие в вызове клиента
+
+Person(operator, "Оператор загрузки", "Запускает клиент на один файл")
+
+System_Boundary(tw, "TradeWare, GCP") {
+  ContainerDb(ref_db, "БД справочных данных о товарах", "Cloud SQL, PostgreSQL", "Характеристики товаров,\nloyality_data")
+  ContainerDb(nom_db, "БД номенклатуры", "Cloud SQL, PostgreSQL", "products, products_staging,\nproducts_rejected, BATCH_*")
+  ContainerDb(gcs, "Файловое хранилище", "Google Cloud Storage", "Файлы отчётов,\nверсия файла — generation")
+  Container(client, "Клиент запуска загрузки", "bash, curl, jq; образ Alpine", "Разовый контейнер на файл:\ntrace id и свой спан,\nPOST /imports с traceparent,\nстроки ECS, спан в Jaeger", $tags="new")
+  Container(batch, "Сервис пакетной загрузки", "Java 17, Spring Boot 3.5,\nSpring Batch 5.2; Cloud Run,\nсервис batch-loader", "POST /imports: задание\nв потоке запроса; спаны\nзапроса, задания и шагов;\nлоги ECS с trace.id, span.id", $tags="changed")
+}
+
+System_Ext(pubsub, "Google Cloud Pub/Sub", "Топик report-uploaded")
+
+Boundary(obs, "Наблюдаемость", "стенд заданий 5–6") {
+  Container(jaeger, "Jaeger", "Jaeger v2 (2.23), OTLP 4317/4318", "Дерево трассы: клиент →\nзапрос → задание → шаги;\nпоиск по trace id.\nВ GCP: Cloud Trace", $tags="new")
+  ContainerDb(es, "Elasticsearch", "Elasticsearch 9.6", "batch-app, batch-errors;\nдобавлены url.full\nи import.api_status", $tags="changed")
+  Container(logstash, "Logstash", "Logstash 9.6", "Разбор JSON,\nраскладка по потокам")
+  Container(filebeat, "Filebeat", "Filebeat 9.6", "Читает логи контейнеров\nсервиса и клиента")
+  Container(metrics, "Метрики и тревоги (задание 5)", "Prometheus Agent, Prometheus,\nAlertmanager, Grafana", "Опрос сервиса раз в 15 с,\nтревоги; в Grafana — панель\nответов /imports с ошибкой", $tags="changed")
+  Container(kibana, "Kibana", "Kibana 9.6", "Сохранённый поиск\n«Трасса вызова:\nклиент и сервис»", $tags="changed")
+}
+
+Person(oncall, "Дежурный инженер", "Дерево трассы в Jaeger,\nстроки вызова в Kibana")
+
+' --- Путь загрузки ---
+Rel_D(operator, client, "Запускает на один файл", "CLI, docker compose run")
+Rel_L(client, batch, "POST /imports {objectId},\nзаголовок traceparent;\nв ответе итог\nи тот же traceId", "HTTP JSON,\nW3C Trace Context", $tags="tracing")
+Rel_U(pubsub, batch, "Push: POST /pubsub/push,\nсвоя трасса", "HTTPS, OIDC")
+Rel_U(batch, ref_db, "Признак лояльности", "JDBC")
+Rel_U(batch, nom_db, "Строки чанками, остатки,\nотклонённые строки, запуски", "JDBC")
+Rel_L(batch, gcs, "Читает версию\nфайла потоком", "GCS API")
+
+' --- Трассы ---
+Rel_D(client, jaeger, "Спан клиента POST /imports", "OTLP/HTTP JSON, 4318", $tags="tracing")
+Rel_D(batch, jaeger, "Спаны запроса,\nзадания и шагов", "OTLP/HTTP, 4318", $tags="tracing")
+
+' --- Логи ---
+Rel_U(filebeat, client, "stdout контейнера", "файлы логов Docker", $tags="logs")
+Rel_U(filebeat, batch, "stdout контейнера", "файлы логов Docker", $tags="logs")
+Rel_R(filebeat, logstash, "События", "Beats, 5044", $tags="logs")
+Rel_R(logstash, es, "Документы\nв batch-app\nи batch-errors", "HTTP bulk", $tags="logs")
+Rel_U(kibana, es, "Поиск по trace.id", "HTTP", $tags="logs")
+
+' --- Метрики ---
+Rel_U(metrics, batch, "GET /actuator/prometheus", "HTTP, pull 15 с", $tags="metrics")
+
+' --- Кто и что смотрит ---
+Rel_U(oncall, jaeger, "Дерево трассы", "HTTPS, 16686", $tags="tracing")
+Rel_U(oncall, kibana, "Строки одной трассы", "HTTPS", $tags="logs")
+
+' --- Раскладка: Pub/Sub под системой, наблюдаемость ниже ---
+Lay_R(ref_db, nom_db)
+Lay_R(gcs, batch)
+Lay_R(batch, client)
+Lay_R(metrics, filebeat)
+Lay_R(filebeat, logstash)
+Lay_R(logstash, es)
+Lay_D(pubsub, filebeat)
+
+SHOW_LEGEND()
+@enduml

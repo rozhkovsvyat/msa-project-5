@@ -1,0 +1,6 @@
+.gradle/
+build/
+logs/s11-sampling
+data/generated/
+# Пароли стенда — в .env, он в git не попадает. Образец — .env.example.
+.env
