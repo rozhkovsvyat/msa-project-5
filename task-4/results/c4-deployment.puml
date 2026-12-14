@@ -1,0 +1,55 @@
+@startuml
+!include <C4/C4_Deployment>
+LAYOUT_LEFT_RIGHT()
+skinparam nodesep 40
+skinparam ranksep 25
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+!$LEGEND_TITLE_TEXT = "Легенда"
+UpdateElementStyle("node", $legendText="узел развёртывания")
+UpdateElementStyle("container", $legendText="контейнер или хранилище данных")
+AddElementTag("new", $bgColor="#2E7D32", $borderColor="#1B5E20", $legendText="новый контейнер")
+AddRelTag("planned", $lineStyle = DashedLine(), $legendText = "в POC не реализовано")
+
+title Сервис пакетной загрузки — развёртывание в GCP (To Be)
+
+Deployment_Node(gcp, "Google Cloud, проект TradeWare", "один регион") {
+  Deployment_Node(gce, "Compute Engine", "ВМ, как сейчас") {
+    Container(erp, "ERP-монолит", "Java 11, WildFly", "Сохраняет файл\nотчёта в бакет")
+  }
+  Deployment_Node(sched, "Cloud Scheduler", "управляемый планировщик") {
+    Container(cleanjob, "staging-cleanup", "задание HTTP,\n03:00 по Москве", "Очистка промежуточной\nтаблицы; повтор при 503", $tags="new")
+  }
+  Deployment_Node(sm, "Secret Manager", "управляемое хранилище\nсекретов") {
+    Container(secret, "Пароль БД", "секрет", "Передаётся в Cloud Run\nпеременной окружения")
+  }
+  Deployment_Node(storage, "Cloud Storage", "бакет reports,\nверсионирование объектов") {
+    ContainerDb(gcs, "Файлы отчётов", "объект + generation", "Уведомление\nOBJECT_FINALIZE")
+  }
+  Deployment_Node(ps, "Cloud Pub/Sub", "управляемый\nброкер сообщений") {
+    Container(pubsub, "Топики и подписки", "управляемый сервис", "report-uploaded:\npush в сервис;\nreport-processed:\npull в ERP;\nreport-uploaded-dlq:\nпосле N доставок;\nповтор с растущей\nпаузой", $tags="new")
+  }
+  Deployment_Node(run, "Cloud Run service batch-loader", "1 vCPU, 512 МиБ,\nдо 10 запросов на экземпляр,\nmin 0, max N") {
+    Container(batch, "Сервис пакетной загрузки", "Java 17, Spring Boot 3.5,\nSpring Batch 5.2,\nпрофиль service", "POST /pubsub/push,\nPOST /maintenance/\nstaging-cleanup,\nGET /ready", $tags="new")
+  }
+  Deployment_Node(sql, "Cloud SQL for PostgreSQL", "HA: основной и резервный\nузел, без публичного IP") {
+    ContainerDb(nom_db, "БД номенклатуры", "PostgreSQL", "products,\nproducts_staging,\nproducts_rejected,\nBATCH_*")
+    ContainerDb(ref_db, "БД справочных\nданных о товарах", "PostgreSQL", "loyality_data")
+  }
+}
+
+Rel_D(erp, gcs, "Сохраняет файл", "GCS API")
+Rel_D(gcs, pubsub, "OBJECT_FINALIZE\nв топик\nreport-uploaded", "уведомление\nбакета")
+Rel_D(erp, pubsub, "Читает итог загрузки\nиз топика\nreport-processed", "Pub/Sub API, pull", $tags="planned")
+Rel_D(pubsub, batch, "Push из топика\nreport-uploaded\nс OIDC-токеном;\n200 — подтвердить,\nостальные коды —\nповторить", "HTTPS")
+Rel_U(batch, pubsub, "Итог загрузки в топик\nreport-processed", "Pub/Sub API", $tags="planned")
+Rel_U(batch, gcs, "Читает объект\nпо generation", "GCS API")
+Rel_D(cleanjob, batch, "POST /maintenance/\nstaging-cleanup\nс OIDC-токеном", "HTTPS")
+Rel_D(secret, batch, "Пароль БД —\nпеременная\nокружения", "Secret Manager API")
+Rel_D(batch, nom_db, "Остатки, отклонённые\nстроки, BATCH_*; пул\nпо числу запросов", "JDBC, Cloud SQL\nJava Connector, TLS")
+Rel_D(batch, ref_db, "SELECT loyality_data", "JDBC, Cloud SQL\nJava Connector, TLS")
+
+SHOW_LEGEND()
+@enduml

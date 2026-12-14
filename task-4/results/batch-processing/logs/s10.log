@@ -1,0 +1,270 @@
+
+===== было: s10a.log =====
+2026-12-10T20:03:34.396Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-10T20:03:34.399Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T20:03:35.911Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T20:03:36.387Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@277bf091
+2026-12-10T20:03:36.388Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T20:03:37.517Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 4.019 seconds (process running for 4.844)
+2026-12-10T20:03:37.520Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-10T20:03:37.618Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-pause/2026-12-04_1.csv: склад wh-pause, 2026-12-04, смена 1, версия sha256:909ffc351794
+2026-12-10T20:03:37.653Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
+2026-12-10T20:03:37.694Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 14, экземпляр задания 11
+2026-12-10T20:03:37.705Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-10T20:05:01.612Z  WARN 1 --- [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1m25s126ms36µs134ns).
+2026-12-10T20:05:01.665Z ERROR 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : JobRepository failure forcing rollback
+
+org.springframework.dao.OptimisticLockingFailureException: Attempt to update step execution id=23 with wrong version (46), where current version is 47
+	at org.springframework.batch.core.repository.dao.JdbcStepExecutionDao.updateStepExecution(JdbcStepExecutionDao.java:294) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.repository.support.SimpleJobRepository.update(SimpleJobRepository.java:230) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at jdk.internal.reflect.GeneratedMethodAccessor13.invoke(Unknown Source) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380) ~[spring-tx-6.2.8.jar!/:6.2.8]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119) ~[spring-tx-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:223) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at jdk.proxy2/jdk.proxy2.$Proxy62.update(Unknown Source) ~[na:na]
+	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:435) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:307) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140) ~[spring-tx-6.2.8.jar!/:6.2.8]
+	at org.springframework.batch.core.step.tasklet.TaskletStep$2.doInChunkContext(TaskletStep.java:250) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.scope.context.StepContextRepeatCallback.doInIteration(StepContextRepeatCallback.java:82) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.repeat.support.RepeatTemplate.getNextResult(RepeatTemplate.java:369) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.repeat.support.RepeatTemplate.executeInternal(RepeatTemplate.java:206) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.repeat.support.RepeatTemplate.iterate(RepeatTemplate.java:140) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.tasklet.TaskletStep.doExecute(TaskletStep.java:235) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.AbstractStep.execute(AbstractStep.java:230) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.SimpleStepHandler.handleStep(SimpleStepHandler.java:153) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.AbstractJob.handleStep(AbstractJob.java:408) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.SimpleJob.doExecute(SimpleJob.java:127) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.AbstractJob.execute(AbstractJob.java:307) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:183) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:140) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.util.function.ThrowingConsumer.accept(ThrowingConsumer.java:60) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.util.function.ThrowingConsumer$1.accept(ThrowingConsumer.java:86) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:796) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.lambda$callRunners$3(SpringApplication.java:772) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.SortedOps$SizedRefSortingSink.end(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.AbstractPipeline.copyInto(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.AbstractPipeline.evaluate(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.ReferencePipeline.forEach(Unknown Source) ~[na:na]
+	at org.springframework.boot.SpringApplication.callRunners(SpringApplication.java:772) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:325) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1361) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1350) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at com.example.batchprocessing.BatchProcessingApplication.main(BatchProcessingApplication.java:20) ~[!/:0.0.1-SNAPSHOT]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[na:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:102) ~[app.jar:0.0.1-SNAPSHOT]
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[app.jar:0.0.1-SNAPSHOT]
+	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[app.jar:0.0.1-SNAPSHOT]
+
+2026-12-10T20:05:01.670Z  INFO 1 --- [           main] o.s.batch.core.step.tasklet.TaskletStep  : Commit failed while step execution data was already updated. Reverting to old version.
+2026-12-10T20:05:01.671Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error executing step loadStep in job importProductJob
+
+org.springframework.batch.core.step.FatalStepExecutionException: JobRepository failure forcing rollback
+	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:442) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:307) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140) ~[spring-tx-6.2.8.jar!/:6.2.8]
+	at org.springframework.batch.core.step.tasklet.TaskletStep$2.doInChunkContext(TaskletStep.java:250) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.scope.context.StepContextRepeatCallback.doInIteration(StepContextRepeatCallback.java:82) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.repeat.support.RepeatTemplate.getNextResult(RepeatTemplate.java:369) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.repeat.support.RepeatTemplate.executeInternal(RepeatTemplate.java:206) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.repeat.support.RepeatTemplate.iterate(RepeatTemplate.java:140) ~[spring-batch-infrastructure-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.tasklet.TaskletStep.doExecute(TaskletStep.java:235) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.step.AbstractStep.execute(AbstractStep.java:230) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.SimpleStepHandler.handleStep(SimpleStepHandler.java:153) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.AbstractJob.handleStep(AbstractJob.java:408) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.SimpleJob.doExecute(SimpleJob.java:127) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.AbstractJob.execute(AbstractJob.java:307) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:183) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:140) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.util.function.ThrowingConsumer.accept(ThrowingConsumer.java:60) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.util.function.ThrowingConsumer$1.accept(ThrowingConsumer.java:86) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:796) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.lambda$callRunners$3(SpringApplication.java:772) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.SortedOps$SizedRefSortingSink.end(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.AbstractPipeline.copyInto(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.AbstractPipeline.evaluate(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.ReferencePipeline.forEach(Unknown Source) ~[na:na]
+	at org.springframework.boot.SpringApplication.callRunners(SpringApplication.java:772) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:325) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1361) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1350) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at com.example.batchprocessing.BatchProcessingApplication.main(BatchProcessingApplication.java:20) ~[!/:0.0.1-SNAPSHOT]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[na:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:102) ~[app.jar:0.0.1-SNAPSHOT]
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[app.jar:0.0.1-SNAPSHOT]
+	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[app.jar:0.0.1-SNAPSHOT]
+Caused by: org.springframework.dao.OptimisticLockingFailureException: Attempt to update step execution id=23 with wrong version (46), where current version is 47
+	at org.springframework.batch.core.repository.dao.JdbcStepExecutionDao.updateStepExecution(JdbcStepExecutionDao.java:294) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.repository.support.SimpleJobRepository.update(SimpleJobRepository.java:230) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at jdk.internal.reflect.GeneratedMethodAccessor13.invoke(Unknown Source) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380) ~[spring-tx-6.2.8.jar!/:6.2.8]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119) ~[spring-tx-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:223) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at jdk.proxy2/jdk.proxy2.$Proxy62.update(Unknown Source) ~[na:na]
+	at org.springframework.batch.core.step.tasklet.TaskletStep$ChunkTransactionCallback.doInTransaction(TaskletStep.java:435) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	... 46 common frames omitted
+
+2026-12-10T20:05:01.672Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 1m23s967ms
+2026-12-10T20:05:01.672Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 23000
+2026-12-10T20:05:01.678Z ERROR 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered an error saving batch meta data for step loadStep in job importProductJob. This job is now in an unknown state and should not be restarted.
+
+org.springframework.dao.OptimisticLockingFailureException: Attempt to update step execution id=23 with wrong version (46), where current version is 47
+	at org.springframework.batch.core.repository.dao.JdbcStepExecutionDao.updateStepExecution(JdbcStepExecutionDao.java:294) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.repository.support.SimpleJobRepository.update(SimpleJobRepository.java:230) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at jdk.internal.reflect.GeneratedMethodAccessor13.invoke(Unknown Source) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380) ~[spring-tx-6.2.8.jar!/:6.2.8]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119) ~[spring-tx-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:223) ~[spring-aop-6.2.8.jar!/:6.2.8]
+	at jdk.proxy2/jdk.proxy2.$Proxy62.update(Unknown Source) ~[na:na]
+	at org.springframework.batch.core.step.AbstractStep.execute(AbstractStep.java:300) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.SimpleStepHandler.handleStep(SimpleStepHandler.java:153) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.AbstractJob.handleStep(AbstractJob.java:408) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.SimpleJob.doExecute(SimpleJob.java:127) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.job.AbstractJob.execute(AbstractJob.java:307) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher$1.run(TaskExecutorJobLauncher.java:155) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at org.springframework.core.task.SyncTaskExecutor.execute(SyncTaskExecutor.java:50) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.batch.core.launch.support.TaskExecutorJobLauncher.run(TaskExecutorJobLauncher.java:146) ~[spring-batch-core-5.2.2.jar!/:5.2.2]
+	at com.example.batchprocessing.ImportService.launch(ImportService.java:183) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportService.importFile(ImportService.java:140) ~[!/:0.0.1-SNAPSHOT]
+	at com.example.batchprocessing.ImportJobRunner.run(ImportJobRunner.java:42) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.boot.SpringApplication.lambda$callRunner$4(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.util.function.ThrowingConsumer.accept(ThrowingConsumer.java:60) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.util.function.ThrowingConsumer$1.accept(ThrowingConsumer.java:86) ~[spring-core-6.2.8.jar!/:6.2.8]
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:796) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:784) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.lambda$callRunners$3(SpringApplication.java:772) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.SortedOps$SizedRefSortingSink.end(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.AbstractPipeline.copyInto(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.AbstractPipeline.evaluate(Unknown Source) ~[na:na]
+	at java.base/java.util.stream.ReferencePipeline.forEach(Unknown Source) ~[na:na]
+	at org.springframework.boot.SpringApplication.callRunners(SpringApplication.java:772) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:325) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1361) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1350) ~[spring-boot-3.5.3.jar!/:3.5.3]
+	at com.example.batchprocessing.BatchProcessingApplication.main(BatchProcessingApplication.java:20) ~[!/:0.0.1-SNAPSHOT]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[na:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:102) ~[app.jar:0.0.1-SNAPSHOT]
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[app.jar:0.0.1-SNAPSHOT]
+	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[app.jar:0.0.1-SNAPSHOT]
+
+2026-12-10T20:05:01.687Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка UNKNOWN: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 14, прочитано 23000, в промежуточную таблицу 22500, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 45, откатов 1, 84000 мс
+2026-12-10T20:05:01.688Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: OptimisticLockingFailureException: Attempt to update step execution id=23 with wrong version (46), where current version is 47
+2026-12-10T20:05:01.688Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: FatalStepExecutionException: JobRepository failure forcing rollback ← OptimisticLockingFailureException: Attempt to update step execution id=23 with wrong version (46), where current version is 47
+2026-12-10T20:05:01.695Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [UNKNOWN] in 1m24s0ms
+2026-12-10T20:05:01.696Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-pause/2026-12-04_1.csv (версия sha256:909ffc351794): INFRA_ERROR, код выхода 3, HTTP 503 — сбой инфраструктуры, повтор продолжит с последнего коммита
+2026-12-10T20:05:01.700Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T20:05:01.702Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+
+===== было: s10b.log =====
+2026-12-10T20:04:49.363Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-10T20:04:49.366Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T20:04:50.954Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T20:04:51.446Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@2f37f1f9
+2026-12-10T20:04:51.448Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T20:04:52.640Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.995 seconds (process running for 4.786)
+2026-12-10T20:04:52.642Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-10T20:04:52.687Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-pause/2026-12-04_1.csv: склад wh-pause, 2026-12-04, смена 1, версия sha256:909ffc351794
+2026-12-10T20:04:52.744Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Запуск 14 файла file:/data/generated/wh-pause/2026-12-04_1.csv прерван: статус STARTED, фиксаций нет 67 с при пороге 60 с. Помечаю FAILED и продолжаю с последнего коммита
+2026-12-10T20:04:52.788Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
+2026-12-10T20:04:52.803Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 15, экземпляр задания 11
+2026-12-10T20:04:52.835Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-10T20:04:57.752Z  WARN 1 --- [ionShutdownHook] c.example.batchprocessing.RunningJobs    : Остановка приложения: загрузок в работе 1, новые не принимаю, идущие останавливаю на границе чанка или между попытками применения отчёта
+2026-12-10T20:04:57.868Z  INFO 1 --- [           main] o.s.b.c.r.support.SimpleJobRepository    : Parent JobExecution is stopped, so passing message on to StepExecution
+2026-12-10T20:04:57.872Z  INFO 1 --- [           main] o.s.b.c.s.ThreadStepInterruptionPolicy   : Step interrupted through StepExecution
+2026-12-10T20:04:57.873Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Encountered interruption executing step loadStep in job importProductJob : Job interrupted status detected.
+2026-12-10T20:04:57.873Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 5s37ms
+2026-12-10T20:04:57.873Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 14000
+2026-12-10T20:04:57.878Z  INFO 1 --- [           main] o.s.b.c.r.support.SimpleJobRepository    : Parent JobExecution is stopped, so passing message on to StepExecution
+2026-12-10T20:04:57.885Z  INFO 1 --- [           main] o.s.batch.core.job.AbstractJob           : Encountered interruption executing job: Job interrupted by step execution
+2026-12-10T20:04:57.888Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка STOPPED: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 15, прочитано 14000, в промежуточную таблицу 14000, применено к остаткам — (шаг применения в этом запуске не завершён), отклонённых строк версии файла 0, коммитов 28, откатов 0, 5088 мс
+2026-12-10T20:04:57.888Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: JobInterruptedException: Job interrupted status detected.
+2026-12-10T20:04:57.889Z ERROR 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Причина остановки: JobInterruptedException: Job interrupted by step execution
+2026-12-10T20:04:57.895Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [STOPPED] in 5s88ms
+2026-12-10T20:04:57.895Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-pause/2026-12-04_1.csv (версия sha256:909ffc351794): STOPPED, код выхода 3, HTTP 503 — загрузка остановлена вместе с приложением, повтор продолжит с последнего коммита
+2026-12-10T20:04:57.967Z  WARN 1 --- [ionShutdownHook] c.example.batchprocessing.RunningJobs    : Загрузки остановлены, продолжение — с последнего коммита
+2026-12-10T20:04:57.968Z  INFO 1 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T20:04:57.971Z  INFO 1 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+
+===== было: s10c.log =====
+ Container msa5-t4c-postgresdb-1 Running 
+ Container msa5-t4c-postgresdb-1 Waiting 
+ Container msa5-t4c-postgresdb-1 Healthy 
+ Container msa5-t4c-app-run-d950d7f7fe00 Creating 
+ Container msa5-t4c-app-run-d950d7f7fe00 Created 
+2026-12-10T20:05:08.785Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Starting BatchProcessingApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-10T20:05:08.787Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T20:05:10.280Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T20:05:10.674Z  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@277bf091
+2026-12-10T20:05:10.675Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T20:05:11.762Z  INFO 1 --- [           main] c.e.b.BatchProcessingApplication         : Started BatchProcessingApplication in 3.637 seconds (process running for 4.448)
+2026-12-10T20:05:11.765Z  INFO 1 --- [           main] c.example.batchprocessing.StartupInfo    : Режим cli, Java 17.0.21.1+2, куча до 247 МиБ, процессоров 1, чанк 500, лимит ошибок на файл 10, даты отчётов по поясу Europe/Moscow
+2026-12-10T20:05:11.806Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Файл file:/data/generated/wh-pause/2026-12-04_1.csv: склад wh-pause, 2026-12-04, смена 1, версия sha256:909ffc351794
+2026-12-10T20:05:11.872Z  WARN 1 --- [           main] c.example.batchprocessing.ImportService  : Запуск 14 файла file:/data/generated/wh-pause/2026-12-04_1.csv закончился в состоянии UNKNOWN. Помечаю FAILED и продолжаю с последнего коммита
+2026-12-10T20:05:11.908Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] launched with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}]
+2026-12-10T20:05:11.968Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Старт загрузки: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 16, экземпляр задания 11
+2026-12-10T20:05:11.979Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [loadStep]
+2026-12-10T20:05:26.889Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [loadStep] executed in 14s910ms
+2026-12-10T20:05:26.890Z  INFO 1 --- [           main] c.e.b.ProductItemProcessor               : Лояльность по loyality_data: найдено в справочнике 0, признак изменён у 0, нет в справочнике 63500
+2026-12-10T20:05:26.909Z  INFO 1 --- [           main] o.s.batch.core.job.SimpleStepHandler     : Executing step: [applyStep]
+2026-12-10T20:05:29.204Z  INFO 1 --- [           main] c.e.batchprocessing.ApplyReportTasklet   : Отчёт применён к остаткам (склад wh-pause, 2026-12-04, смена 1): строк файла 100000, применено 100000, не применено — в остатках отчёт новее: 0, 2284 мс
+2026-12-10T20:05:29.212Z  INFO 1 --- [           main] o.s.batch.core.step.AbstractStep         : Step: [applyStep] executed in 2s302ms
+2026-12-10T20:05:29.226Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Загрузка COMPLETED: файл file:/data/generated/wh-pause/2026-12-04_1.csv, запуск 16, прочитано 63500, в промежуточную таблицу 63500, применено к остаткам 100000 (в остатках отчёт новее: 0), отклонённых строк версии файла 0, коммитов 129, откатов 0, 17260 мс
+2026-12-10T20:05:29.229Z  INFO 1 --- [           main] c.e.b.JobCompletionNotificationListener  : Время шагов: чтение 635 мс, обработка с поиском лояльности 10652 мс, запись в промежуточную таблицу 1981 мс, применение к остаткам 2284 мс
+2026-12-10T20:05:29.236Z  INFO 1 --- [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importProductJob]] completed with the following parameters: [{'inputFile':'{value=file:/data/generated/wh-pause/2026-12-04_1.csv, type=class java.lang.String, identifying=true}','reportDate':'{value=2026-12-04, type=class java.lang.String, identifying=false}','warehouse':'{value=wh-pause, type=class java.lang.String, identifying=false}','fileVersion':'{value=sha256:909ffc351794c07923b138de7362a716a4ef26bd8d28aaa262f6b8fc2e7add7e, type=class java.lang.String, identifying=true}','shift':'{value=1, type=class java.lang.Long, identifying=false}'}] and the following status: [COMPLETED] in 17s260ms
+2026-12-10T20:05:29.237Z  INFO 1 --- [           main] c.example.batchprocessing.ImportService  : Итог по файлу file:/data/generated/wh-pause/2026-12-04_1.csv (версия sha256:909ffc351794): COMPLETED, код выхода 0, HTTP 200 — загружен (применено строк 100000, не применено — в остатках отчёт новее: 0)
+2026-12-10T20:05:29.240Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T20:05:29.242Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

@@ -1,0 +1,79 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+skinparam nodesep 30
+skinparam ranksep 55
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+!$LEGEND_TITLE_TEXT = "Легенда"
+UpdateElementStyle("component", $legendText="компонент")
+UpdateElementStyle("container", $legendText="хранилище данных")
+UpdateElementStyle("external_system", $legendText="внешняя система, в том числе управляемый сервис GCP")
+UpdateContainerBoundaryStyle($type="контейнер", $legendText="граница контейнера")
+AddRelTag("planned", $lineStyle = DashedLine(), $legendText = "в POC не реализовано")
+
+title Сервис пакетной загрузки — C3, часть 2: шаги задания importProductJob
+
+Container_Boundary(batch, "Сервис пакетной загрузки batch-loader (Spring Boot 3.5, Spring Batch 5.2)") {
+  Component(job, "importProductJob", "Spring Batch", "Приём сообщения и запуск\nзадания — на первой\nсхеме C3")
+  Component(step, "loadStep", "Spring Batch, chunk 500", "Транзакция на чанк.\nОшибки данных — в products_rejected\n(лимит 10 на версию файла; больше —\nзадание остановлено, остатки не тронуты).\nВременные ошибки БД — повтор чанка,\nпауза после отката")
+  Component(skip, "RejectedLinesSkipPolicy", "SkipPolicy", "Лимит пропусков считается\nпо products_rejected этой\nверсии файла, поэтому\nперезапуск не обнуляет счётчик")
+  Component(reader, "productItemReader", "FlatFileItemReader,\nReportLineMapper", "Строка CSV →\nномер строки,\nисходный текст, Product")
+  Component(processor, "ProductItemProcessor", "ItemProcessor", "Проверка строки;\nпризнак лояльности\nпо артикулу")
+  Component(writer, "stagingWriter", "JdbcBatchItemWriter", "INSERT … ON CONFLICT\n(экземпляр, productId)\nDO UPDATE")
+  Component(rejected, "RejectedLineRecorder", "ItemReadListener,\nItemProcessListener", "Отклонённая строка —\nсразу, отдельной\nтранзакцией")
+  Component(repo, "JobRepository", "Spring Batch, JDBC", "Запуски, статусы,\nпозиция чтения в той же\nтранзакции, что и\nстроки чанка")
+  Component(apply, "applyStep", "Spring Batch,\nApplyReportTasklet", "Весь файл из products_staging\nв products одной транзакцией.\nКлюч — склад + productId;\nстрока обновляется, только\nесли отчёт не старше\n(дата, смена). Повтор после\nфиксации ничего не меняет")
+  Component(done, "JobCompletion\nNotificationListener", "JobExecutionListener", "Итог загрузки:\nстатус, счётчики, время")
+}
+
+ContainerDb(gcs, "Файловое хранилище", "Google Cloud Storage", "Файлы отчётов")
+ContainerDb(ref_db, "БД справочных данных о товарах", "Cloud SQL, PostgreSQL", "loyality_data")
+ContainerDb(nom_db, "БД номенклатуры", "Cloud SQL, PostgreSQL", "products, products_staging,\nproducts_rejected, BATCH_*")
+System_Ext(pubsub, "Google Cloud Pub/Sub", "Управляемый брокер:\nтопик report-processed")
+
+Rel_D(job, step, "Шаг 1: чтение\nи проверка файла")
+Rel_D(job, apply, "Шаг 2, если загрузка\nзавершена без\nпревышения лимита")
+Rel_D(job, done, "Вызывает после\nзавершения")
+Rel_R(step, skip, "Можно ли\nпропустить строку")
+Rel_D(step, reader, "Читает чанк")
+Rel_D(step, processor, "Передаёт строки")
+Rel_D(step, writer, "Пишет чанк")
+Rel_D(step, rejected, "Ошибка строки")
+Rel_D(step, repo, "Позиция и счётчики\nпри коммите чанка")
+Rel_D(reader, gcs, "Читает версию файла", "GCS API")
+Rel_D(processor, ref_db, "SELECT по productSku", "JDBC")
+Rel_D(writer, nom_db, "Upsert в products_staging", "JDBC, пакетный")
+Rel_D(rejected, nom_db, "Upsert в products_rejected", "JDBC")
+Rel_D(repo, nom_db, "BATCH_*", "JDBC")
+Rel_D(apply, nom_db, "DELETE … RETURNING\nиз products_staging,\nupsert в products", "JDBC, одна команда")
+Rel_D(done, pubsub, "Итог загрузки в топик\nreport-processed", "Pub/Sub API", $tags="planned")
+
+Lay_D(step, apply)
+Lay_D(step, done)
+Lay_R(reader, processor)
+Lay_R(processor, writer)
+Lay_R(writer, rejected)
+Lay_R(rejected, repo)
+Lay_R(repo, apply)
+Lay_R(apply, done)
+
+note as poc
+  <b>В POC (docker compose)</b>
+  файлы — каталог /data, версия — SHA-256 содержимого;
+  обе таблицы — в одной базе productsdb;
+  Pub/Sub и Cloud Scheduler нет:
+  push-запросы и запрос очистки шлёт сценарий;
+  в режиме cli (контейнер на файл) загрузку
+  запускает ImportJobRunner, итог — код выхода.
+end note
+
+Lay_R(gcs, ref_db)
+Lay_R(ref_db, poc)
+Lay_R(poc, nom_db)
+Lay_R(nom_db, pubsub)
+
+SHOW_LEGEND()
+@enduml
