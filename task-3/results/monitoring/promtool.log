@@ -1,0 +1,10 @@
+$ promtool --version
+promtool, version 3.16.0 (branch: HEAD, revision: e2e28adeee2c5883d000fc82aca6008cfbf7e96d)
+
+$ promtool check rules shipments-export-alerts.yml
+Checking shipments-export-alerts.yml
+  SUCCESS: 4 rules found
+
+$ promtool test rules shipments-export-alerts.test.yml
+Processing test file: shipments-export-alerts.test.yml
+  SUCCESS

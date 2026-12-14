@@ -1,0 +1,29 @@
+# Проверка кода выхода 2 на ошибках настроек без кластера: Docker и PostgreSQL 16.
+# Прогон 10.12.2026. Код — exporter/export_table.py из этой папки, схема — k8s/analytics-db-init/01-schema.sql.
+# Воспроизведение:
+#   docker network create cfg-check
+#   docker run -d --name cfg-check-pg --network cfg-check -e POSTGRES_PASSWORD=check -e POSTGRES_DB=logistics \
+#     -v <k8s/analytics-db-init/01-schema.sql>:/docker-entrypoint-initdb.d/01.sql:ro postgres:16-alpine
+#   docker run --rm --network cfg-check -e PGHOST=cfg-check-pg -e PGUSER=postgres -e PGPASSWORD=check \
+#     -e PGDATABASE=logistics -e EXPORT_DIR=/exports [ОШИБОЧНАЯ_ПЕРЕМЕННАЯ=значение] \
+#     -v <exporter>:/app:ro -w /app python:3.12-slim \
+#     sh -c "pip install -q psycopg[binary]==3.3.9 && python export_table.py; echo EXIT=$?"
+# В кластере каждую такую ошибку ловит podFailurePolicy: код 2 → FailJob, Job завершается после одной
+# попытки и не расходует backoffLimit (сценарий 5 прогона в MiniKube).
+
+=== 1. EXPORT_TS_COLUMN=opdated_at ===
+{"ts": "2026-12-10T20:49:50+03:00", "event": "export_failed", "table": "shipments", "error": "ConfigError", "message": "в текущей схеме нет таблицы shipments с колонкой opdated_at (проверьте EXPORT_TABLE и EXPORT_TS_COLUMN)", "retryable": false}
+EXIT=2
+
+=== 2. EXPORT_TABLE=shipmentz ===
+{"ts": "2026-12-10T20:49:52+03:00", "event": "export_failed", "table": "shipmentz", "error": "ConfigError", "message": "в текущей схеме нет таблицы shipmentz с колонкой updated_at (проверьте EXPORT_TABLE и EXPORT_TS_COLUMN)", "retryable": false}
+EXIT=2
+
+=== 3. EXPORT_DIR=/proc/x (каталог недоступен для записи) ===
+{"ts": "2026-12-10T20:49:54+03:00", "event": "export_failed", "table": "shipments", "error": "ConfigError", "message": "EXPORT_DIR недоступен для записи: FileNotFoundError: [Errno 2] No such file or directory: '/proc/x'", "retryable": false}
+EXIT=2
+
+=== 4. Контроль: настройки верны ===
+{"ts": "2026-12-10T20:49:55+03:00", "event": "export_started", "table": "shipments", "column": "updated_at", "window_start": "2026-12-09T19:45:00+03:00", "window_end": "2026-12-10T20:00:00+03:00", "target": "/exports/shipments/dt=2026-12-10/shipments.csv", "pod": "0ab69f1a48e8"}
+{"ts": "2026-12-10T20:49:55+03:00", "event": "export_finished", "table": "shipments", "column": "updated_at", "window_start": "2026-12-09T19:45:00+03:00", "window_end": "2026-12-10T20:00:00+03:00", "rows": 0, "bytes": 112, "sha256": "04100642656799571665e34f78f5cd4e14d32f10b8b06956663f06c622ab5564", "exported_at": "2026-12-10T20:49:55+03:00", "duration_s": 0.02, "max_rss_mb": 38.9}
+EXIT=0

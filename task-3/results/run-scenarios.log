@@ -1,0 +1,145 @@
+
+=== 0. Стенд ===
+$ kubectl version
+Client Version: v1.36.3
+Kustomize Version: v5.8.1
+Server Version: v1.37.0
+
+$ kubectl config current-context
+msa5
+
+$ kubectl -n logistics get cronjob,statefulset,pvc,pods
+NAME                             SCHEDULE     TIMEZONE        SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/shipments-export   0 20 * * *   Europe/Moscow   False     0        <none>          57s
+
+NAME                            READY   AGE
+statefulset.apps/analytics-db   1/1     57s
+
+NAME                                        STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-analytics-db-0   Bound    pvc-31c84465-f136-40d9-95b3-06d8bffba334   2Gi        RWO            standard       <unset>                 57s
+persistentvolumeclaim/shipments-exports     Bound    pvc-117124ef-1582-416e-ade0-2f4dcfc4f432   1Gi        RWO            standard       <unset>                 57s
+
+NAME                 READY   STATUS    RESTARTS   AGE
+pod/analytics-db-0   1/1     Running   0          57s
+
+$ kubectl -n logistics get cronjob shipments-export -o json | jq '{…настройки…}'
+{
+  "schedule": "0 20 * * *",
+  "timeZone": "Europe/Moscow",
+  "concurrencyPolicy": "Forbid",
+  "startingDeadlineSeconds": 3600,
+  "backoffLimit": 3,
+  "activeDeadlineSeconds": 1800,
+  "podFailurePolicy": [
+    {
+      "action": "FailJob",
+      "onExitCodes": {
+        "containerName": "export",
+        "operator": "In",
+        "values": [
+          2
+        ]
+      }
+    }
+  ],
+  "restartPolicy": "Never"
+}
+
+=== 1. Ручной запуск задачи из CronJob ===
+job.batch/manual-run created
+OK   Job manual-run: Complete
+{"ts": "2026-12-03T11:14:47+03:00", "event": "export_started", "table": "shipments", "column": "updated_at", "window_start": "2026-12-01T19:45:00+03:00", "window_end": "2026-12-02T20:00:00+03:00", "target": "/exports/shipments/dt=2026-12-02/shipments.csv", "pod": "manual-run-rtp42"}
+{"ts": "2026-12-03T11:14:47+03:00", "event": "export_finished", "table": "shipments", "column": "updated_at", "window_start": "2026-12-01T19:45:00+03:00", "window_end": "2026-12-02T20:00:00+03:00", "rows": 120704, "bytes": 16312038, "sha256": "c8b231c251fba62f175b871be416a668dcb5bd3d0283a34c3e166b9988d21405", "exported_at": "2026-12-03T11:14:47+03:00", "duration_s": 0.48, "max_rss_mb": 41.4}
+  окно [2026-12-01T19:45:00+03:00; 2026-12-02T20:00:00+03:00), файл /exports/shipments/dt=2026-12-02/shipments.csv
+OK   выгружено 120704 строк, в БД за окно 120704
+OK   в CSV 120705 строк = заголовок + 120704
+OK   _SUCCESS: rows=120704
+
+=== 2. Запуск по расписанию (временное расписание по Москве), повтор того же окна ===
+  расписание временно: '16 11 * * *' (Europe/Moscow), сейчас 11:14:53 МСК
+OK   CronJob создал shipments-export-29938096 (владелец CronJob/shipments-export, плановое время 2026-12-03T11:16:00+03:00)
+OK   Job shipments-export-29938096: Complete
+{"ts": "2026-12-03T11:16:01+03:00", "event": "export_started", "table": "shipments", "column": "updated_at", "window_start": "2026-12-01T19:45:00+03:00", "window_end": "2026-12-02T20:00:00+03:00", "target": "/exports/shipments/dt=2026-12-02/shipments.csv", "pod": "shipments-export-29938096-cklks"}
+{"ts": "2026-12-03T11:16:01+03:00", "event": "export_finished", "table": "shipments", "column": "updated_at", "window_start": "2026-12-01T19:45:00+03:00", "window_end": "2026-12-02T20:00:00+03:00", "rows": 120704, "bytes": 16312038, "sha256": "c8b231c251fba62f175b871be416a668dcb5bd3d0283a34c3e166b9988d21405", "exported_at": "2026-12-03T11:16:01+03:00", "duration_s": 0.45, "max_rss_mb": 41.1}
+  окно [2026-12-01T19:45:00+03:00; 2026-12-02T20:00:00+03:00), файл /exports/shipments/dt=2026-12-02/shipments.csv
+OK   выгружено 120704 строк, в БД за окно 120704
+OK   в CSV 120705 строк = заголовок + 120704
+OK   _SUCCESS: rows=120704
+OK   то же окно, данные не менялись: sha256 совпадает с ручным запуском
+  последний запуск по расписанию: 2026-12-03T08:16:00Z
+  расписание возвращено: '0 20 * * *' (Europe/Moscow)
+
+=== 3. БД недоступна в момент запуска: повтор новым подом ===
+statefulset.apps/analytics-db scaled
+  БД остановлена в 11:16:09 МСК
+job.batch/retry-run created
+OK   попытка 1 упала: OperationalError: connection failed: connection to server at "10.111.217.50", port 5432 failed: Connection refused
+statefulset.apps/analytics-db scaled
+  БД снова готова в 11:16:15 МСК
+OK   Job retry-run: Complete
+POD               STATUS      STARTED
+retry-run-rfnzp   Failed      2026-12-03T08:16:09Z
+retry-run-gwltt   Succeeded   2026-12-03T08:16:20Z
+  попыток: упало 1, успешно 1
+
+$ kubectl -n logistics logs retry-run-rfnzp
+{"ts": "2026-12-03T11:16:10+03:00", "event": "export_started", "table": "shipments", "column": "updated_at", "window_start": "2026-12-01T19:45:00+03:00", "window_end": "2026-12-02T20:00:00+03:00", "target": "/exports/shipments/dt=2026-12-02/shipments.csv", "pod": "retry-run-rfnzp"}
+{"ts": "2026-12-03T11:16:10+03:00", "event": "export_failed", "table": "shipments", "error": "OperationalError", "message": "connection failed: connection to server at \"10.111.217.50\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?", "retryable": true}
+  окно [2026-12-01T19:45:00+03:00; 2026-12-02T20:00:00+03:00), файл /exports/shipments/dt=2026-12-02/shipments.csv
+OK   выгружено 120704 строк, в БД за окно 120704
+OK   в CSV 120705 строк = заголовок + 120704
+OK   _SUCCESS: rows=120704
+
+=== 4. Догрузка пропущенных суток: окно на сутки раньше (EXPORT_DAYS_BACK=1) ===
+job.batch/backfill-1 created
+OK   Job backfill-1: Complete
+{"ts": "2026-12-03T11:16:28+03:00", "event": "export_started", "table": "shipments", "column": "updated_at", "window_start": "2026-11-30T19:45:00+03:00", "window_end": "2026-12-01T20:00:00+03:00", "target": "/exports/shipments/dt=2026-12-01/shipments.csv", "pod": "backfill-1-2r4vx"}
+{"ts": "2026-12-03T11:16:29+03:00", "event": "export_finished", "table": "shipments", "column": "updated_at", "window_start": "2026-11-30T19:45:00+03:00", "window_end": "2026-12-01T20:00:00+03:00", "rows": 82841, "bytes": 11194201, "sha256": "e978f3483cd56fdb18300da23c8b554d7a0e875b0395e404d539122dcee5c3b5", "exported_at": "2026-12-03T11:16:29+03:00", "duration_s": 0.23, "max_rss_mb": 40.8}
+  окно [2026-11-30T19:45:00+03:00; 2026-12-01T20:00:00+03:00), файл /exports/shipments/dt=2026-12-01/shipments.csv
+OK   выгружено 82841 строк, в БД за окно 82841
+OK   в CSV 82842 строк = заголовок + 82841
+OK   _SUCCESS: rows=82841
+
+=== 5. Ошибка в настройках: Job завершается сразу, без повторов ===
+job.batch/bad-config created
+OK   Job bad-config: Failed
+{"ts": "2026-12-03T11:16:34+03:00", "event": "export_failed", "error": "ConfigError", "message": "ValueError: hour must be in 0..23", "retryable": false}
+OK   попыток: 1 (backoffLimit 3 не расходуется)
+OK   причина: PodFailurePolicy — код выхода 2 по правилу FailJob
+
+=== Итог в кластере ===
+NAME               SCHEDULE     TIMEZONE        SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+shipments-export   0 20 * * *   Europe/Moscow   False     0        37s             2m49s
+
+NAME                        STATUS     COMPLETIONS   DURATION   AGE
+backfill-1                  Complete   1/1           3s         11s
+bad-config                  Failed     0/1           5s         5s
+retry-run                   Complete   1/1           15s        29s
+shipments-export-29938096   Complete   1/1           4s         38s
+
+NAME                              READY   STATUS      RESTARTS   AGE
+backfill-1-2r4vx                  0/1     Completed   0          11s
+bad-config-t5gn5                  0/1     Error       0          5s
+retry-run-gwltt                   0/1     Completed   0          18s
+retry-run-rfnzp                   0/1     Error       0          29s
+shipments-export-29938096-cklks   0/1     Completed   0          38s
+
+-rw-r--r--    1 10001    10001          308 Dec  3 08:16 shipments/dt=2026-12-01/_SUCCESS
+-rw-r--r--    1 10001    10001     11194201 Dec  3 08:16 shipments/dt=2026-12-01/shipments.csv
+-rw-r--r--    1 10001    10001          309 Dec  3 08:16 shipments/dt=2026-12-02/_SUCCESS
+-rw-r--r--    1 10001    10001     16312038 Dec  3 08:16 shipments/dt=2026-12-02/shipments.csv
+
+{
+  "table": "shipments",
+  "column": "updated_at",
+  "window_start": "2026-12-01T19:45:00+03:00",
+  "window_end": "2026-12-02T20:00:00+03:00",
+  "rows": 120704,
+  "bytes": 16312038,
+  "sha256": "c8b231c251fba62f175b871be416a668dcb5bd3d0283a34c3e166b9988d21405",
+  "exported_at": "2026-12-03T11:16:21+03:00"
+}
+id,client_id,driver_id,vehicle_id,origin_city,destination_city,weight_kg,price_rub,status,created_at,updated_at
+197735,6335,518,175,Москва,Казань,12602.97,32758.74,assigned,2026-12-01 15:53:40.110825+00,2026-12-01 16:45:00.110376+00
+8470,15264,366,585,Рязань,Тверь,9974.76,92696.82,delivered,2026-11-30 21:27:07.057332+00,2026-12-01 16:45:01.64267+00
+96492,16432,406,316,Тверь,Тверь,1084.45,102398.40,cancelled,2026-12-01 05:06:48.226819+00,2026-12-01 16:45:02.133784+00
