@@ -1,0 +1,7 @@
+# Один конвейер — логи сервиса загрузки. Очередь на диске: если Elasticsearch недоступен, события копятся в томе
+# logstash-data (до 256 МБ), а Filebeat ждёт, пока Logstash снова примет данные. Так логи не теряются.
+- pipeline.id: batch-logs
+  path.config: "/usr/share/logstash/pipeline/batch-logs.conf"
+  pipeline.workers: 1
+  queue.type: persisted
+  queue.max_bytes: 256mb
