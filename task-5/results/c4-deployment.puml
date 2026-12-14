@@ -1,0 +1,55 @@
+@startuml
+!include <C4/C4_Deployment>
+LAYOUT_TOP_DOWN()
+skinparam nodesep 50
+skinparam ranksep 60
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+!$LEGEND_TITLE_TEXT = "Легенда"
+UpdateElementStyle("container", $legendText="контейнер из задания 4")
+UpdateElementStyle("node", $legendText="узел развёртывания")
+AddElementTag("new", $bgColor="#2E7D32", $borderColor="#1B5E20", $legendText="новое в задании 5")
+AddElementTag("changed", $bgColor="#5B7FA6", $borderColor="#3E5F84", $legendText="дорабатывается в задании 5")
+
+title Задание 5 — развёртывание POC: docker compose, проект msa5-task5 (порты только на 127.0.0.1)
+
+Deployment_Node(host, "Машина разработчика", "Docker Desktop, WSL2") {
+  Deployment_Node(net, "Сеть compose msa5-task5_default", "") {
+    Container(app, "app", "batch-processing:task5,\nпрофиль cli (compose run)", "один файл на запуск,\nпроцесс живёт секунды;\nметка co.elastic.logs/enabled", $tags="changed")
+    Container(loader, "loader", "batch-processing:task5,\nпрофиль service, 1 vCPU, 512 МиБ", "8080 → 127.0.0.1:18080;\nметка co.elastic.logs/enabled;\nв GCP — Cloud Run batch-loader", $tags="changed")
+    ContainerDb(pg, "postgresdb", "postgres:16-alpine", "том pgdata")
+    Container(agent, "prometheus-agent", "prom/prometheus:v3.16.0 --agent", "→ 127.0.0.1:19091;\nтом WAL", $tags="new")
+    Container(filebeat, "filebeat", "beats/filebeat:9.6.0, root", "docker.sock и\n/var/lib/docker/containers\nтолько на чтение", $tags="new")
+    ContainerDb(prom, "prometheus", "prom/prometheus:v3.16.0", "→ 127.0.0.1:19090;\nremote write receiver,\nrules/*.yml", $tags="new")
+    Container(grafana, "grafana", "grafana/grafana:13.3.2", "→ 127.0.0.1:13000;\nprovisioning из файлов", $tags="new")
+    Container(logstash, "logstash", "logstash:9.6.0, куча 256 МиБ", "API → 127.0.0.1:19600;\nочередь на томе", $tags="new")
+    Container(am, "alertmanager", "prom/alertmanager:v0.35.1", "→ 127.0.0.1:19093", $tags="new")
+    ContainerDb(es, "elasticsearch", "elasticsearch:9.6.0, куча 512 МиБ,\nбез входа и TLS (допущение стенда)", "→ 127.0.0.1:19200;\nтом es-data", $tags="new")
+    Container(mailpit, "mailpit", "axllent/mailpit:v1.34.1", "веб → 127.0.0.1:18025;\nSMTP 1025 внутри сети", $tags="new")
+    Container(kibana, "kibana", "kibana:9.6.0", "→ 127.0.0.1:15601", $tags="new")
+    Container(setup, "es-setup, kibana-setup", "curlimages/curl:8.17.0, разово", "ILM, маппинг, шаблоны потоков;\nпредставление данных, дашборд", $tags="new")
+  }
+}
+
+Rel_D(app, pg, "SQL одного запуска", "JDBC 5432")
+Rel_D(loader, pg, "SQL загрузок", "JDBC 5432")
+Rel_U(agent, loader, "GET /actuator/prometheus", "HTTP 8080")
+Rel_U(filebeat, loader, "stdout контейнеров\nloader и app", "файлы json-file")
+Rel_D(agent, prom, "Ряды метрик", "remote write, HTTP 9090")
+Rel_L(grafana, prom, "PromQL", "HTTP 9090")
+Rel_D(prom, am, "Тревоги", "HTTP 9093")
+Rel_D(am, mailpit, "Письма", "SMTP 1025")
+Rel_D(filebeat, logstash, "События", "Beats 5044")
+Rel_D(logstash, es, "Документы, bulk", "HTTP 9200")
+Rel_U(kibana, es, "Поиск", "HTTP 9200")
+Rel_U(setup, es, "PUT _ilm, _index_template", "HTTP 9200")
+Rel_U(setup, kibana, "POST saved_objects/_import", "HTTP 5601")
+
+Lay_R(app, loader)
+Lay_R(pg, agent)
+Lay_R(agent, filebeat)
+
+SHOW_LEGEND()
+@enduml

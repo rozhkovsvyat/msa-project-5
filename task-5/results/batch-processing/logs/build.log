@@ -1,0 +1,76 @@
+$ docker compose build loader   # образ batch-processing:task5; тесты выполняются на этапе сборки
+# (Dockerfile: FROM eclipse-temurin:17-jdk AS build, sh ./gradlew --no-daemon build)
+
+ApplyReportTaskletTest           тестов 3, не прошло 0, ошибок 0, пропущено 0  (0.300 с)
+    OK   givesUpAfterRetryLimitAttempts()
+    OK   stopsRetryingWhenApplicationStops()
+    OK   retriesTransientErrorAndStoresCounts()
+ExceptionTranslationTest         тестов 4, не прошло 0, ошибок 0, пропущено 0  (0.010 с)
+    OK   connectionLossIsNotTransient()
+    OK   lockTimeoutIsTransientWithPostgresCodes()
+    OK   defaultJdbcTemplateTranslatorDoesNotMarkLockTimeoutTransient()
+    OK   deadlockIsTransientWithPostgresCodes()
+ImportMetricsTest                тестов 6, не прошло 0, ошибок 0, пропущено 0  (0.039 с)
+    OK   outcomeIncrementsOnlyItsSeries()
+    OK   springBatchStepTimersExistWithZeroAndSpringBatchWritesIntoTheSameSeries()
+    OK   appliedAddsRowsAndSetsLastSuccessPerWarehouse()
+    OK   springBatchJobTimerExistsWithZeroAndSpringBatchWritesIntoTheSameSeries()
+    OK   everyOutcomeExistsWithZeroBeforeFirstImport()
+    OK   rejectedLinesCount()
+ImportPropertiesTest             тестов 2, не прошло 0, ошибок 0, пропущено 0  (0.111 с)
+    OK   timeZoneAndRetentionFromProperties()
+    OK   defaultsAreMoscowAndSevenDays()
+ImportServiceMissingFileTest     тестов 2, не прошло 0, ошибок 0, пропущено 0  (0.296 с)
+    OK   missingFileVersionIsNotAcknowledged()
+    OK   missingFileAnswersLikeOtherUnrecoverableOutcomes()
+ImportServicePathTest            тестов 3, не прошло 0, ошибок 0, пропущено 0  (0.016 с)
+    OK   [1] inputFile=file:/data/%2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv
+    OK   [2] inputFile=file:/data/wh-01/../../etc/wh-01/2026-11-30_1.csv
+    OK   [3] inputFile=file:/data/wh-01\2026-11-30_1.csv
+ImportServiceUnexpectedErrorTest тестов 1, не прошло 0, ошибок 0, пропущено 0  (0.012 с)
+    OK   unexpectedRuntimeExceptionEndsAsInfraErrorAndIsCounted()
+ObjectIdsTest                    тестов 17, не прошло 0, ошибок 0, пропущено 0  (0.043 с)
+    OK   nonFileBucketReliesOnWhitelistOnly()
+    OK   [1] objectId=wh-01/2026-11-30_1.csv
+    OK   [2] objectId=generated/wh-big/2026-12-06_1.csv
+    OK   rejectsTooLongObjectId()
+    OK   rejectsSymlinkLeadingOutsideBucket(Path)
+    OK   [1] objectId=null
+    OK   [2] objectId=
+    OK   [3] objectId=%2e%2e/%2e%2e/tmp/wh-01/2026-11-30_1.csv
+    OK   [4] objectId=wh-01/../x
+    OK   [5] objectId=/abs
+    OK   [6] objectId=a\b
+    OK   [7] objectId= 
+    OK   [8] objectId=./wh-01/x.csv
+    OK   [9] objectId=wh-01//x.csv
+    OK   [10] objectId=wh-01/
+    OK   [11] objectId=wh-01/%2e%2e/x.csv
+    OK   [12] objectId=wh 01/2026-11-30_1.csv
+ProductItemProcessorTest         тестов 7, не прошло 0, ошибок 0, пропущено 0  (0.013 с)
+    OK   rejectsNegativeAmount()
+    OK   rejectsTooLongName()
+    OK   keepsFileValueWhenSkuIsNotInReference()
+    OK   rejectsMissingSku()
+    OK   takesLoyalityFromReference()
+    OK   referenceCanSwitchLoyalityOff()
+    OK   rejectsUnknownLoyalityValue()
+ReportLineMapperTest             тестов 3, не прошло 0, ошибок 0, пропущено 0  (0.009 с)
+    OK   failsOnWrongNumberOfFields()
+    OK   fileVersionDependsOnContent()
+    OK   keepsLineNumberAndRawLine()
+ReportNameTest                   тестов 6, не прошло 0, ошибок 0, пропущено 0  (0.007 с)
+    OK   warehouseIsTheLastDirectory()
+    OK   impossibleDateIsRejected()
+    OK   fileInBucketRootHasNoWarehouse()
+    OK   nameNotByConventionIsRejected()
+    OK   reportFromFutureByCompanyTimeZone()
+    OK   warehouseDateAndShiftFromPath()
+RunningJobsTest                  тестов 2, не прошло 0, ошибок 0, пропущено 0  (0.307 с)
+    OK   stopsRunningJobAndWaitsForItsResult()
+    OK   refusesNewImportsAfterStop()
+SpringBatchPrometheusMetersTest  тестов 2, не прошло 0, ошибок 0, пропущено 0  (0.016 с)
+    OK   withFilterAllSpringBatchMetersRegisterAndJobActiveTimerIsSpringBatchOwn()
+    OK   withoutFilterPrometheusRejectsSecondJobActiveTimer()
+
+ИТОГО: тестов 58, не прошло 0, пропущено 0. BUILD SUCCESSFUL

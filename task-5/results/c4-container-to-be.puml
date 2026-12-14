@@ -1,0 +1,104 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+skinparam nodesep 35
+skinparam ranksep 60
+skinparam defaultFontName Arial
+skinparam dpi 110
+show stereotype
+
+!$LEGEND_TITLE_TEXT = "Легенда"
+UpdateElementStyle("person", $legendText="человек")
+UpdateElementStyle("container", $legendText="контейнер, уже есть")
+UpdateElementStyle("container_db", $legendText="хранилище данных")
+UpdateElementStyle("external_system", $legendText="внешняя система, в том числе управляемый сервис GCP")
+UpdateBoundaryStyle($legendText="граница стенда наблюдаемости")
+UpdateSystemBoundaryStyle($type="система", $legendText="граница системы")
+AddElementTag("new", $bgColor="#2E7D32", $borderColor="#1B5E20", $legendText="новое в задании 5")
+AddElementTag("changed", $bgColor="#5B7FA6", $borderColor="#3E5F84", $legendText="дорабатывается в задании 5")
+AddRelTag("metrics", $textColor="#C62828", $lineColor="#C62828", $legendText="метрики и тревоги")
+AddRelTag("logs", $textColor="#1565C0", $lineColor="#1565C0", $legendText="логи")
+AddRelTag("planned", $lineStyle = DashedLine(), $legendText = "в POC не реализовано")
+
+title TradeWare — C2 To Be: загрузка отчётов об остатках\nплюс мониторинг, оповещения и логи (задание 5)
+
+Person(worker, "Сотрудник склада", "В конце смены загружает\nCSV-отчёт об остатках")
+System_Ext(partners, "Логистические партнёры\nи региональные склады", "Складские системы")
+
+System_Boundary(tw, "TradeWare, GCP") {
+  Container(web, "Веб-приложение", "Angular, WebSockets", "Загрузка отчёта,\nостатки, итог загрузки")
+  Container(erp, "ERP-монолит", "Java 11, WildFly,\nCompute Engine", "Проверка формата файла,\nостатки, отчёты,\nAPI партнёров")
+  ContainerDb(ref_db, "БД справочных данных о товарах", "Cloud SQL, PostgreSQL", "Характеристики товаров,\nloyality_data")
+  ContainerDb(nom_db, "БД номенклатуры", "Cloud SQL, PostgreSQL", "products, products_staging,\nproducts_rejected, BATCH_*")
+  ContainerDb(gcs, "Файловое хранилище", "Google Cloud Storage", "Файлы отчётов,\nверсия файла — generation")
+  Container(batch, "Сервис пакетной загрузки", "Java 17, Spring Boot 3.5,\nSpring Batch 5.2; Cloud Run,\nсервис batch-loader", "Файл → проверка строк →\nостатки одной транзакцией.\nДобавлено: метрики\nActuator и логи JSON ECS", $tags="changed")
+}
+
+System_Ext(pubsub, "Google Cloud Pub/Sub", "Топики report-uploaded,\nreport-processed,\nreport-uploaded-dlq")
+System_Ext(scheduler, "Google Cloud Scheduler", "Управляемый планировщик")
+
+Boundary(obs, "Наблюдаемость", "стенд задания 5") {
+  Container(agent, "Prometheus Agent", "Prometheus 3.16, --agent", "Опрос сервиса каждые 15 с,\nхранит только WAL.\nВ GCP: Managed Prometheus", $tags="new")
+  Container(filebeat, "Filebeat", "Filebeat 9.6", "Читает логи контейнеров\nсервиса.\nВ GCP: не нужен", $tags="new")
+  ContainerDb(prom, "Prometheus", "Prometheus 3.16", "Ряды 15 дней; тревоги\nImportJobFailed, ImportJobSlow,\nLoaderDown.\nВ GCP: Managed Prometheus", $tags="new")
+  Container(logstash, "Logstash", "Logstash 9.6", "Разбор JSON, отсев DEBUG,\nраскладка по потокам.\nВ GCP: не нужен", $tags="new")
+  Container(am, "Alertmanager", "Alertmanager 0.35", "Группировка, подавление;\ncritical → дежурному,\nwarning → команде.\nВ GCP: Managed Prometheus", $tags="new")
+  ContainerDb(es, "Elasticsearch", "Elasticsearch 9.6", "batch-app (7 дней),\nbatch-errors (30 дней), ILM.\nВ GCP: Cloud Logging", $tags="new")
+  Container(mail, "Почта", "SMTP, в POC — Mailpit", "Письма о тревогах.\nВ GCP: корпоративный SMTP", $tags="new")
+  Container(grafana, "Grafana", "Grafana 13.3", "Дашборд: загрузки, RED,\nUSE, тревоги.\nВ GCP: Grafana на Cloud Run", $tags="new")
+  Container(kibana, "Kibana", "Kibana 9.6", "Поиск и дашборд логов.\nВ GCP: Logs Explorer", $tags="new")
+}
+
+Person(oncall, "Дежурный инженер", "Получает critical-тревоги,\nсмотрит дашборды и логи")
+Person(team, "Команда интеграции\nскладов", "Получает warning-тревоги,\nразбирает медленные загрузки")
+
+' --- Загрузка отчёта: связи задания 4 ---
+Rel_D(worker, web, "Загружает отчёт,\nвидит итог", "HTTPS")
+Rel_D(partners, erp, "Остатки и заявки", "REST API")
+Rel_R(web, erp, "Передаёт файл отчёта", "REST JSON / HTTPS")
+Rel_L(erp, web, "Итог загрузки", "WebSocket", $tags="planned")
+Rel_D(erp, gcs, "Сохраняет файл\n<склад>/<дата>_<смена>.csv", "GCS API")
+Rel_D(erp, ref_db, "Справочные данные", "JDBC")
+Rel_D(erp, nom_db, "Остатки и\nотклонённые строки", "JDBC")
+Rel_D(gcs, pubsub, "OBJECT_FINALIZE\nв топик report-uploaded", "уведомление бакета")
+Rel_U(pubsub, batch, "Push-доставка сообщения\nиз топика report-uploaded;\nответ 200 подтверждает", "HTTPS, OIDC")
+Rel_R(batch, gcs, "Читает версию\nфайла потоком", "GCS API")
+Rel_U(batch, ref_db, "Признак лояльности\nпо артикулу", "JDBC")
+Rel_U(batch, nom_db, "Строки чанками, остатки,\nотклонённые строки, запуски", "JDBC")
+Rel_D(batch, pubsub, "Итог загрузки в топик\nreport-processed", "Pub/Sub API", $tags="planned")
+' Неразрывные пробелы в начале строк подписи отодвигают её от изгиба пунктирной линии.
+Rel(erp, pubsub, "    Читает итог загрузки\n    из топика report-processed", "Pub/Sub API, pull", $tags="planned")
+Rel_U(scheduler, batch, "Раз в сутки — очистка\nброшенных загрузок", "HTTPS, OIDC")
+
+' --- Метрики и тревоги ---
+Rel_U(agent, batch, "GET /actuator/prometheus", "HTTP, pull 15 с", $tags="metrics")
+Rel_D(agent, prom, "Пересылает ряды", "remote write", $tags="metrics")
+Rel_R(prom, am, "Тревоги firing\nи resolved", "HTTP", $tags="metrics")
+Rel_D(am, mail, "Письма", "SMTP", $tags="metrics")
+Rel_U(grafana, prom, "PromQL, ALERTS", "HTTP", $tags="metrics")
+Rel_D(mail, oncall, "critical", "SMTP/IMAP", $tags="metrics")
+Rel_D(mail, team, "warning", "SMTP/IMAP", $tags="metrics")
+
+' --- Логи ---
+Rel_U(filebeat, batch, "Читает stdout контейнера", "файлы логов Docker", $tags="logs")
+Rel_D(filebeat, logstash, "События", "Beats, 5044", $tags="logs")
+Rel_R(logstash, es, "Документы\nв потоки данных", "HTTP bulk", $tags="logs")
+Rel_U(kibana, es, "Поиск и агрегации", "HTTP", $tags="logs")
+
+' --- Кто и что смотрит ---
+Rel_U(oncall, grafana, "Дашборды", "HTTPS")
+Rel_U(oncall, kibana, "Логи по времени тревоги,\nскладу, файлу", "HTTPS")
+Rel_U(team, grafana, "Время шагов,\nпул соединений", "HTTPS")
+
+Lay_R(ref_db, nom_db)
+Lay_R(batch, gcs)
+Lay_R(scheduler, pubsub)
+Lay_D(nom_db, gcs)
+Lay_D(pubsub, filebeat)
+Lay_D(scheduler, agent)
+Lay_R(filebeat, agent)
+Lay_R(kibana, grafana)
+Lay_R(grafana, mail)
+
+SHOW_LEGEND()
+@enduml

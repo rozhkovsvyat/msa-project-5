@@ -1,0 +1,15 @@
+apiVersion: 1
+
+# Источник — основной Prometheus (в нём данные от агента и состояние тревог). uid задан явно: на него ссылается дашборд,
+# и после пересоздания Grafana ссылки не ломаются (в шаблоне uid не было, а панель ссылалась на случайный).
+datasources:
+  - name: Prometheus
+    uid: prometheus-main
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      # Шаг сбора агента: от него Grafana считает $__rate_interval.
+      timeInterval: 15s
